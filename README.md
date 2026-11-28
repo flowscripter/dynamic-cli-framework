@@ -1,10 +1,10 @@
 # dynamic-cli-framework
 
-[![version](https://img.shields.io/github/v/release/flowscripter/dynamic-cli-framework?sort=semver)](https://github.com/flowscripter/dynamic-cli-framework/releases)
-[![build](https://img.shields.io/github/actions/workflow/status/flowscripter/dynamic-cli-framework/release-bun-library.yml)](https://github.com/flowscripter/dynamic-cli-framework/actions/workflows/release-bun-library.yml)
-[![coverage](https://codecov.io/gh/flowscripter/dynamic-cli-framework/branch/main/graph/badge.svg?token=EMFT2938ZF)](https://codecov.io/gh/flowscripter/dynamic-cli-framework)
-[![docs](https://img.shields.io/badge/docs-API-blue)](https://flowscripter.github.io/dynamic-cli-framework/index.html)
-[![license: MIT](https://img.shields.io/github/license/flowscripter/dynamic-cli-framework)](https://github.com/flowscripter/dynamic-cli-framework/blob/main/LICENSE)
+[![version](https://raw.githubusercontent.com/flowscripter/dynamic-cli-framework/badges/version.svg)](https://github.com/flowscripter/dynamic-cli-framework/releases)
+[![build](https://github.com/flowscripter/dynamic-cli-framework/actions/workflows/release-bun-library.yml/badge.svg?branch=main)](https://github.com/flowscripter/dynamic-cli-framework/actions/workflows/release-bun-library.yml)
+[![coverage](https://raw.githubusercontent.com/flowscripter/dynamic-cli-framework/badges/coverage.svg)](https://github.com/flowscripter/dynamic-cli-framework/actions/workflows/release-bun-library.yml?query=branch%3Amain)
+[![docs](https://raw.githubusercontent.com/flowscripter/dynamic-cli-framework/badges/docs.svg)](https://flowscripter.github.io/dynamic-cli-framework/index.html)
+[![license](https://raw.githubusercontent.com/flowscripter/dynamic-cli-framework/badges/license.svg)](https://github.com/flowscripter/dynamic-cli-framework/blob/main/LICENSE)
 
 > A framework for developing CLI applications which supports dynamic discovery
 > and installation of new commands
