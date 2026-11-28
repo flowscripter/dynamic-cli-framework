@@ -66,8 +66,7 @@ export async function upgradeViaGithubRelease(
   arch: SupportedArch,
 ): Promise<void> {
   const { owner, repo, assetPattern } = location;
-  // macOS release assets use "aarch64" rather than "arm64" for the arm64 build; x64 (including
-  // Intel Macs) always uses "x64" regardless of os.
+  // macOS arm64 release assets use "aarch64" rather than "arm64".
   const archLabel =
     arch === SupportedArch.X64 ? "x64" : os === SupportedOs.MACOS ? "aarch64" : "arm64";
   const assetName = assetPattern.replace("{os}", OS_LABELS[os]).replace("{arch}", archLabel);
