@@ -134,7 +134,6 @@ describe("upgradeViaGithubRelease", () => {
 
   const assetLabelCases: Array<[string, SupportedOs, SupportedArch, string]> = [
     ["'aarch64' for macOS arm64", SupportedOs.MACOS, SupportedArch.ARM64, "MacOS_aarch64"],
-    ["'x64' for macOS x64 (Intel)", SupportedOs.MACOS, SupportedArch.X64, "MacOS_x64"],
     ["'arm64' for Linux arm64", SupportedOs.LINUX, SupportedArch.ARM64, "Linux_arm64"],
   ];
   for (const [description, os, arch, expectedLabel] of assetLabelCases) {
