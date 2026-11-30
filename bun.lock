@@ -5,8 +5,8 @@
     "": {
       "name": "@flowscripter/dynamic-cli-framework",
       "dependencies": {
-        "@flowscripter/dynamic-cli-framework-api": "^5.1.11",
-        "@flowscripter/dynamic-plugin-framework": "^2.3.8",
+        "@flowscripter/dynamic-cli-framework-api": "^5.1.13",
+        "@flowscripter/dynamic-plugin-framework": "^2.3.10",
         "emphasize": "^7.0.0",
         "fastest-levenshtein": "^1.0.16",
         "figlet": "^1.13.0",
@@ -17,7 +17,7 @@
         "supports-terminal-graphics": "^0.1.0",
       },
       "devDependencies": {
-        "@decimalturn/toml-patch": "^3.3.3",
+        "@decimalturn/toml-patch": "^3.3.4",
         "@types/bun": "^1.4.5",
         "@types/node": "^26.6.11",
         "@types/semver": "^7.8.0",
@@ -37,11 +37,11 @@
     },
   },
   "packages": {
-    "@decimalturn/toml-patch": ["@decimalturn/toml-patch@3.3.3", "", {}, "sha512-x3+jj/r8uEEnnVs0vgdSYxn4YXcnklZPmbQ105DI/e4mng+9z/eDUuc8PMwASab51CWt15DTVHLYiEbDBUzHJA=="],
+    "@decimalturn/toml-patch": ["@decimalturn/toml-patch@3.3.4", "", {}, "sha512-tdARniW9jYOcP65G7/7PDL2Zh4jTJXW3gqpEIgflBhHzsQ6DF95msULoL4s4jIBZ1ygbAG1jnHScmGEVd+nliw=="],
 
-    "@flowscripter/dynamic-cli-framework-api": ["@flowscripter/dynamic-cli-framework-api@5.1.11", "", { "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-43w8bmiULjDK4hN436rczwTiaMQ7KdcvBACZydq7mhYiTRkQRNnhtRR1lHQutq7aoVbuYbzdC379VKB+TQw/qw=="],
+    "@flowscripter/dynamic-cli-framework-api": ["@flowscripter/dynamic-cli-framework-api@5.1.13", "", { "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-RXCuvequ6W4AIfyRA6+Z6zypp+5CvJAaKoy+NV1RBx7OAOn8lu1x0+RdEcjI5OeOKsrsNmexJZG82n0onk4zVA=="],
 
-    "@flowscripter/dynamic-plugin-framework": ["@flowscripter/dynamic-plugin-framework@2.3.8", "", { "dependencies": { "semver": "^7.8.6" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-2PHjrg1/rdYuSKDMXHCOMuiSxhcb3BUA4PGzAaYqb8XDnUsf3po2sFh7qzakqr8JZXv1bkBaHzduiAHLcYwVjg=="],
+    "@flowscripter/dynamic-plugin-framework": ["@flowscripter/dynamic-plugin-framework@2.3.10", "", { "dependencies": { "semver": "^7.8.6" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-mLHVWuuIAQo7bkJ7zVKQ5348u8YwT89MWJUKrXHyCJ/Ua8O9SYo4GBEH2LmABq+4L9B+Da4IhbvTK/frhlkbgw=="],
 
     "@oxfmt/binding-android-arm-eabi": ["@oxfmt/binding-android-arm-eabi@0.80.0", "", { "os": "android", "cpu": "arm" }, "sha512-IKgbKL684l/0zb1yAIr7YkqmUsZmO6O02ELkb+78SLFsDJAJxCtPtLypHGUGNpeOrsdIHXIZMxYGo/9QYSHuhg=="],
 
