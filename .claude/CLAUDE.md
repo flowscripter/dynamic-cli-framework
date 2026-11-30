@@ -535,3 +535,12 @@ the scope as `string[]` (`["command", name]`, `["defaults"]`) and `setSecret`/`s
 components. Group member commands use the KV scope key `group:member` (same as their `defaults` key).
 `resolveDefaultSecrets(value, commandKey)` only resolves sentinels naming a secret stored under `["defaults"]` with
 `commandKey` as the first key component (`ownsSecretName(name, commandKey)`), so a command's defaults cannot pull another command's secrets.
+
+## Optional Properties at the Prompt
+
+`DefaultArgumentPrompterService#promptForComplexOption` skips optional properties that have a default. An optional
+property without one gets a skippable prompt (`#toSkippablePrompt`): text prompts get an empty `defaultOption`, and
+`promptText` returns `""` for an empty answer without validating it when the default's `returnedValue` is `""`;
+selections get a leading `(skip)` option. A `""` answer leaves the property unset. An optional nested complex option
+is preceded by an ACKNOWLEDGE prompt named `<path>_specify` (default No) and omitted when declined. This lets
+flowscripter-io-cli's per-protocol location groups (`--location.file.*`, `--location.s3.*`) be prompted sensibly.

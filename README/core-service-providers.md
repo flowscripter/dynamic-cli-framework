@@ -13,7 +13,11 @@ Provides:
   become toggle prompts, arguments with allowable values become single select
   prompts, and other arguments become text entry prompts. Handles complex
   options by prompting for each nested property and array/vararg arguments by
-  repeating prompts with an "add another?" confirmation.
+  repeating prompts with an "add another?" confirmation. Within a complex
+  option, an optional property without a default can be skipped (Enter on an
+  empty text prompt, or the "(skip)" choice of a selection) and is then left
+  unset, and an optional nested complex option is only prompted for after a
+  "Specify ...?" confirmation.
 - `promptForArguments(args, existing?)` prompts for a value for each of the
   given options, using the same prompt types, and returns the values converted
   to their native types. It returns `undefined` if prompting is not possible
