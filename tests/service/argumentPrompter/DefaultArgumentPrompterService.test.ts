@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import DefaultArgumentPrompterService from "../../../src/service/argumentPrompter/DefaultArgumentPrompterService.ts";
 import type { PrompterService } from "@flowscripter/dynamic-cli-framework-api";
-import type { Prompt, PromptResult } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  type Prompt,
+  type PromptResult,
+  PromptType,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { ParseResult } from "../../../src/runtime/parser.ts";
 import { InvalidArgumentReason } from "@flowscripter/dynamic-cli-framework-api";
 import { ValueTypeName, ComplexValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
@@ -12,12 +16,14 @@ import type { ComplexOption } from "@flowscripter/dynamic-cli-framework-api";
 class MockPrompterService implements PrompterService {
   promptEnabled = true;
   #responses: Map<string, PromptResult> = new Map();
+  readonly prompts: Prompt[] = [];
 
   addResponse(name: string, value: PromptResult["value"]) {
     this.#responses.set(name, { name, value });
   }
 
   prompt(promptDef: Prompt): Promise<PromptResult> {
+    this.prompts.push(promptDef);
     const result = this.#responses.get(promptDef.name);
     if (!result) {
       return Promise.reject(new Error(`No mock response for prompt: ${promptDef.name}`));
@@ -471,6 +477,114 @@ describe("DefaultArgumentPrompterService tests", () => {
     const addr = values["addr"] as Record<string, unknown>;
     expect(addr["street"]).toEqual("123 Main St");
     expect(addr["zip"]).toBeUndefined();
+  });
+
+  function locationParseResult(complexOption: ComplexOption): ParseResult {
+    return {
+      command: makeSubCommand("test", [complexOption as unknown as SubCommand["options"][number]]),
+      populatedArgumentValues: {},
+      invalidArguments: [{ reason: InvalidArgumentReason.MISSING_VALUE, name: complexOption.name }],
+      unusedArgs: [],
+    };
+  }
+
+  const fileLocation: ComplexOption = {
+    name: "location",
+    description: "location",
+    type: ComplexValueTypeName.COMPLEX,
+    properties: [
+      {
+        name: "protocol",
+        description: "protocol",
+        type: ValueTypeName.STRING,
+        allowableValues: ["file"],
+      },
+      {
+        name: "file",
+        description: "file fields",
+        type: ComplexValueTypeName.COMPLEX,
+        isOptional: true,
+        properties: [
+          { name: "path", description: "path", type: ValueTypeName.STRING },
+          {
+            name: "filename",
+            description: "filename",
+            type: ValueTypeName.STRING,
+            isOptional: true,
+          },
+          { name: "pattern", description: "pattern", type: ValueTypeName.STRING, isOptional: true },
+          {
+            name: "mode",
+            description: "mode",
+            type: ValueTypeName.STRING,
+            isOptional: true,
+            allowableValues: ["a", "b"],
+          },
+          { name: "depth", description: "depth", type: ValueTypeName.INTEGER, isOptional: true },
+        ],
+      },
+    ],
+  };
+
+  test("SubCommand with complex option leaves skipped optional properties unset", async () => {
+    const prompter = new MockPrompterService();
+    prompter.addResponse("location.protocol", "file");
+    prompter.addResponse("location.file_specify", true);
+    prompter.addResponse("location.file.path", "/data");
+    prompter.addResponse("location.file.filename", "a.txt");
+    prompter.addResponse("location.file.pattern", "");
+    prompter.addResponse("location.file.mode", "");
+    prompter.addResponse("location.file.depth", "");
+    const service = new DefaultArgumentPrompterService(prompter);
+
+    const result = await service.promptForMissingArguments(locationParseResult(fileLocation));
+    expect(result.invalidArguments.length).toEqual(0);
+    expect((result.populatedArgumentValues as Record<string, unknown>)["location"]).toEqual({
+      protocol: "file",
+      file: { path: "/data", filename: "a.txt" },
+    });
+  });
+
+  test("SubCommand with complex option makes optional property prompts skippable", async () => {
+    const prompter = new MockPrompterService();
+    prompter.addResponse("location.protocol", "file");
+    prompter.addResponse("location.file_specify", true);
+    prompter.addResponse("location.file.path", "/data");
+    prompter.addResponse("location.file.filename", "");
+    prompter.addResponse("location.file.pattern", "*.txt");
+    prompter.addResponse("location.file.mode", "b");
+    prompter.addResponse("location.file.depth", "2");
+    const service = new DefaultArgumentPrompterService(prompter);
+
+    const result = await service.promptForMissingArguments(locationParseResult(fileLocation));
+    expect((result.populatedArgumentValues as Record<string, unknown>)["location"]).toEqual({
+      protocol: "file",
+      file: { path: "/data", pattern: "*.txt", mode: "b", depth: 2 },
+    });
+
+    const byName = new Map(prompter.prompts.map((p) => [p.name, p]));
+    expect(byName.get("location.file_specify")!.type).toEqual(PromptType.ACKNOWLEDGE);
+    expect(byName.get("location.file.path")!.defaultOption).toBeUndefined();
+    expect(byName.get("location.file.filename")!.defaultOption?.returnedValue).toEqual("");
+    const mode = byName.get("location.file.mode")!;
+    expect(mode.defaultOption?.returnedValue).toEqual("");
+    expect(mode.options.map((o) => o.returnedValue)).toEqual(["", "a", "b"]);
+  });
+
+  test("SubCommand with complex option omits a declined optional nested option", async () => {
+    const prompter = new MockPrompterService();
+    prompter.addResponse("location.protocol", "file");
+    prompter.addResponse("location.file_specify", false);
+    const service = new DefaultArgumentPrompterService(prompter);
+
+    const result = await service.promptForMissingArguments(locationParseResult(fileLocation));
+    expect((result.populatedArgumentValues as Record<string, unknown>)["location"]).toEqual({
+      protocol: "file",
+    });
+    expect(prompter.prompts.map((p) => p.name)).toEqual([
+      "location.protocol",
+      "location.file_specify",
+    ]);
   });
 
   test("SubCommand with array option prompts for multiple values", async () => {

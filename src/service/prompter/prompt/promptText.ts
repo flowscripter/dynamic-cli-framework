@@ -51,6 +51,11 @@ export default async function promptText(
         continue;
       }
 
+      // An empty default means the value may be skipped, so an empty answer is not validated.
+      if (buffer.length === 0 && promptDef.defaultOption?.returnedValue === "") {
+        return { name: promptDef.name, value: "" };
+      }
+
       const value: SingleValueType = buffer;
 
       const validationOption = promptDef.options.length > 0 ? promptDef.options[0] : undefined;

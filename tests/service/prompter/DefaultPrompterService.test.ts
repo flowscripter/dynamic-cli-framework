@@ -325,6 +325,22 @@ describe("DefaultPrompterService tests", () => {
     expect(result.value).toEqual("ho");
   });
 
+  test("TEXT with an empty default returns an empty answer without validating it", async () => {
+    const keyReader = new MockKeyReader();
+    keyReader.addKeys({ specialKey: SpecialKey.ENTER });
+    const { service } = createService(keyReader);
+
+    const result = await service.prompt({
+      name: "test",
+      promptText: "Enter text",
+      type: PromptType.TEXT,
+      defaultOption: { displayValue: "", returnedValue: "" },
+      options: [{ displayValue: "test", returnedValue: "", validate: () => "invalid" }],
+    });
+
+    expect(result.value).toEqual("");
+  });
+
   test("promptEnabled=false with default returns default value", async () => {
     const keyReader = new MockKeyReader();
     const { service } = createService(keyReader);

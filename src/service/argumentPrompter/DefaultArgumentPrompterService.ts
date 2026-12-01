@@ -196,11 +196,21 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
 
     for (const prop of complexOption.properties) {
       if ("type" in prop && (prop as ComplexOption).type === ComplexValueTypeName.COMPLEX) {
-        values[(prop as ComplexOption).name] = await this.#promptForComplexOption(
-          `${name}.${(prop as ComplexOption).name}`,
-          prop as ComplexOption,
-          scope,
-        );
+        const nested = prop as ComplexOption;
+        const nestedName = `${name}.${nested.name}`;
+        if (nested.isOptional) {
+          const include = await this.#prompterService.prompt({
+            name: `${nestedName}_specify`,
+            promptText: `Specify ${nestedName}?`,
+            description: nested.description,
+            type: PromptType.ACKNOWLEDGE,
+            options: [],
+          });
+          if (include.value !== true) {
+            continue;
+          }
+        }
+        values[nested.name] = await this.#promptForComplexOption(nestedName, nested, scope);
       } else {
         const option = prop as Option;
         if (option.isOptional && option.defaultValue !== undefined) {
@@ -213,7 +223,12 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
           `${name}.${option.name}`,
           scope,
         );
-        const result = await this.#prompterService.prompt(prompt);
+        const result = await this.#prompterService.prompt(
+          option.isOptional ? DefaultArgumentPrompterService.#toSkippablePrompt(prompt) : prompt,
+        );
+        if (option.isOptional && result.value === "") {
+          continue;
+        }
         values[option.name] = DefaultArgumentPrompterService.#coerceValue(
           result.value as SingleValueType,
           option.type,
@@ -315,6 +330,26 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
       type: PromptType.TEXT,
       options: [validationOption],
     };
+  }
+
+  /**
+   * Lets an optional property's prompt be answered with an empty value (`""`), which leaves the
+   * property unset: an empty default for text, an extra "(skip)" choice for a selection.
+   */
+  static #toSkippablePrompt(prompt: Prompt): Prompt {
+    const skip: PromptOption = { displayValue: "(skip)", returnedValue: "" };
+    switch (prompt.type) {
+      case PromptType.TEXT:
+        return {
+          ...prompt,
+          description: "Optional, press Enter to skip",
+          defaultOption: { ...skip, displayValue: "" },
+        };
+      case PromptType.SINGLE_SELECT:
+        return { ...prompt, defaultOption: skip, options: [skip, ...prompt.options] };
+      default:
+        return prompt;
+    }
   }
 
   static #coerceValue(value: SingleValueType, type: ValueTypeName): SingleValueType {
