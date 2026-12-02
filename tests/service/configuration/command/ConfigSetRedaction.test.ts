@@ -89,7 +89,7 @@ describe("config:set --value redaction", () => {
     expect(loggedValue({ command: "region" })).toEqual("hunter2");
   });
 
-  test("an invalid --value is redacted according to the target found when it was validated", () => {
+  test("an invalid --value is redacted according to the target found when it was validated, and shown before that", () => {
     const command = configSet();
     const valueOption = command.options.find((o) => o.name === "value") as Option;
     const invalid = {
@@ -98,7 +98,7 @@ describe("config:set --value redaction", () => {
       value: "hunter2",
       reason: InvalidArgumentReason.CUSTOM_VALIDATION,
     };
-    expect(redactInvalidArgument(invalid).value).toEqual(REDACTED);
+    expect(redactInvalidArgument(invalid).value).toEqual("hunter2");
 
     const validate = (values: Record<string, string>) =>
       valueOption.validate!("hunter2", {
@@ -107,9 +107,9 @@ describe("config:set --value redaction", () => {
         values: { ...values, value: "hunter2" },
         command,
       });
-    validate({ command: "connect", option: "host" });
-    expect(redactInvalidArgument(invalid).value).toEqual("hunter2");
     validate({ command: "connect", option: "token" });
     expect(redactInvalidArgument(invalid).value).toEqual(REDACTED);
+    validate({ command: "connect", option: "host" });
+    expect(redactInvalidArgument(invalid).value).toEqual("hunter2");
   });
 });

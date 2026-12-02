@@ -115,12 +115,12 @@ export default class ConfigSetSubCommand implements SubCommand {
     this.#configurationService = configurationService;
     this.#readStdin = readStdinFn;
     // --value is redacted when --command and --option name a SECRET. An invalid argument on its own carries no
-    // sibling values, so the decision made when --value was validated is used, or the value is redacted if --value
-    // has not been validated yet.
+    // sibling values, so the decision made when --value was validated is used, or the value is shown if --value has
+    // not been validated yet.
     treatValuesAsSecret(
       this.options.find((o) => o.name === "value")!,
       (values) =>
-        values !== undefined ? this.#namesSecret(values) : (this.#valueIsSecret ?? true),
+        values !== undefined ? this.#namesSecret(values) : (this.#valueIsSecret ?? false),
     );
   }
 

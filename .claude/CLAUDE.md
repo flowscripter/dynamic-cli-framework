@@ -543,7 +543,7 @@ check gets the command's values when the caller has them (logging parsed values)
 `InvalidArgument`. `ConfigSetSubCommand` marks `--value` with a check that redacts only when `--command`/`--option`
 name a SECRET option (or a complex option with a SECRET property) or a global command whose argument is a SECRET, and
 shows the value when either is missing or invalid. For a bare `InvalidArgument` it uses the decision recorded when
-`--value` was validated, redacting if that hasn't happened. Tests: `tests/service/configuration/command/ConfigSetRedaction.test.ts`.
+`--value` was validated, showing the value if that hasn't happened. Tests: `tests/service/configuration/command/ConfigSetRedaction.test.ts`.
 
 ## Optional Properties at the Prompt
 
