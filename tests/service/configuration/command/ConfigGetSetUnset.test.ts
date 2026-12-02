@@ -331,6 +331,21 @@ describe("config set with SECRET options", () => {
     expect(t.provider.defaultsData.has("connect")).toBe(false);
   });
 
+  test("unset does not delete secrets referenced by sentinels another command or scope owns", async () => {
+    const t = await setup();
+    const ctx = t.context as DefaultContext;
+    await exec(t.set(), ctx, { command: "connect", option: "token", value: "s3cret" });
+    const connectSentinel = (t.provider.defaultsData.get("connect") as Values)["token"] as string;
+    t.secrets.store.set("other-cli.connect.token", "foreign");
+    t.provider.defaultsData.set("theme", {
+      x: connectSentinel,
+      y: "__SECRET__:other-cli.connect.token",
+    });
+    await exec(t.unset, ctx, { command: "theme" });
+    expect(t.provider.defaultsData.has("theme")).toBe(false);
+    expect([...t.secrets.store.values()].sort()).toEqual(["foreign", "s3cret"]);
+  });
+
   test("a failed file write restores memory and the secret store", async () => {
     const t = await setup();
     const ctx = t.context as DefaultContext;
