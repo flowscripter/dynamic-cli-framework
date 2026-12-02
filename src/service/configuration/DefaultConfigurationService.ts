@@ -288,6 +288,7 @@ export default class DefaultConfigurationService implements ConfigurationService
   /**
    * Replace (or remove, if `build` returns `undefined`) the stored defaults of a command and write the
    * configuration file immediately. Memory, file and secret store are left unchanged if anything fails.
+   * Secrets referenced only by the previous value are deleted, if they were stored for this command.
    *
    * @param commandKey the key of the command under `defaults`.
    * @param secrets plain text secrets to store in the OS secret store, keyed to be used for naming.
@@ -329,8 +330,13 @@ export default class DefaultConfigurationService implements ConfigurationService
       await this.#writeConfig(this.configLocation);
       const kept = new Set(collectSentinels(next));
       for (const sentinel of collectSentinels(previous)) {
-        if (!kept.has(sentinel) && secretService !== undefined) {
-          await secretService.deleteSecret(sentinel.slice(SECRET_SENTINEL_PREFIX.length));
+        const name = sentinel.slice(SECRET_SENTINEL_PREFIX.length);
+        if (
+          !kept.has(sentinel) &&
+          secretService !== undefined &&
+          secretService.ownsSecretName(name, commandKey)
+        ) {
+          await secretService.deleteSecret(name);
         }
       }
     } catch (err) {
