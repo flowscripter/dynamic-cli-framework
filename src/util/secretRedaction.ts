@@ -13,14 +13,24 @@ import { isComplexOption } from "../runtime/argument/ArgumentTypeGuards.ts";
 
 export const REDACTED = "***";
 
-const secretValuedArguments = new WeakSet<object>();
+/**
+ * Decides whether an argument's value is a SECRET. `values` are the values of the argument's command when the caller
+ * has them (logging parsed values), and undefined otherwise (an {@link InvalidArgument} on its own).
+ */
+export type SecretValueCheck = (values: PopulatedValues | undefined) => boolean;
+
+const secretValuedArguments = new WeakMap<object, SecretValueCheck>();
 
 /**
  * Treat the values of the provided argument as SECRET when redacting, although its declared type is not SECRET.
- * Used by arguments which may carry the value of another argument which is a SECRET.
+ * Used by arguments which may carry the value of another argument which is a SECRET. The optional check decides,
+ * per value, whether it is one; without it every value of the argument is redacted.
  */
-export function treatValuesAsSecret(argument: object): void {
-  secretValuedArguments.add(argument);
+export function treatValuesAsSecret(
+  argument: object,
+  isSecret: SecretValueCheck = () => true,
+): void {
+  secretValuedArguments.set(argument, isSecret);
 }
 
 type NamedArgument = { readonly name: string; readonly type?: unknown };
@@ -34,6 +44,7 @@ type RedactableValue =
 function redactValue(
   definition: NamedArgument | ComplexOption,
   value: RedactableValue | PopulatedValues,
+  values?: PopulatedValues,
 ): unknown {
   if (value === undefined || value === null) {
     return value;
@@ -48,7 +59,10 @@ function redactValue(
     }
     return redactDefinedValues(properties, [], value as PopulatedValues);
   }
-  if (definition.type === ValueTypeName.SECRET || secretValuedArguments.has(definition)) {
+  if (
+    definition.type === ValueTypeName.SECRET ||
+    secretValuedArguments.get(definition)?.(values) === true
+  ) {
     return Array.isArray(value) ? value.map(() => REDACTED) : REDACTED;
   }
   return value;
@@ -63,7 +77,7 @@ function redactDefinedValues(
   for (const [name, value] of Object.entries(values)) {
     const definition =
       options.find((o) => o.name === name) ?? positionals.find((p) => p.name === name);
-    redacted[name] = definition ? redactValue(definition, value) : value;
+    redacted[name] = definition ? redactValue(definition, value, values) : value;
   }
   return redacted as PopulatedValues;
 }

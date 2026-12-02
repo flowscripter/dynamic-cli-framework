@@ -624,8 +624,9 @@ only when stdin is not a TTY). Passing a SECRET with `--value` works but warns
 on an interactive terminal as the value can leak through shell history, process
 listings and debug logs. A SECRET inside a whole-value JSON for an array or
 complex option is rejected: set each secret property individually. `config:get`
-and `config:dump` mask SECRET values, and `config:set` parse errors never print
-the `--value` value.
+and `config:dump` mask SECRET values, and `config:set` parse errors don't print
+the `--value` value when `--command` and `--option` name a SECRET option (or a global
+command whose argument is a SECRET).
 
 As a concrete example, the following command line:
 
