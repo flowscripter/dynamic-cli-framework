@@ -17,6 +17,7 @@ import type { SubCommandArgument } from "@flowscripter/dynamic-cli-framework-api
 import type { Argument } from "@flowscripter/dynamic-cli-framework-api";
 import type { GlobalCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { Command } from "@flowscripter/dynamic-cli-framework-api";
+import { redactInvalidArgument } from "../../util/secretRedaction.ts";
 
 interface ValidationResult {
   invalidArgument?: InvalidArgument;
@@ -583,9 +584,10 @@ export function validateGlobalCommandArgumentValue(
 }
 
 export function getInvalidArgumentString(
-  invalidArgument: InvalidArgument,
+  unredactedInvalidArgument: InvalidArgument,
   skipArgName: boolean,
 ): string {
+  const invalidArgument = redactInvalidArgument(unredactedInvalidArgument);
   let nameString = "";
   if (!skipArgName && invalidArgument.name !== undefined) {
     nameString = invalidArgument.name;
