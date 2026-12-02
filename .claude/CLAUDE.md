@@ -535,6 +535,8 @@ the scope as `string[]` (`["command", name]`, `["defaults"]`) and `setSecret`/`s
 components. Group member commands use the KV scope key `group:member` (same as their `defaults` key).
 `resolveDefaultSecrets(value, commandKey)` only resolves sentinels naming a secret stored under `["defaults"]` with
 `commandKey` as the first key component (`ownsSecretName(name, commandKey)`), so a command's defaults cannot pull another command's secrets.
+`commitDefault` (behind `config set`/`config unset`) applies the same check before deleting secrets that only the
+previous defaults referenced, so a sentinel naming another command's or scope's secret never deletes it.
 
 ## Optional Properties at the Prompt
 
