@@ -16,6 +16,7 @@ import {
 import type DefaultConfigurationService from "../DefaultConfigurationService.ts";
 import type { DeferredCustomValidation } from "../../../runtime/values/argumentValueValidation.ts";
 import { isComplexOption } from "../../../runtime/argument/ArgumentTypeGuards.ts";
+import { treatValuesAsSecret } from "../../../util/secretRedaction.ts";
 import {
   applyChanges,
   containsSecret,
@@ -111,6 +112,8 @@ export default class ConfigSetSubCommand implements SubCommand {
   ) {
     this.#configurationService = configurationService;
     this.#readStdin = readStdinFn;
+    // --value may carry the value of a SECRET option of the target command
+    treatValuesAsSecret(this.options.find((o) => o.name === "value")!);
   }
 
   #validateCommand(command: string): string | undefined {

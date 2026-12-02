@@ -321,6 +321,58 @@ describe("BaseCLI tests", () => {
     }
   });
 
+  test("BaseCLI config:set parse errors do not print a SECRET value", async () => {
+    const home = await fs.mkdtemp(path.join(tmpdir(), "home-"));
+    const originalHome = process.env["HOME"];
+    process.env["HOME"] = home;
+    try {
+      const dummyStdout = new StreamString();
+      const dummyStderr = new StreamString();
+      const baseCLI = new BaseCLI(
+        getCLIConfig("e2e"),
+        dummyStdout.writableStream,
+        dummyStderr.writableStream,
+        false,
+        false,
+        new TtyTerminal(dummyStdout.writeStream),
+        new TtyTerminal(dummyStderr.writeStream),
+        new TtyStyler(3),
+        mockKeyReader,
+        { configFileSupportEnabled: true },
+      );
+      baseCLI.addCommand({
+        name: "connect",
+        enableConfiguration: true,
+        options: [
+          {
+            name: "token",
+            type: ValueTypeName.SECRET,
+            validate: (value) => ((value as string).length < 20 ? "too short" : undefined),
+          },
+        ],
+        positionals: [],
+        execute: () => Promise.resolve(),
+      } as SubCommand);
+
+      const runResult = await baseCLI.run([
+        "config:set",
+        "--command",
+        "connect",
+        "--option",
+        "token",
+        "--value",
+        "hunter2-secret",
+      ]);
+
+      expect(runResult.runState).toEqual(RunState.PARSE_ERROR);
+      expectStringIncludes(dummyStderr.getString(), "too short");
+      expect(dummyStderr.getString()).not.toContain("hunter2-secret");
+      expect(dummyStdout.getString()).not.toContain("hunter2-secret");
+    } finally {
+      process.env["HOME"] = originalHome;
+    }
+  });
+
   test("Command and service key value scope isolation works", async () => {
     // ensure we can remove the config file written by the test
     const dummyStdout = new StreamString();

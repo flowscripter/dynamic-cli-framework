@@ -536,6 +536,11 @@ components. Group member commands use the KV scope key `group:member` (same as t
 `resolveDefaultSecrets(value, commandKey)` only resolves sentinels naming a secret stored under `["defaults"]` with
 `commandKey` as the first key component (`ownsSecretName(name, commandKey)`), so a command's defaults cannot pull another command's secrets.
 
+SECRET redaction for output lives in `src/util/secretRedaction.ts`. `getInvalidArgumentString` and the parser's debug logs run every
+`InvalidArgument` through `redactInvalidArgument`, so SECRET values (and SECRET properties of complex options) show as `***` in parse
+errors. `treatValuesAsSecret(argument)` marks a non-SECRET argument whose value may be a secret: `ConfigSetSubCommand` marks its
+`--value` option this way, so its parse errors and parser debug logs never show the raw value.
+
 ## Optional Properties at the Prompt
 
 `DefaultArgumentPrompterService#promptForComplexOption` skips optional properties that have a default. An optional
