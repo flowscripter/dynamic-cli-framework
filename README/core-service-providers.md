@@ -95,6 +95,12 @@ provider for that purpose - never a `Context` lookup, since general lookup
 access to raw config read/write is considered too sensitive to expose that
 broadly.
 
+Writes are atomic: the new content goes to a temp file in the same directory,
+is synced to disk and then renamed over the configuration file, so an
+interrupted write (such as Ctrl-C during shutdown) leaves the previous file
+intact. A symlinked configuration file keeps its link, and an existing file
+keeps its permissions (a new one is created readable by its owner only).
+
 ## `KeyValueServiceProvider`
 
 Provides:
