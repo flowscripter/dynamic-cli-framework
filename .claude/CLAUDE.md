@@ -62,7 +62,7 @@ src/
   service/        - Built-in service implementations (printer, configuration, keyValue, shutdown, startup, etc.)
   startup/banner/ - Banner StartupTask (createBannerStartupTask) - not a ServiceProvider
   launcher.ts     - launchSingleCommandCLI() / launchMultiCommandCLI() convenience functions
-  util/           - logger, envVarHelper, configHelper, helpHelper, runnerHelper
+  util/           - logger, envVarHelper, configHelper, helpHelper, runnerHelper, writeFileAtomic
 tests/            - Mirrors src/ structure; uses bun:test
   fixtures/       - StreamString mock, CLI/Command builders, custom assertions
 .github/workflows/ - CI via shared reusable workflows in flowscripter/.github@v1
@@ -213,6 +213,16 @@ accepts an optional `SecretsApi` parameter for dependency injection in tests
 (defaults to `Bun.secrets`).
 
 Note: `KeyValueService` methods are async (return Promises).
+
+### Config File Writes
+
+Every config file write (`DefaultConfigurationService#writeConfig`, reached from `flushIfDirty` and
+`commitDefault`) goes through `src/util/writeFileAtomic.ts`: a temp file
+(`.<name>.<pid>.<uuid>.tmp`) in the same directory, fsync, then rename over the target, so a Ctrl-C or a
+concurrent flush can never leave a partial or mixed file (#292). A symlink at the location is followed
+(`realpath`) so symlinked dotfiles keep the link and the real file is replaced. An existing file keeps its
+permission bits; a new one is `0o600`. The temp file is removed when any step fails, but a process killed
+mid-write can leave a stray `.tmp` beside the config (harmless; the config itself is intact).
 
 ## `plugin:add` Installed-Version Message (#165)
 
@@ -524,8 +534,7 @@ modifier means the user meant to override the default). Defaults apply only when
 `ConfigurationServiceProvider` only when it is given the `CommandRegistry` (6th constructor arg, passed by
 `BaseCLI`; 7th is an optional `SecretsApi` for tests). Shared target/path/mask logic is in
 `src/service/configuration/configTargets.ts`. All writes go through `ConfigurationServiceProvider.commitDefault`,
-which stores secrets, updates `defaultsData`, writes the file and rolls everything back on failure. The config file
-write is a plain `writeFile` (not temp + rename) so symlinked dotfiles keep working. Tests:
+which stores secrets, updates `defaultsData`, writes the file and rolls everything back on failure. Tests:
 `tests/service/configuration/command/ConfigGetSetUnset.test.ts` and an end-to-end case in `tests/cli/BaseCLI.test.ts`.
 
 Secret names (`DefaultSecretService`) are `<scope components>_Z<key components>`: each component is escaped

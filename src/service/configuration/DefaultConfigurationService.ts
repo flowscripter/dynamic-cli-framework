@@ -22,6 +22,7 @@ import type DefaultSecretService from "./DefaultSecretService.ts";
 import type ConfigFormat from "./format/ConfigFormat.ts";
 import type { ConfigData } from "./format/ConfigFormat.ts";
 import resolveSecrets from "./resolveSecrets.ts";
+import writeFileAtomic from "../../util/writeFileAtomic.ts";
 
 const logger = getLogger("DefaultConfigurationService");
 
@@ -245,8 +246,7 @@ export default class DefaultConfigurationService implements ConfigurationService
         this.#configHandle === undefined
           ? this.configFormat.serialize(config)
           : this.configFormat.apply(this.#configHandle, config);
-      // owner-only when the file is created; an existing file keeps its mode
-      await fs.writeFile(location, text, { mode: 0o600 });
+      await writeFileAtomic(location, text);
       this.#configHandle = this.configFormat.parse(text).handle;
     } catch (err) {
       throw new Error(`Failed to write config at location: '${this.configLocation}': ${err}`);
