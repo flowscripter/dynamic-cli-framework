@@ -538,6 +538,15 @@ components. Group member commands use the KV scope key `group:member` (same as t
 `commitDefault` (behind `config set`/`config unset`) applies the same check before deleting secrets that only the
 previous defaults referenced, so a sentinel naming another command's or scope's secret never deletes it.
 
+SECRET redaction for output lives in `src/util/secretRedaction.ts`. `getInvalidArgumentString` and the parser's debug logs run every
+`InvalidArgument` through `redactInvalidArgument`, so SECRET values (and SECRET properties of complex options) show as `***` in parse
+errors. `treatValuesAsSecret(argument, isSecret?)` marks a non-SECRET argument whose value may be a secret; the optional
+check gets the command's values when the caller has them (logging parsed values) and `undefined` for a bare
+`InvalidArgument`. `ConfigSetSubCommand` marks `--value` with a check that redacts only when `--command`/`--option`
+name a SECRET option (or a complex option with a SECRET property) or a global command whose argument is a SECRET, and
+shows the value when either is missing or invalid. For a bare `InvalidArgument` it uses the decision recorded when
+`--value` was validated, showing the value if that hasn't happened. Tests: `tests/service/configuration/command/ConfigSetRedaction.test.ts`.
+
 ## Optional Properties at the Prompt
 
 `DefaultArgumentPrompterService#promptForComplexOption` skips optional properties that have a default. An optional

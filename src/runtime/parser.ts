@@ -15,7 +15,11 @@ import {
   type DeferredCustomValidation,
 } from "./values/argumentValueValidation.ts";
 import getLogger from "../util/logger.ts";
-import { redactGlobalCommandValue, redactSubCommandValues } from "../util/secretRedaction.ts";
+import {
+  redactGlobalCommandValue,
+  redactInvalidArguments,
+  redactSubCommandValues,
+} from "../util/secretRedaction.ts";
 import populateSubCommandValues from "./values/subCommandValuePopulation.ts";
 import type { GlobalCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
@@ -83,7 +87,7 @@ export function parseSubCommandClause(
     logger.debug(
       "Command arguments after options validated: %O with invalid args: %O",
       redactSubCommandValues(command, populatedArgumentValues),
-      invalidArguments,
+      redactInvalidArguments(invalidArguments),
     );
 
     if (invalidArguments.length === 0) {
@@ -106,7 +110,7 @@ export function parseSubCommandClause(
       logger.debug(
         "Command arguments after positionals validated: %O with invalid args: %O",
         redactSubCommandValues(command, populatedArgumentValues),
-        invalidArguments,
+        redactInvalidArguments(invalidArguments),
       );
     }
   }
@@ -165,7 +169,7 @@ export function parseGlobalCommandClause(
     "Command arguments for command: %s after value population: %O with invalid args: %O and unused args: %O",
     command.name,
     redactGlobalCommandValue(command, populatedArgumentValue),
-    invalidArguments,
+    redactInvalidArguments(invalidArguments),
     unusedArgs,
   );
 
@@ -190,7 +194,7 @@ export function parseGlobalCommandClause(
     "Command arguments for command: %s after value validation: %O with invalid args: %O",
     command.name,
     redactGlobalCommandValue(command, populatedArgumentValue),
-    invalidArguments,
+    redactInvalidArguments(invalidArguments),
   );
 
   return {

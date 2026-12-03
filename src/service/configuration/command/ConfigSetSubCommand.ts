@@ -16,6 +16,7 @@ import {
 import type DefaultConfigurationService from "../DefaultConfigurationService.ts";
 import type { DeferredCustomValidation } from "../../../runtime/values/argumentValueValidation.ts";
 import { isComplexOption } from "../../../runtime/argument/ArgumentTypeGuards.ts";
+import { treatValuesAsSecret } from "../../../util/secretRedaction.ts";
 import {
   applyChanges,
   containsSecret,
@@ -76,6 +77,7 @@ export default class ConfigSetSubCommand implements SubCommand {
         "The value to set. Arrays and complex options take a JSON value. Prefer a prompt or --value-stdin for SECRET options.",
       isOptional: true,
       validate: (value, ctx) => {
+        this.#valueIsSecret = this.#namesSecret(ctx.values);
         const target = this.#targetOf(ctx.values);
         if (target === undefined) {
           return undefined;
@@ -104,6 +106,7 @@ export default class ConfigSetSubCommand implements SubCommand {
 
   readonly #configurationService: DefaultConfigurationService;
   readonly #readStdin: () => Promise<string>;
+  #valueIsSecret: boolean | undefined;
 
   public constructor(
     configurationService: DefaultConfigurationService,
@@ -111,6 +114,34 @@ export default class ConfigSetSubCommand implements SubCommand {
   ) {
     this.#configurationService = configurationService;
     this.#readStdin = readStdinFn;
+    // --value is redacted when --command and --option name a SECRET. An invalid argument on its own carries no
+    // sibling values, so the decision made when --value was validated is used, or the value is shown if --value has
+    // not been validated yet.
+    treatValuesAsSecret(
+      this.options.find((o) => o.name === "value")!,
+      (values) =>
+        values !== undefined ? this.#namesSecret(values) : (this.#valueIsSecret ?? false),
+    );
+  }
+
+  /**
+   * True when --command and --option name a SECRET option (or a complex option with a SECRET property), or a global
+   * command whose argument is a SECRET. False when either is missing or invalid, so the value can be shown.
+   */
+  #namesSecret(values: unknown): boolean {
+    const target = this.#targetOf(values);
+    if (target === undefined) {
+      return false;
+    }
+    if (target.argument !== undefined) {
+      return target.argument.type === ValueTypeName.SECRET;
+    }
+    const option = (values as Raw)["option"];
+    if (typeof option !== "string") {
+      return false;
+    }
+    const resolved = resolveOptionPath(target, option);
+    return typeof resolved !== "string" && containsSecret(resolved.leaf);
   }
 
   #validateCommand(command: string): string | undefined {

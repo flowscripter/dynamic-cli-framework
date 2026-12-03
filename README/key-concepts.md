@@ -508,8 +508,9 @@ or `GlobalCommandArgument` are:
   functionality provided in the ConfigurationService) or sourced from an
   environment variable. A warning is printed (the value is still accepted) when
   a `SECRET` value is specified as a plain argument as it may be exposed via
-  shell history and process listings. See also the note about debug logging in
-  the development documentation.
+  shell history and process listings. Parse errors show `***` in place of an
+  invalid `SECRET` value. See also the note about debug logging in the
+  development documentation.
 
 ## Default Argument Values
 
@@ -623,7 +624,9 @@ only when stdin is not a TTY). Passing a SECRET with `--value` works but warns
 on an interactive terminal as the value can leak through shell history, process
 listings and debug logs. A SECRET inside a whole-value JSON for an array or
 complex option is rejected: set each secret property individually. `config:get`
-and `config:dump` mask SECRET values.
+and `config:dump` mask SECRET values, and `config:set` parse errors don't print
+the `--value` value when `--command` and `--option` name a SECRET option (or a global
+command whose argument is a SECRET).
 
 As a concrete example, the following command line:
 
