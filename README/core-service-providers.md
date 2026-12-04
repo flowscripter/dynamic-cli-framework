@@ -100,6 +100,9 @@ is synced to disk and then renamed over the configuration file, so an
 interrupted write (such as Ctrl-C during shutdown) leaves the previous file
 intact. A symlinked configuration file keeps its link, and an existing file
 keeps its permissions (a new one is created readable by its owner only).
+On Windows, where a rename can fail briefly while another process replaces or
+scans the file, the rename is retried for about a second before the write
+fails.
 
 ## `KeyValueServiceProvider`
 

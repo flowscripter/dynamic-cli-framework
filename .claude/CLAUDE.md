@@ -223,6 +223,9 @@ concurrent flush can never leave a partial or mixed file (#292). A symlink at th
 (`realpath`) so symlinked dotfiles keep the link and the real file is replaced. An existing file keeps its
 permission bits; a new one is `0o600`. The temp file is removed when any step fails, but a process killed
 mid-write can leave a stray `.tmp` beside the config (harmless; the config itself is intact).
+The rename is retried (10 attempts, 20ms x attempt backoff, ~1s total) on `EPERM`/`EACCES`/`EBUSY`:
+on Windows a rename over a target that another writer is replacing at the same moment, or that a scanner
+holds open, fails with one of those (seen on `windows-11-arm` in the concurrent-writes test).
 
 ## `plugin:add` Installed-Version Message (#165)
 

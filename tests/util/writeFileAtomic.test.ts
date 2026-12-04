@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import writeFileAtomic from "../../src/util/writeFileAtomic.ts";
 
 async function makeFolder(): Promise<string> {
@@ -67,6 +67,48 @@ describe("writeFileAtomic", () => {
     await expect(writeFileAtomic(location, "{}")).rejects.toThrow();
     expect(await fs.readdir(folder)).toEqual(["config.json"]);
     expect(await fs.readdir(location)).toEqual(["keep"]);
+  });
+
+  test("retries a rename that fails with EPERM, EACCES or EBUSY", async () => {
+    const folder = await makeFolder();
+    const location = path.join(folder, "config.json");
+    await fs.writeFile(location, "old");
+    const rename = fs.rename;
+    let calls = 0;
+    const spy = spyOn(fs, "rename").mockImplementation(async (from, to) => {
+      calls++;
+      if (calls <= 3) {
+        throw Object.assign(new Error("busy"), { code: ["EPERM", "EACCES", "EBUSY"][calls - 1] });
+      }
+      return rename(from, to);
+    });
+    try {
+      await writeFileAtomic(location, "new");
+    } finally {
+      spy.mockRestore();
+    }
+    expect(calls).toEqual(4);
+    expect(await fs.readFile(location, "utf-8")).toEqual("new");
+    expect(await fs.readdir(folder)).toEqual(["config.json"]);
+  });
+
+  test("gives up on a rename that keeps failing and removes the temp file", async () => {
+    const folder = await makeFolder();
+    const location = path.join(folder, "config.json");
+    await fs.writeFile(location, "old");
+    let calls = 0;
+    const spy = spyOn(fs, "rename").mockImplementation(async () => {
+      calls++;
+      throw Object.assign(new Error("locked"), { code: "EPERM" });
+    });
+    try {
+      await expect(writeFileAtomic(location, "new")).rejects.toThrow("locked");
+    } finally {
+      spy.mockRestore();
+    }
+    expect(calls).toEqual(10);
+    expect(await fs.readFile(location, "utf-8")).toEqual("old");
+    expect(await fs.readdir(folder)).toEqual(["config.json"]);
   });
 
   test("fails when the directory does not exist", async () => {
