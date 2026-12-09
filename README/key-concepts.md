@@ -447,6 +447,50 @@ Some concrete examples:
     myNetworkApp --connect --address.host=127.0.0.1 --address.port=8080
     myNetworkApp --poll --address[0].host=127.0.0.1 --address[0].port=8080 --address[1].host=10.0.10.1 --address[1].port=443
 
+#### Discriminated Complex Options
+
+A complex option can set `discriminator` to the name of one of its properties.
+That property must be a simple option with `allowableValues`, and each allowable
+value must be the name of another property of the option: a group. A group can
+be a simple single-value property or a nested complex option. The value of the
+discriminator selects exactly one group:
+
+- the selected group is required, along with its own required properties,
+  whatever its `isOptional` says. A missing group or field is a missing value
+  error naming it.
+- a value for any other group is an illegal value error naming that group.
+- an empty `allowableValues` list is allowed (for example when the values come
+  from plugins and none are installed). Any value for the option is then an
+  illegal value error saying it has no available values.
+
+A declaration that breaks these rules is rejected when the command is
+registered.
+
+The option's properties can be given in any order on the command line, so the
+discriminator doesn't have to come first. These are equivalent:
+
+    draw --shape.kind=rectangle --shape.rectangle.width=3 --shape.rectangle.height=4
+    draw --shape.rectangle.width=3 --shape.rectangle.height=4 --shape.kind=rectangle
+
+When the option is prompted for, the discriminator is asked first (as a choice,
+even when there is only one value), then only the selected group: a simple group
+as one value, a complex group as its fields, with no `Specify <option>.<group>?`
+question. Any other properties of the option follow. With an empty
+`allowableValues` list nothing is asked and the command fails with the illegal
+value error.
+
+Help lists the groups under a `one of` note on the option, each labelled with
+the discriminator value that selects it, e.g. `when kind=rectangle`.
+
+#### Prompting For Complex Options
+
+When a complex option is prompted for, each property is asked in turn. An
+optional nested complex option is preceded by a `Specify <path>?` question
+(except for the groups of a discriminated option, see above). An optional
+property without a default can be skipped by pressing Enter. A property with a
+`defaultValue` is always asked, showing the default, and pressing Enter accepts
+it.
+
 ### Positionals
 
 A `positional` argument is specified by a value which appears at the correct
@@ -850,4 +894,7 @@ declare just the first parameter.
 
 Values entered via the `ArgumentPrompterService` are checked by the same custom
 validators as they are prompted for, with `values` containing the values
-provided so far.
+provided so far. Once prompting is complete, all of the command's values are
+validated again exactly as command line values are, including every custom
+validator of a complex option and its properties. A prompted value that fails
+is reported as the same invalid argument error, and the command does not run.

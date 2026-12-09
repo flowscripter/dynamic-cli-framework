@@ -157,6 +157,38 @@ function validateArgument(argument: Argument, name: string): void {
   }
 }
 
+function validateDiscriminator(complexOption: ComplexOption): void {
+  const discriminatorName = complexOption.discriminator!;
+  const discriminator = complexOption.properties.find((p) => p.name === discriminatorName);
+  if (discriminator === undefined) {
+    throw new Error(
+      `Discriminator: '${discriminatorName}' for complex option: '${complexOption.name}' is not a property of the option`,
+    );
+  }
+  if (isComplexOption(discriminator)) {
+    throw new Error(
+      `Discriminator: '${discriminatorName}' for complex option: '${complexOption.name}' is a complex option`,
+    );
+  }
+  if (discriminator.allowableValues === undefined) {
+    throw new Error(
+      `Discriminator: '${discriminatorName}' for complex option: '${complexOption.name}' has no allowable values`,
+    );
+  }
+  discriminator.allowableValues.forEach((value) => {
+    if (String(value) === discriminatorName) {
+      throw new Error(
+        `Discriminator: '${discriminatorName}' for complex option: '${complexOption.name}' has an allowable value naming the discriminator itself`,
+      );
+    }
+    if (!complexOption.properties.some((p) => p.name === String(value))) {
+      throw new Error(
+        `Discriminator: '${discriminatorName}' for complex option: '${complexOption.name}' has an allowable value: '${value}' which is not a property of the option`,
+      );
+    }
+  });
+}
+
 function validateSubCommandArgument(subCommandArgument: SubCommandArgument): void {
   if (!isNameLegal(subCommandArgument.name)) {
     throw new Error(`Illegal argument name: '${subCommandArgument.name}'`);
@@ -556,6 +588,9 @@ export default class CommandValidator {
     }
     if (complexOption.properties.length === 0) {
       throw new Error(`Complex option: '${complexOption.name}' has no properties`);
+    }
+    if (complexOption.discriminator !== undefined) {
+      validateDiscriminator(complexOption);
     }
     complexOption.properties.forEach((property) => {
       const newCurrentOptionPaths: Array<string> = [];

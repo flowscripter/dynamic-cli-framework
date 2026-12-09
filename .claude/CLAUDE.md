@@ -131,6 +131,35 @@ immediately rather than failing later inside a prompt.
 `ArgumentPrompterService` (opt-in via `argumentPrompterServiceEnabled` in
 `BaseCLIFeatureOptions`) intercepts MISSING_VALUE parse errors in runner.ts
 and prompts the user, then re-assembles the ParseResult.
+The runner then re-validates the prompted ParseResult with
+`validateParseResultValues()` (parser.ts), the same built-in and custom
+validation as command line values; a failure is a normal PARSE_ERROR.
+In `#promptForComplexOption`, a property with a single (non-array)
+`defaultValue` is always prompted with `defaultOption` set to it; optional
+properties without a default get a skippable prompt.
+
+### Discriminated Complex Options
+
+`ComplexOption.discriminator` (from `dynamic-cli-framework-api` 5.2.0) names a
+property whose `allowableValues` each name another property (a group). Handling
+lives in four places:
+
+- `CommandValidator.ts` `validateDiscriminator()`: registration checks (no such
+  property, complex discriminator, no `allowableValues`, value naming no
+  property or the discriminator itself). An empty list is valid.
+- `argumentValueValidation.ts` `validateObjectValue()`: validates the
+  discriminator first, then requires the selected group (ignoring its
+  `isOptional`), reports a value for any other group as ILLEGAL_VALUE, and
+  reports an empty `allowableValues` list as ILLEGAL_VALUE with message
+  `no available values` (`getInvalidArgumentString` prints ILLEGAL_VALUE
+  messages). Population needs no change: the arguments may come in any order.
+- `DefaultArgumentPrompterService.ts`: discriminator first, then only the
+  selected group with no `Specify` question. An empty list asks nothing and
+  returns `{}`, which the runner's re-validation then rejects.
+- `helpHelper.ts` `getOptionHelpEntry()`: `one of: a|b selected by <disc>` on
+  the option and `when <disc>=<value>` on each group (no `optional` note).
+
+See `design/adr/0001-discriminated-complex-options.md`.
 
 ### Non-TTY / Piped Mode
 

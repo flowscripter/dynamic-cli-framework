@@ -24,6 +24,16 @@ import WritableStreamString from "../fixtures/StreamString.ts";
 import StreamString from "../fixtures/StreamString.ts";
 import DefaultStartupService from "../../src/service/startup/DefaultStartupService.ts";
 import { awaitBackgroundTasks } from "../../src/runtime/lifecycle/BackgroundTasks.ts";
+import DefaultContext from "../../src/runtime/DefaultContext.ts";
+import DefaultArgumentPrompterService from "../../src/service/argumentPrompter/DefaultArgumentPrompterService.ts";
+import {
+  ARGUMENT_PROMPTER_SERVICE_ID,
+  type ArgumentPrompterService,
+  type ComplexOption,
+  type ParseResult,
+  type PopulatedValues,
+  type PrompterService,
+} from "@flowscripter/dynamic-cli-framework-api";
 describe("runner tests", () => {
   test("Sub-Command run", async () => {
     let hasRun = false;
@@ -1554,5 +1564,126 @@ describe("runner tests", () => {
     await awaitBackgroundTasks(1000);
 
     expect(backgroundDone).toBeTrue();
+  });
+
+  function getPromptingContext(
+    streamString: WritableStreamString,
+    prompted: PopulatedValues,
+  ): DefaultContext {
+    const context = getContext(streamString) as DefaultContext;
+    const service: Pick<ArgumentPrompterService, "promptForMissingArguments"> = {
+      promptForMissingArguments: (parseResult: ParseResult) =>
+        Promise.resolve({
+          ...parseResult,
+          populatedArgumentValues: {
+            ...(parseResult.populatedArgumentValues as PopulatedValues),
+            ...prompted,
+          },
+          invalidArguments: [],
+        }),
+    };
+    context.addServiceInstance(ARGUMENT_PROMPTER_SERVICE_ID, service);
+    return context;
+  }
+
+  const point: ComplexOption = {
+    name: "point",
+    type: ComplexValueTypeName.COMPLEX,
+    properties: [
+      { name: "x", type: ValueTypeName.INTEGER },
+      { name: "y", type: ValueTypeName.INTEGER },
+    ],
+  };
+
+  async function runPrompted(
+    option: ComplexOption,
+    prompted: PopulatedValues,
+  ): Promise<{ runState: RunState; hasRun: boolean; output: string; values?: Values }> {
+    let hasRun = false;
+    let values: Values | undefined;
+    const command = getSubCommand("command", [option]);
+    command.execute = (_context, argumentValues): Promise<void> => {
+      hasRun = true;
+      values = argumentValues as Values;
+      return Promise.resolve();
+    };
+    const streamString = new WritableStreamString();
+    const runResult = await run(
+      ["command"],
+      new DefaultCommandRegistry([command]),
+      getServiceProviderRegistry(),
+      undefined,
+      undefined,
+      getPromptingContext(streamString, prompted),
+    );
+    return { runState: runResult.runState, hasRun, output: streamString.getString(), values };
+  }
+
+  test("Prompted values are validated and converted like command line values", async () => {
+    const result = await runPrompted(point, { point: { x: "1", y: "2" } });
+    expect(result.runState).toEqual(RunState.SUCCESS);
+    expect(result.hasRun).toBeTrue();
+    expect(result.values).toEqual({ point: { x: 1, y: 2 } });
+  });
+
+  test("Prompted value failing a property validate is a parse error", async () => {
+    const option: ComplexOption = {
+      ...point,
+      properties: [
+        { name: "x", type: ValueTypeName.INTEGER, validate: () => "x is out of bounds" },
+        { name: "y", type: ValueTypeName.INTEGER },
+      ],
+    };
+    const result = await runPrompted(option, { point: { x: "1", y: "2" } });
+    expect(result.runState).toEqual(RunState.PARSE_ERROR);
+    expect(result.hasRun).toBeFalse();
+    expectStringIncludes(result.output, "point.x='1' (custom validation: x is out of bounds)");
+  });
+
+  test("Prompted value failing a complex option validate is a parse error", async () => {
+    const option: ComplexOption = { ...point, validate: () => "point is not on the line" };
+    const result = await runPrompted(option, { point: { x: "1", y: "2" } });
+    expect(result.runState).toEqual(RunState.PARSE_ERROR);
+    expect(result.hasRun).toBeFalse();
+    expectStringIncludes(result.output, "(custom validation: point is not on the line)");
+  });
+
+  test("Prompting a discriminated option with no available values is a parse error", async () => {
+    const shape: ComplexOption = {
+      name: "shape",
+      type: ComplexValueTypeName.COMPLEX,
+      discriminator: "kind",
+      properties: [
+        { name: "kind", type: ValueTypeName.STRING, allowableValues: [] },
+        { name: "circle", type: ValueTypeName.NUMBER },
+      ],
+    };
+    let hasRun = false;
+    const command = getSubCommand("command", [shape]);
+    command.execute = (): Promise<void> => {
+      hasRun = true;
+      return Promise.resolve();
+    };
+    const prompter = {
+      promptEnabled: true,
+      prompt: () => Promise.reject(new Error("unexpected prompt")),
+    } as unknown as PrompterService;
+    const streamString = new WritableStreamString();
+    const context = getContext(streamString) as DefaultContext;
+    context.addServiceInstance(
+      ARGUMENT_PROMPTER_SERVICE_ID,
+      new DefaultArgumentPrompterService(prompter),
+    );
+    const runResult = await run(
+      ["command"],
+      new DefaultCommandRegistry([command]),
+      getServiceProviderRegistry(),
+      undefined,
+      undefined,
+      context,
+    );
+    expect(runResult.runState).toEqual(RunState.PARSE_ERROR);
+    expect(hasRun).toBeFalse();
+    expectStringIncludes(streamString.getString(), "shape (illegal value: no available values)");
   });
 });

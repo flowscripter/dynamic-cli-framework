@@ -313,6 +313,7 @@ function getOptionHelpEntry(
   subEntryIndent = 0,
   optionAncestry: Array<Option | ComplexOption> = [],
   groupCommand?: GroupCommand,
+  discriminatorLabel?: string,
 ): HelpEntry {
   let subEntries: Array<HelpEntry> | undefined;
   let optionCharacters = "--";
@@ -325,8 +326,21 @@ function getOptionHelpEntry(
   }
 
   const notesItems: Array<string> = [];
+  if (discriminatorLabel !== undefined) {
+    notesItems.push(discriminatorLabel);
+  }
   if (option.type === ComplexValueTypeName.COMPLEX) {
     subEntries = [];
+    let groupNames: Array<string> = [];
+    if (option.discriminator !== undefined) {
+      const discriminator = option.properties.find((p) => p.name === option.discriminator);
+      groupNames = ((discriminator as Option | undefined)?.allowableValues ?? []).map(String);
+      notesItems.push(
+        groupNames.length > 0
+          ? `one of: ${userInputList(groupNames, "|")} selected by ${option.discriminator}`
+          : "no available values",
+      );
+    }
     option.properties.forEach((property) => {
       subEntries!.push(
         getOptionHelpEntry(
@@ -337,6 +351,9 @@ function getOptionHelpEntry(
           newSubEntryIndent,
           [...optionAncestry, option],
           groupCommand,
+          groupNames.includes(property.name)
+            ? `when ${option.discriminator}=${property.name}`
+            : undefined,
         ),
       );
     });
@@ -382,7 +399,7 @@ function getOptionHelpEntry(
     );
   }
 
-  if (option.isOptional) {
+  if (option.isOptional && discriminatorLabel === undefined) {
     notesItems.push("optional");
   }
   if (option.isArray) {
