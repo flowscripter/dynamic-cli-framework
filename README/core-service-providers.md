@@ -58,8 +58,11 @@ Provides:
   - `completion:complete` generates completions for shell integration. This is
     invoked by the shell's completion mechanism and returns completions in the
     format expected by that shell.
-- On first run, if both `PrompterService` and `KeyValueService` are available,
-  prompts the user to enable auto-completion.
+- On first run, if both `PrompterService` and `KeyValueService` are available
+  and a supported shell is detected, prompts the user to enable
+  auto-completion. Bash, Zsh and Fish are detected from `$SHELL` or by running
+  them; PowerShell is always available on Windows and is detected elsewhere by
+  running `pwsh` or `powershell`.
 
 NOTE: This service is opt-in. Enable via `completionEnabled` flag on `BaseCLI`,
 `DefaultRuntimeCLI`, or the launcher functions.

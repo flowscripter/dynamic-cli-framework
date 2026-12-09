@@ -28,6 +28,11 @@ export default class PowerShellShellHandler implements ShellHandler {
   }
 
   validateEnvironment(): Promise<boolean> {
+    // Windows PowerShell ships with every supported Windows version, and spawning it to check can
+    // take longer than the timeout below on a cold start, which would skip the completion prompt.
+    if (process.platform === "win32") {
+      return Promise.resolve(true);
+    }
     try {
       const result = Bun.spawnSync(["pwsh", "--version"], { timeout: 2000 });
       if (result.exitCode === 0) {
