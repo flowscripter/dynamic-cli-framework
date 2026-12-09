@@ -158,7 +158,8 @@ lives in four places:
   returns `{}`, which the runner's re-validation then rejects.
 - `helpHelper.ts` `getOptionHelpEntry()`: `one of: a|b selected by <disc>` on
   the option and `when <disc>=<value>` on each group (no `optional` note).
-  See `design/adr/0001-discriminated-complex-options.md`.
+
+See `design/adr/0001-discriminated-complex-options.md`.
 
 ### Non-TTY / Piped Mode
 
