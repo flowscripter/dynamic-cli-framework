@@ -1,5 +1,5 @@
 import process from "node:process";
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import PowerShellShellHandler from "../../../../src/service/completion/shell/powershell.ts";
 
 describe("PowerShellShellHandler", () => {
@@ -40,6 +40,25 @@ describe("PowerShellShellHandler", () => {
       // Result depends on whether either is installed
       const result = await handler.validateEnvironment();
       expect(typeof result).toBe("boolean");
+    });
+
+    describe("on Windows", () => {
+      const originalPlatform = Object.getOwnPropertyDescriptor(process, "platform")!;
+
+      afterEach(() => {
+        Object.defineProperty(process, "platform", originalPlatform);
+      });
+
+      test("returns true without spawning a shell", async () => {
+        Object.defineProperty(process, "platform", { ...originalPlatform, value: "win32" });
+        const spawnSpy = spyOn(Bun, "spawnSync");
+        try {
+          expect(await handler.validateEnvironment()).toBe(true);
+          expect(spawnSpy).not.toHaveBeenCalled();
+        } finally {
+          spawnSpy.mockRestore();
+        }
+      });
     });
   });
 

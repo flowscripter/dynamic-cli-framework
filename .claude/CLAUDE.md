@@ -174,7 +174,10 @@ installed via `completion:integration` sub-command. The completion commands
 live in `src/service/completion/command/` and are returned from
 `CompletionServiceProvider.getServiceInfo()`, which receives a `CommandRegistry`
 via constructor injection (mirrors `DefaultPluginServiceProvider`). Shell-specific
-handlers are in `src/service/completion/shell/`.
+handlers are in `src/service/completion/shell/`. The first-run completion prompt
+only appears when a shell is detected; on Windows the PowerShell handler reports
+available without spawning anything, because a cold `powershell` start can
+exceed the 2s detection timeout and silently skip the prompt.
 
 ### Signal Handling
 
