@@ -535,6 +535,15 @@ the following are equivalent:
     executable <default_command_argument> --<modifier_command_name> <modifier_command_argument>
     executable --<modifier_command_name> <modifier_command_argument> <default_command_argument>
 
+**Prompted Values**
+
+When parsing reports only missing values and an `ArgumentPrompterService` is
+available, the `runner` prompts for them and then passes the completed values
+through the `parser`'s `validateParseResultValues()`. This runs the same
+built-in and custom validation as for command line values, so a prompted value
+that fails produces the normal parse error output and a `PARSE_ERROR` run state,
+and the command is not executed.
+
 ### Command Execution
 
 A `Command` is executed via the implemented function:

@@ -1483,4 +1483,154 @@ describe("argumentValueValidation tests", () => {
       },
     ]);
   });
+
+  const shape: ComplexOption = {
+    name: "shape",
+    type: ComplexValueTypeName.COMPLEX,
+    discriminator: "kind",
+    properties: [
+      { name: "circle", type: ValueTypeName.NUMBER, isOptional: true },
+      {
+        name: "rectangle",
+        type: ComplexValueTypeName.COMPLEX,
+        isOptional: true,
+        properties: [
+          { name: "width", type: ValueTypeName.NUMBER },
+          { name: "height", type: ValueTypeName.NUMBER },
+          { name: "label", type: ValueTypeName.STRING, isOptional: true, defaultValue: "box" },
+        ],
+      },
+      {
+        name: "kind",
+        type: ValueTypeName.STRING,
+        isOptional: true,
+        allowableValues: ["circle", "rectangle"],
+      },
+    ],
+  };
+
+  test("Discriminated option with a simple group", () => {
+    const invalidArguments: Array<InvalidArgument> = [];
+    expect(validateOptionValue(shape, { circle: "2.5", kind: "circle" }, invalidArguments)).toEqual(
+      { kind: "circle", circle: 2.5 },
+    );
+    expect(invalidArguments).toEqual([]);
+  });
+
+  test("Discriminated option with a complex group", () => {
+    const invalidArguments: Array<InvalidArgument> = [];
+    expect(
+      validateOptionValue(
+        shape,
+        { rectangle: { width: "3", height: "4" }, kind: "rectangle" },
+        invalidArguments,
+      ),
+    ).toEqual({ kind: "rectangle", rectangle: { width: 3, height: 4, label: "box" } });
+    expect(invalidArguments).toEqual([]);
+  });
+
+  test("Discriminated option missing the discriminator", () => {
+    const invalidArguments: Array<InvalidArgument> = [];
+    validateOptionValue(shape, { circle: "1" }, invalidArguments);
+    expect(invalidArguments.length).toEqual(1);
+    expect(invalidArguments[0]!.name).toEqual("shape.kind");
+    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.MISSING_VALUE);
+  });
+
+  test("Discriminated option missing the selected simple group", () => {
+    const invalidArguments: Array<InvalidArgument> = [];
+    validateOptionValue(shape, { kind: "circle" }, invalidArguments);
+    expect(invalidArguments.length).toEqual(1);
+    expect(invalidArguments[0]!.name).toEqual("shape.circle");
+    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.MISSING_VALUE);
+  });
+
+  test("Discriminated option missing the selected complex group or one of its fields", () => {
+    let invalidArguments: Array<InvalidArgument> = [];
+    validateOptionValue(shape, { kind: "rectangle" }, invalidArguments);
+    expect(invalidArguments[0]!.name).toEqual("shape.rectangle");
+    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.MISSING_VALUE);
+
+    invalidArguments = [];
+    validateOptionValue(shape, { kind: "rectangle", rectangle: { width: "1" } }, invalidArguments);
+    expect(invalidArguments[0]!.name).toEqual("shape.rectangle.height");
+    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.MISSING_VALUE);
+    expect(getInvalidArgumentString(invalidArguments[0]!, false)).toEqual(
+      "shape.rectangle.height (missing value)",
+    );
+  });
+
+  test("Discriminated option with a value for a group that is not selected", () => {
+    let invalidArguments: Array<InvalidArgument> = [];
+    validateOptionValue(
+      shape,
+      { kind: "circle", circle: "1", rectangle: { width: "1", height: "2" } },
+      invalidArguments,
+    );
+    expect(invalidArguments.length).toEqual(1);
+    expect(invalidArguments[0]!.name).toEqual("shape.rectangle");
+    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.ILLEGAL_VALUE);
+
+    invalidArguments = [];
+    validateOptionValue(
+      shape,
+      { kind: "rectangle", circle: "1", rectangle: { width: "1", height: "2" } },
+      invalidArguments,
+    );
+    expect(invalidArguments[0]!.name).toEqual("shape.circle");
+    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.ILLEGAL_VALUE);
+  });
+
+  test("Discriminated option with a discriminator value that is not allowed", () => {
+    const invalidArguments: Array<InvalidArgument> = [];
+    validateOptionValue(shape, { kind: "triangle" }, invalidArguments);
+    expect(invalidArguments[0]!.name).toEqual("shape.kind");
+    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.ILLEGAL_VALUE);
+  });
+
+  test("Discriminated option with a case insensitive discriminator", () => {
+    const insensitive: ComplexOption = {
+      ...shape,
+      properties: shape.properties.map((p) =>
+        p.name === "kind" ? { ...p, isCaseInsensitive: true } : p,
+      ),
+    };
+    const invalidArguments: Array<InvalidArgument> = [];
+    expect(
+      validateOptionValue(insensitive, { kind: "CIRCLE", circle: "1" }, invalidArguments),
+    ).toEqual({ kind: "CIRCLE", circle: 1 });
+    expect(invalidArguments).toEqual([]);
+  });
+
+  test("Discriminated option with no allowable values", () => {
+    const empty: ComplexOption = {
+      ...shape,
+      properties: shape.properties.map((p) =>
+        p.name === "kind" ? { ...p, allowableValues: [] } : p,
+      ),
+    };
+    for (const value of [{}, { kind: "circle", circle: "1" }]) {
+      const invalidArguments: Array<InvalidArgument> = [];
+      validateOptionValue(empty, value, invalidArguments);
+      expect(invalidArguments.length).toEqual(1);
+      expect(invalidArguments[0]!.name).toEqual("shape");
+      expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.ILLEGAL_VALUE);
+      expect(getInvalidArgumentString(invalidArguments[0]!, false)).toEqual(
+        "shape (illegal value: no available values)",
+      );
+    }
+  });
+
+  test("Discriminated option runs custom validation of the selected group", () => {
+    const validated: ComplexOption = {
+      ...shape,
+      properties: shape.properties.map((p) =>
+        p.name === "circle" ? { ...p, validate: () => "too big" } : p,
+      ),
+    };
+    const invalidArguments: Array<InvalidArgument> = [];
+    validateOptionValue(validated, { kind: "circle", circle: "9" }, invalidArguments);
+    expect(invalidArguments[0]!.name).toEqual("shape.circle");
+    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.CUSTOM_VALIDATION);
+  });
 });

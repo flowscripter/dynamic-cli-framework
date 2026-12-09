@@ -309,17 +309,53 @@ function validateObjectValue(
   deferred: Array<DeferredCustomValidation> | undefined,
 ): ObjectValueValidationResult {
   const convertedObjectValue: Values = {};
+  let properties = argument.properties;
+  let groupNames: ReadonlyArray<string> = [];
+  let selectedGroupName: string | undefined;
 
-  for (let i = 0; i < argument.properties.length; i++) {
-    const propertyArg = argument.properties[i]!;
+  if (argument.discriminator !== undefined) {
+    const discriminatorArg = argument.properties.find((p) => p.name === argument.discriminator)!;
+    const allowableValues = (discriminatorArg as Argument).allowableValues ?? [];
+    if (allowableValues.length === 0) {
+      return {
+        validValue: convertedObjectValue,
+        invalidArgument: {
+          argument,
+          reason: InvalidArgumentReason.ILLEGAL_VALUE,
+          message: "no available values",
+        },
+      };
+    }
+    groupNames = allowableValues.map(String);
+    // the discriminator is validated first, so the group it selects is known before the other properties
+    properties = [discriminatorArg, ...argument.properties.filter((p) => p !== discriminatorArg)];
+  }
+
+  for (let i = 0; i < properties.length; i++) {
+    const propertyArg = properties[i]!;
     const propertyPath = `${path}.${propertyArg.name}`;
     let propertyValue = objectValue[propertyArg.name];
+    const isGroup = groupNames.includes(propertyArg.name);
 
+    if (isGroup && propertyArg.name !== selectedGroupName) {
+      if (propertyValue !== undefined) {
+        return {
+          validValue: convertedObjectValue,
+          invalidArgument: {
+            argument: propertyArg,
+            name: `.${propertyArg.name}`,
+            value: propertyValue,
+            reason: InvalidArgumentReason.ILLEGAL_VALUE,
+          },
+        };
+      }
+      continue;
+    }
     if (propertyValue === undefined && propertyArg.defaultValue !== undefined) {
       propertyValue = propertyArg.defaultValue as PopulatedValueType | PopulatedValues;
     }
     if (propertyValue === undefined) {
-      if (propertyArg.isOptional) {
+      if (propertyArg.isOptional && !isGroup && propertyArg.name !== argument.discriminator) {
         continue;
       }
       return {
@@ -400,6 +436,14 @@ function validateObjectValue(
         validValue: convertedObjectValue,
         invalidArgument: withPrefix(validationResult.invalidArgument, `.${propertyArg.name}`),
       };
+    }
+    if (propertyArg.name === argument.discriminator) {
+      const discriminatorArg = propertyArg as Argument;
+      const value = String(validationResult.validValue);
+      selectedGroupName =
+        discriminatorArg.isCaseInsensitive === true
+          ? groupNames.find((name) => name.toLowerCase() === value.toLowerCase())
+          : value;
     }
     // custom validation is deferred until all built-in validation has passed
     deferCustomValidation(deferred, propertyArg, propertyPath, validationResult.validValue!);
@@ -623,7 +667,9 @@ export function getInvalidArgumentString(
       invalidString = "(illegal multiple values)";
       break;
     case InvalidArgumentReason.ILLEGAL_VALUE:
-      invalidString = "(illegal value)";
+      invalidString = invalidArgument.message
+        ? `(illegal value: ${invalidArgument.message})`
+        : "(illegal value)";
       break;
     case InvalidArgumentReason.ILLEGAL_SPARSE_ARRAY:
       invalidString = "(sparse array values)";

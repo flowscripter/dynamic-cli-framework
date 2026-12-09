@@ -13,7 +13,11 @@ import {
 } from "../../src/command/MultiCommandCliHelpCommand.ts";
 import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { GroupCommand } from "@flowscripter/dynamic-cli-framework-api";
-import { ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  type ComplexOption,
+  ComplexValueTypeName,
+  ValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import StreamString from "../fixtures/StreamString.ts";
 
 describe("MultiCommandCliHelpCommand tests", () => {
@@ -569,5 +573,47 @@ describe("MultiCommandCliHelpCommand tests", () => {
       streamString.getString(),
       "<global_command>|<command> [<arg> [<value>]]...",
     );
+  });
+
+  test("MultiCommandCliHelpSubCommand shows the groups of a discriminated option as one of", async () => {
+    const streamString = new StreamString();
+    const context = getContext(streamString);
+    const subCommand: SubCommand = {
+      name: "draw",
+      description: "draw a shape",
+      options: [
+        {
+          name: "shape",
+          description: "the shape",
+          type: ComplexValueTypeName.COMPLEX,
+          discriminator: "kind",
+          isOptional: true,
+          properties: [
+            { name: "kind", type: ValueTypeName.STRING, allowableValues: ["circle", "rectangle"] },
+            { name: "circle", type: ValueTypeName.NUMBER, isOptional: true },
+            {
+              name: "rectangle",
+              type: ComplexValueTypeName.COMPLEX,
+              properties: [
+                { name: "width", type: ValueTypeName.NUMBER },
+                { name: "height", type: ValueTypeName.NUMBER },
+              ],
+            },
+          ],
+        } as ComplexOption,
+      ],
+      positionals: [],
+      execute: async (): Promise<void> => {},
+    };
+    const commandRegistry = getCommandRegistry([subCommand]);
+    const help = new MultiCommandCliHelpSubCommand(true, commandRegistry);
+    commandRegistry.addCommand(help);
+
+    await help.execute(context, { command: "draw" });
+    const output = streamString.getString();
+    expectStringIncludes(output, "(one of: circle|rectangle selected");
+    expectStringIncludes(output, "(when kind=circle, number value)");
+    expectStringIncludes(output, "(when kind=rectangle)");
+    expectStringNotIncludes(output, "kind=circle, number value, optional");
   });
 });

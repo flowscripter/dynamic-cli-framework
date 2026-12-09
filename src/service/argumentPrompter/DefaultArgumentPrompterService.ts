@@ -193,50 +193,94 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
     scope: PromptScope,
   ): Promise<PopulatedValues> {
     const values: Record<string, PopulatedValues[string]> = {};
+    let properties = complexOption.properties;
+    let groupNames: ReadonlyArray<string> = [];
 
-    for (const prop of complexOption.properties) {
-      if ("type" in prop && (prop as ComplexOption).type === ComplexValueTypeName.COMPLEX) {
-        const nested = prop as ComplexOption;
-        const nestedName = `${name}.${nested.name}`;
-        if (nested.isOptional) {
-          const include = await this.#prompterService.prompt({
-            name: `${nestedName}_specify`,
-            promptText: `Specify ${nestedName}?`,
-            description: nested.description,
-            type: PromptType.ACKNOWLEDGE,
-            options: [],
-          });
-          if (include.value !== true) {
-            continue;
-          }
-        }
-        values[nested.name] = await this.#promptForComplexOption(nestedName, nested, scope);
-      } else {
-        const option = prop as Option;
-        if (option.isOptional && option.defaultValue !== undefined) {
-          continue;
-        }
-        const prompt = DefaultArgumentPrompterService.#argumentToPrompt(
-          `${name}.${option.name}`,
-          option.description ?? `${name}.${option.name}`,
-          option,
-          `${name}.${option.name}`,
-          scope,
-        );
-        const result = await this.#prompterService.prompt(
-          option.isOptional ? DefaultArgumentPrompterService.#toSkippablePrompt(prompt) : prompt,
-        );
-        if (option.isOptional && result.value === "") {
-          continue;
-        }
-        values[option.name] = DefaultArgumentPrompterService.#coerceValue(
-          result.value as SingleValueType,
-          option.type,
-        );
+    if (complexOption.discriminator !== undefined) {
+      const discriminator = complexOption.properties.find(
+        (p) => p.name === complexOption.discriminator,
+      ) as Option;
+      groupNames = (discriminator.allowableValues ?? []).map(String);
+      // nothing can be selected, so ask nothing and leave validation to report the option has no available values
+      if (groupNames.length === 0) {
+        return values as PopulatedValues;
+      }
+      const selected = await this.#promptForProperty(name, discriminator, false, scope);
+      values[discriminator.name] = selected;
+      const group = complexOption.properties.find((p) => p.name === String(selected))!;
+      values[group.name] = await this.#promptForProperty(name, group, false, scope);
+      properties = complexOption.properties.filter(
+        (p) => p !== discriminator && !groupNames.includes(p.name),
+      );
+    }
+
+    for (const prop of properties) {
+      const value = await this.#promptForProperty(name, prop, prop.isOptional === true, scope);
+      if (value !== undefined) {
+        values[prop.name] = value;
       }
     }
 
     return values as PopulatedValues;
+  }
+
+  /**
+   * Prompts for one property of a complex option. An optional property may be left unset, in which case undefined is
+   * returned. A property with a default value is always prompted, with the default preselected.
+   */
+  async #promptForProperty(
+    name: string,
+    prop: Option | ComplexOption,
+    isOptional: boolean,
+    scope: PromptScope,
+  ): Promise<PopulatedValues[string] | undefined> {
+    const propName = `${name}.${prop.name}`;
+    if ("type" in prop && (prop as ComplexOption).type === ComplexValueTypeName.COMPLEX) {
+      const nested = prop as ComplexOption;
+      if (isOptional) {
+        const include = await this.#prompterService.prompt({
+          name: `${propName}_specify`,
+          promptText: `Specify ${propName}?`,
+          description: nested.description,
+          type: PromptType.ACKNOWLEDGE,
+          options: [],
+        });
+        if (include.value !== true) {
+          return undefined;
+        }
+      }
+      return await this.#promptForComplexOption(propName, nested, scope);
+    }
+    const option = prop as Option;
+    const hasSingleDefault =
+      option.defaultValue !== undefined && !Array.isArray(option.defaultValue);
+    if (isOptional && option.defaultValue !== undefined && !hasSingleDefault) {
+      return undefined;
+    }
+    let prompt = DefaultArgumentPrompterService.#argumentToPrompt(
+      propName,
+      option.description ?? propName,
+      option,
+      propName,
+      scope,
+    );
+    if (hasSingleDefault) {
+      const defaultValue = option.defaultValue as SingleValueType;
+      prompt = {
+        ...prompt,
+        defaultOption: { displayValue: String(defaultValue), returnedValue: defaultValue },
+      };
+    } else if (isOptional) {
+      prompt = DefaultArgumentPrompterService.#toSkippablePrompt(prompt);
+    }
+    const result = await this.#prompterService.prompt(prompt);
+    if (isOptional && !hasSingleDefault && result.value === "") {
+      return undefined;
+    }
+    return DefaultArgumentPrompterService.#coerceValue(
+      result.value as SingleValueType,
+      option.type,
+    );
   }
 
   async #promptForArrayArgument(

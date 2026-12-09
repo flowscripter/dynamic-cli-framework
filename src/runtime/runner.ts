@@ -24,7 +24,12 @@ import {
 } from "../util/runnerHelper.ts";
 import { scanForGlobalModifierCommandClauses, scanForNonModifierCommandClause } from "./scanner.ts";
 import type { ServiceProviderRegistry } from "@flowscripter/dynamic-cli-framework-api";
-import { parseGlobalCommandClause, type ParseResult, parseSubCommandClause } from "./parser.ts";
+import {
+  parseGlobalCommandClause,
+  type ParseResult,
+  parseSubCommandClause,
+  validateParseResultValues,
+} from "./parser.ts";
 import type ConfigurationServiceProvider from "../service/configuration/ConfigurationServiceProvider.ts";
 import type KeyValueServiceProvider from "../service/configuration/KeyValueServiceProvider.ts";
 import type { GlobalModifierCommand } from "@flowscripter/dynamic-cli-framework-api";
@@ -70,6 +75,11 @@ function toProviderStartupTask(
   };
 }
 
+/**
+ * Prompts for the missing arguments of the provided {@link ParseResult} if an {@link ArgumentPrompterService} is
+ * available. Prompted values are validated like command line values, so the returned {@link ParseResult} may still
+ * contain invalid arguments. Returns undefined if prompting was not possible.
+ */
 async function attemptPromptForMissingArguments(
   parseResult: ParseResult,
   context: Context,
@@ -81,7 +91,7 @@ async function attemptPromptForMissingArguments(
   try {
     const updated = await service.promptForMissingArguments(parseResult);
     if (updated.invalidArguments.length === 0) {
-      return updated;
+      return validateParseResultValues(updated);
     }
   } catch (error) {
     if ((error as Error).message === "Interrupted") {
@@ -370,14 +380,15 @@ async function findAndExecuteNonModifierCommand(
 
     if (parseResult.invalidArguments.length > 0) {
       const prompted = await attemptPromptForMissingArguments(parseResult, context);
-      if (prompted) {
+      if (prompted?.invalidArguments.length === 0) {
         parseResult = prompted;
       } else {
-        await printParseResultError(context, parseResult);
+        const failed = prompted ?? parseResult;
+        await printParseResultError(context, failed);
         return {
           runState: RunState.PARSE_ERROR,
-          command: parseResult.command,
-          invalidArguments: parseResult.invalidArguments,
+          command: failed.command,
+          invalidArguments: failed.invalidArguments,
         };
       }
     }
@@ -418,14 +429,15 @@ async function findAndExecuteNonModifierCommand(
 
         if (parseResult.invalidArguments.length > 0) {
           const prompted = await attemptPromptForMissingArguments(parseResult, context);
-          if (prompted) {
+          if (prompted?.invalidArguments.length === 0) {
             parseResult = prompted;
           } else {
-            await printParseResultError(context, parseResult);
+            const failed = prompted ?? parseResult;
+            await printParseResultError(context, failed);
             return {
               runState: RunState.PARSE_ERROR,
-              command: parseResult.command,
-              invalidArguments: parseResult.invalidArguments,
+              command: failed.command,
+              invalidArguments: failed.invalidArguments,
             };
           }
         }
@@ -553,15 +565,16 @@ async function findAndExecuteDefaultNonModifierCommand(
   // if there were invalid arguments, attempt prompting before treating as error
   if (lastErroneousParseResult) {
     const prompted = await attemptPromptForMissingArguments(lastErroneousParseResult, context);
-    if (prompted) {
+    if (prompted?.invalidArguments.length === 0) {
       parseResult = prompted;
       lastErroneousParseResult = undefined;
     } else {
-      await printParseResultError(context, lastErroneousParseResult, true);
+      const failed = prompted ?? lastErroneousParseResult;
+      await printParseResultError(context, failed, true);
       return {
         runState: RunState.PARSE_ERROR,
         command: defaultNonModifierCommand,
-        invalidArguments: lastErroneousParseResult.invalidArguments,
+        invalidArguments: failed.invalidArguments,
       };
     }
   }

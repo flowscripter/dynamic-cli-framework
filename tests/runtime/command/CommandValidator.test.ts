@@ -1235,4 +1235,99 @@ describe("CommandValidator tests", () => {
       "Illegal configuration key: '3_FOO_BAR_1'",
     );
   });
+
+  function getShape(
+    discriminator: string,
+    kind: Option | ComplexOption = {
+      name: "kind",
+      type: ValueTypeName.STRING,
+      allowableValues: ["circle", "rectangle"],
+    },
+  ): ComplexOption {
+    return {
+      name: "shape",
+      type: ComplexValueTypeName.COMPLEX,
+      discriminator,
+      properties: [
+        kind,
+        { name: "circle", type: ValueTypeName.NUMBER },
+        {
+          name: "rectangle",
+          type: ComplexValueTypeName.COMPLEX,
+          properties: [
+            { name: "width", type: ValueTypeName.NUMBER },
+            { name: "height", type: ValueTypeName.NUMBER },
+          ],
+        },
+      ],
+    };
+  }
+
+  function validateShape(shape: ComplexOption): void {
+    new CommandValidator(getCLIConfig()).validate(getSubCommand("foo", [shape], []));
+  }
+
+  test("Discriminated complex option with simple and complex groups is valid", () => {
+    expect(() => validateShape(getShape("kind"))).not.toThrow();
+  });
+
+  test("Discriminated complex option with empty allowable values is valid", () => {
+    expect(() =>
+      validateShape(
+        getShape("kind", { name: "kind", type: ValueTypeName.STRING, allowableValues: [] }),
+      ),
+    ).not.toThrow();
+  });
+
+  test("Discriminated complex option fails when the discriminator is not a property", () => {
+    expect(() => validateShape(getShape("type"))).toThrow(
+      "Discriminator: 'type' for complex option: 'shape' is not a property of the option",
+    );
+  });
+
+  test("Discriminated complex option fails when the discriminator has no allowable values", () => {
+    expect(() =>
+      validateShape(getShape("kind", { name: "kind", type: ValueTypeName.STRING })),
+    ).toThrow("Discriminator: 'kind' for complex option: 'shape' has no allowable values");
+  });
+
+  test("Discriminated complex option fails when the discriminator is complex", () => {
+    expect(() =>
+      validateShape(
+        getShape("kind", {
+          name: "kind",
+          type: ComplexValueTypeName.COMPLEX,
+          properties: [{ name: "x", type: ValueTypeName.STRING }],
+        }),
+      ),
+    ).toThrow("Discriminator: 'kind' for complex option: 'shape' is a complex option");
+  });
+
+  test("Discriminated complex option fails when an allowable value names no property", () => {
+    expect(() =>
+      validateShape(
+        getShape("kind", {
+          name: "kind",
+          type: ValueTypeName.STRING,
+          allowableValues: ["circle", "triangle"],
+        }),
+      ),
+    ).toThrow(
+      "Discriminator: 'kind' for complex option: 'shape' has an allowable value: 'triangle' which is not a property of the option",
+    );
+  });
+
+  test("Discriminated complex option fails when an allowable value names the discriminator", () => {
+    expect(() =>
+      validateShape(
+        getShape("kind", {
+          name: "kind",
+          type: ValueTypeName.STRING,
+          allowableValues: ["circle", "kind"],
+        }),
+      ),
+    ).toThrow(
+      "Discriminator: 'kind' for complex option: 'shape' has an allowable value naming the discriminator itself",
+    );
+  });
 });

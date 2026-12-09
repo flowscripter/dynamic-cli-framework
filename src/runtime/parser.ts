@@ -23,6 +23,7 @@ import {
 import populateSubCommandValues from "./values/subCommandValuePopulation.ts";
 import type { GlobalCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
+import { isSubCommand } from "./command/CommandTypeGuards.ts";
 
 const logger = getLogger("parser");
 
@@ -34,6 +35,96 @@ export type { ParseResult } from "@flowscripter/dynamic-cli-framework-api";
 export type SecretAwareParseResult = ParseResult & {
   readonly secretArgumentNames?: ReadonlyArray<string>;
 };
+
+/**
+ * Validates and converts the populated values of the provided {@link SubCommand} in place, including custom validation.
+ */
+function validateSubCommandValues(
+  command: SubCommand,
+  populatedArgumentValues: PopulatedValues,
+  invalidArguments: Array<InvalidArgument>,
+): void {
+  const deferred: Array<DeferredCustomValidation> = [];
+  // validate the option values
+  command.options.forEach((option) => {
+    const validatedValue = validateOptionValue(
+      option,
+      populatedArgumentValues[option.name] || option.defaultValue,
+      invalidArguments,
+      deferred,
+    );
+    if (validatedValue !== undefined) {
+      populatedArgumentValues[option.name] = validatedValue;
+    }
+  });
+
+  logger.debug(
+    "Command arguments after options validated: %O with invalid args: %O",
+    redactSubCommandValues(command, populatedArgumentValues),
+    redactInvalidArguments(invalidArguments),
+  );
+
+  if (invalidArguments.length === 0) {
+    // validate the positional values
+    command.positionals.forEach((positional) => {
+      const validatedValue = validatePositionalValue(
+        positional,
+        populatedArgumentValues[positional.name] as ValueType,
+        invalidArguments,
+        deferred,
+      );
+      if (validatedValue !== undefined) {
+        populatedArgumentValues[positional.name] = validatedValue;
+      }
+    });
+    if (invalidArguments.length === 0) {
+      // custom validators run once all built-in validation has passed and see all values
+      runCustomValidation(deferred, command, populatedArgumentValues, invalidArguments);
+    }
+    logger.debug(
+      "Command arguments after positionals validated: %O with invalid args: %O",
+      redactSubCommandValues(command, populatedArgumentValues),
+      redactInvalidArguments(invalidArguments),
+    );
+  }
+}
+
+/**
+ * Validates the values of a {@link ParseResult} which has no invalid arguments, but whose values were not produced
+ * by parsing (for example values gathered by prompting), in the same way as values parsed from the command line.
+ *
+ * @param parseResult the {@link ParseResult} to validate.
+ * @returns a {@link ParseResult} with the validated and converted values and any invalid arguments found.
+ */
+export function validateParseResultValues(parseResult: ParseResult): ParseResult {
+  const invalidArguments: Array<InvalidArgument> = [];
+  if (isSubCommand(parseResult.command)) {
+    const populatedArgumentValues = {
+      ...((parseResult.populatedArgumentValues ?? {}) as PopulatedValues),
+    };
+    validateSubCommandValues(parseResult.command, populatedArgumentValues, invalidArguments);
+    return { ...parseResult, populatedArgumentValues, invalidArguments };
+  }
+  const command = parseResult.command as GlobalCommand;
+  if (!command.argument) {
+    return parseResult;
+  }
+  const deferred: Array<DeferredCustomValidation> = [];
+  let populatedArgumentValue = parseResult.populatedArgumentValues as PopulatedSingleValueType;
+  const validatedValue = validateGlobalCommandArgumentValue(
+    command,
+    populatedArgumentValue,
+    invalidArguments,
+    deferred,
+  );
+  if (validatedValue !== undefined) {
+    populatedArgumentValue = validatedValue;
+  }
+  if (invalidArguments.length === 0) {
+    runCustomValidation(deferred, command, populatedArgumentValue, invalidArguments);
+  }
+  return { ...parseResult, populatedArgumentValues: populatedArgumentValue, invalidArguments };
+}
 
 /**
  * Parse the arguments for the specified {@link CommandClause} assuming it contains a {@link SubCommand}.
@@ -70,49 +161,7 @@ export function parseSubCommandClause(
   }
 
   if (invalidArguments.length === 0) {
-    const deferred: Array<DeferredCustomValidation> = [];
-    // validate the option values
-    command.options.forEach((option) => {
-      const validatedValue = validateOptionValue(
-        option,
-        populatedArgumentValues[option.name] || option.defaultValue,
-        invalidArguments,
-        deferred,
-      );
-      if (validatedValue !== undefined) {
-        populatedArgumentValues[option.name] = validatedValue;
-      }
-    });
-
-    logger.debug(
-      "Command arguments after options validated: %O with invalid args: %O",
-      redactSubCommandValues(command, populatedArgumentValues),
-      redactInvalidArguments(invalidArguments),
-    );
-
-    if (invalidArguments.length === 0) {
-      // validate the positional values
-      command.positionals.forEach((positional) => {
-        const validatedValue = validatePositionalValue(
-          positional,
-          populatedArgumentValues[positional.name] as ValueType,
-          invalidArguments,
-          deferred,
-        );
-        if (validatedValue !== undefined) {
-          populatedArgumentValues[positional.name] = validatedValue;
-        }
-      });
-      if (invalidArguments.length === 0) {
-        // custom validators run once all built-in validation has passed and see all values
-        runCustomValidation(deferred, command, populatedArgumentValues, invalidArguments);
-      }
-      logger.debug(
-        "Command arguments after positionals validated: %O with invalid args: %O",
-        redactSubCommandValues(command, populatedArgumentValues),
-        redactInvalidArguments(invalidArguments),
-      );
-    }
+    validateSubCommandValues(command, populatedArgumentValues, invalidArguments);
   }
   const secrets = secretArgumentNames ? { secretArgumentNames } : {};
   if (groupCommand) {

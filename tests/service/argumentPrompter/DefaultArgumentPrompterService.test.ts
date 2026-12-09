@@ -429,9 +429,10 @@ describe("DefaultArgumentPrompterService tests", () => {
     expect(addr["city"]).toEqual("Springfield");
   });
 
-  test("SubCommand with complex option skips optional properties with defaults", async () => {
+  test("SubCommand with complex option prompts optional properties with defaults", async () => {
     const prompter = new MockPrompterService();
     prompter.addResponse("addr.street", "123 Main St");
+    prompter.addResponse("addr.zip", "00000");
     const service = new DefaultArgumentPrompterService(prompter);
 
     const complexOption: ComplexOption = {
@@ -476,7 +477,10 @@ describe("DefaultArgumentPrompterService tests", () => {
     const values = result.populatedArgumentValues as Record<string, unknown>;
     const addr = values["addr"] as Record<string, unknown>;
     expect(addr["street"]).toEqual("123 Main St");
-    expect(addr["zip"]).toBeUndefined();
+    expect(addr["zip"]).toEqual("00000");
+    const zipPrompt = prompter.prompts.find((p) => p.name === "addr.zip")!;
+    expect(zipPrompt.defaultOption).toEqual({ displayValue: "00000", returnedValue: "00000" });
+    expect(zipPrompt.description).toBeUndefined();
   });
 
   function locationParseResult(complexOption: ComplexOption): ParseResult {
@@ -912,5 +916,123 @@ describe("DefaultArgumentPrompterService tests", () => {
     );
     expect(prompts.map((p) => p.name)).toEqual(["first", "second"]);
     expect(contexts).toEqual([{ path: "second", values: { existing: "e", first: "one" } }]);
+  });
+
+  const shape: ComplexOption = {
+    name: "shape",
+    description: "shape",
+    type: ComplexValueTypeName.COMPLEX,
+    discriminator: "kind",
+    properties: [
+      { name: "colour", description: "colour", type: ValueTypeName.STRING, isOptional: true },
+      { name: "circle", description: "radius", type: ValueTypeName.NUMBER, isOptional: true },
+      {
+        name: "rectangle",
+        description: "rectangle",
+        type: ComplexValueTypeName.COMPLEX,
+        isOptional: true,
+        properties: [
+          { name: "width", description: "width", type: ValueTypeName.NUMBER },
+          { name: "height", description: "height", type: ValueTypeName.NUMBER },
+          {
+            name: "label",
+            description: "label",
+            type: ValueTypeName.STRING,
+            isOptional: true,
+            defaultValue: "box",
+          },
+        ],
+      },
+      {
+        name: "kind",
+        description: "kind",
+        type: ValueTypeName.STRING,
+        allowableValues: ["circle", "rectangle"],
+      },
+    ],
+  };
+
+  test("Discriminated option prompts the discriminator first and then only a simple group", async () => {
+    const prompter = new MockPrompterService();
+    prompter.addResponse("shape.kind", "circle");
+    prompter.addResponse("shape.circle", "2.5");
+    prompter.addResponse("shape.colour", "");
+    const service = new DefaultArgumentPrompterService(prompter);
+
+    const result = await service.promptForMissingArguments(locationParseResult(shape));
+    expect(result.invalidArguments.length).toEqual(0);
+    expect((result.populatedArgumentValues as Record<string, unknown>)["shape"]).toEqual({
+      kind: "circle",
+      circle: 2.5,
+    });
+    expect(prompter.prompts.map((p) => p.name)).toEqual([
+      "shape.kind",
+      "shape.circle",
+      "shape.colour",
+    ]);
+    expect(prompter.prompts[0]!.type).toEqual(PromptType.SINGLE_SELECT);
+    expect(prompter.prompts[1]!.defaultOption).toBeUndefined();
+  });
+
+  test("Discriminated option prompts a complex group without a Specify question", async () => {
+    const prompter = new MockPrompterService();
+    prompter.addResponse("shape.kind", "rectangle");
+    prompter.addResponse("shape.rectangle.width", "3");
+    prompter.addResponse("shape.rectangle.height", "4");
+    prompter.addResponse("shape.rectangle.label", "box");
+    prompter.addResponse("shape.colour", "red");
+    const service = new DefaultArgumentPrompterService(prompter);
+
+    const result = await service.promptForMissingArguments(locationParseResult(shape));
+    expect((result.populatedArgumentValues as Record<string, unknown>)["shape"]).toEqual({
+      kind: "rectangle",
+      rectangle: { width: 3, height: 4, label: "box" },
+      colour: "red",
+    });
+    expect(prompter.prompts.map((p) => p.name)).toEqual([
+      "shape.kind",
+      "shape.rectangle.width",
+      "shape.rectangle.height",
+      "shape.rectangle.label",
+      "shape.colour",
+    ]);
+    expect(prompter.prompts.some((p) => p.promptText.startsWith("Specify"))).toBe(false);
+    expect(prompter.prompts[3]!.defaultOption).toEqual({
+      displayValue: "box",
+      returnedValue: "box",
+    });
+  });
+
+  test("Discriminated option asks the discriminator even with one allowable value", async () => {
+    const prompter = new MockPrompterService();
+    prompter.addResponse("shape.kind", "circle");
+    prompter.addResponse("shape.circle", "1");
+    prompter.addResponse("shape.colour", "");
+    const service = new DefaultArgumentPrompterService(prompter);
+    const single: ComplexOption = {
+      ...shape,
+      properties: shape.properties.map((p) =>
+        p.name === "kind" ? { ...p, allowableValues: ["circle"] } : p,
+      ),
+    };
+
+    await service.promptForMissingArguments(locationParseResult(single));
+    expect(prompter.prompts[0]!.name).toEqual("shape.kind");
+    expect(prompter.prompts[0]!.options.map((o) => o.returnedValue)).toEqual(["circle"]);
+  });
+
+  test("Discriminated option with no allowable values asks nothing", async () => {
+    const prompter = new MockPrompterService();
+    const service = new DefaultArgumentPrompterService(prompter);
+    const empty: ComplexOption = {
+      ...shape,
+      properties: shape.properties.map((p) =>
+        p.name === "kind" ? { ...p, allowableValues: [] } : p,
+      ),
+    };
+
+    const result = await service.promptForMissingArguments(locationParseResult(empty));
+    expect(prompter.prompts.length).toEqual(0);
+    expect((result.populatedArgumentValues as Record<string, unknown>)["shape"]).toEqual({});
   });
 });

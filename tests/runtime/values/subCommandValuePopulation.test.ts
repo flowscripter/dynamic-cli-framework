@@ -2471,4 +2471,54 @@ describe("subCommandValuePopulation tests", () => {
       name: "-a.b.g.d.e.f.g.h.i.j.k",
     });
   });
+
+  test("Discriminated complex option values are populated in any argument order", () => {
+    const command: SubCommand = {
+      name: "command",
+      options: [
+        {
+          name: "shape",
+          type: ComplexValueTypeName.COMPLEX,
+          discriminator: "kind",
+          properties: [
+            { name: "kind", type: ValueTypeName.STRING, allowableValues: ["circle", "rectangle"] },
+            { name: "circle", type: ValueTypeName.NUMBER },
+            {
+              name: "rectangle",
+              type: ComplexValueTypeName.COMPLEX,
+              properties: [
+                { name: "width", type: ValueTypeName.NUMBER },
+                { name: "height", type: ValueTypeName.NUMBER },
+              ],
+            },
+          ],
+        } as ComplexOption,
+      ],
+      positionals: [],
+      execute: async (): Promise<void> => {},
+    };
+
+    for (const args of [
+      ["--shape.kind=rectangle", "--shape.rectangle.width=3", "--shape.rectangle.height=4"],
+      ["--shape.rectangle.width=3", "--shape.rectangle.height=4", "--shape.kind=rectangle"],
+      ["--shape.rectangle.width=3", "--shape.kind=rectangle", "--shape.rectangle.height=4"],
+    ]) {
+      const result = populateSubCommandValues(command, args, undefined);
+      expectExtractResult(
+        result,
+        { shape: { kind: "rectangle", rectangle: { width: "3", height: "4" } } },
+        [],
+      );
+      expect(result.invalidArgument).toBeUndefined();
+    }
+
+    for (const args of [
+      ["--shape.kind=circle", "--shape.circle=2"],
+      ["--shape.circle=2", "--shape.kind=circle"],
+    ]) {
+      const result = populateSubCommandValues(command, args, undefined);
+      expectExtractResult(result, { shape: { kind: "circle", circle: "2" } }, []);
+      expect(result.invalidArgument).toBeUndefined();
+    }
+  });
 });
