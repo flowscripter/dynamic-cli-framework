@@ -1,5 +1,4 @@
-import process from "node:process";
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
 import type {
   FetchService,
@@ -8,7 +7,12 @@ import type {
 } from "@flowscripter/dynamic-cli-framework-api";
 import semver, { type SemVer } from "semver";
 import type { HomebrewLocation } from "../UpgradeLocationsConfig.ts";
-import { describeSpawnFailure, spawnQuoted, type VersionLookupResult } from "./shared.ts";
+import {
+  describeSpawnFailure,
+  resolveRealExecutable,
+  spawnQuoted,
+  type VersionLookupResult,
+} from "./shared.ts";
 
 // `brew list --versions <formula>` prints the formula name followed by one or more installed
 // versions, each optionally prefixed with "v" and optionally suffixed with a "_N" revision.
@@ -25,16 +29,6 @@ export function parseBrewInstalledVersions(output: string, formula: string): Sem
     }
   }
   return versions;
-}
-
-function resolveRealExecutable(): string {
-  try {
-    return realpathSync(process.execPath);
-  } catch {
-    // process.execPath may not resolve on disk (e.g. a fabricated path in tests) - fall back to
-    // the unresolved path rather than treating that as "not installed".
-    return process.execPath;
-  }
 }
 
 // Homebrew relinks a formula's installed binary from its Cellar directory into a `bin/` symlink,

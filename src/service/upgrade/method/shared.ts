@@ -1,3 +1,5 @@
+import process from "node:process";
+import { realpathSync } from "node:fs";
 import type {
   PrinterService,
   SpawnResult,
@@ -48,4 +50,14 @@ export async function spawnQuoted(
     printerService.discardMark();
   }
   return result;
+}
+
+export function resolveRealExecutable(): string {
+  try {
+    return realpathSync(process.execPath);
+  } catch {
+    // process.execPath may not resolve on disk (e.g. a fabricated path in tests) - fall back to
+    // the unresolved path rather than treating that as "not installed".
+    return process.execPath;
+  }
 }

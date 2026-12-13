@@ -593,7 +593,7 @@ describe("DefaultUpgradeService", () => {
         ],
       ],
     ];
-    for (const [installMethod, platform, config, expectedFirstCommand] of cases) {
+    for (const [installMethod, platform, config, expectedCommand] of cases) {
       const spawnedCommands: ReadonlyArray<string>[] = [];
       const service = new DefaultUpgradeService(getConfig(config), getCLIConfig());
       setUpgradeServiceDependencies(
@@ -618,8 +618,37 @@ describe("DefaultUpgradeService", () => {
       await withHost(platform, platform === "darwin" ? "arm64" : "x64", () =>
         service.upgrade(installMethod),
       );
-      expect(spawnedCommands[0]).toEqual(expectedFirstCommand);
+      expect(spawnedCommands).toContainEqual(expectedCommand);
     }
+  });
+
+  test("upgrade returns the earlier result without installing again after a successful upgrade", async () => {
+    const spawnedCommands: ReadonlyArray<string>[] = [];
+    const service = new DefaultUpgradeService(
+      getConfig({ winget: { packageId: "Flowscripter.ExampleCli" } }),
+      getCLIConfig(),
+    );
+    setUpgradeServiceDependencies(
+      service,
+      {
+        spawn: (command: ReadonlyArray<string>, options?: SpawnOptions) => {
+          if (command[1] === "show" && options?.mode === "wrapped") {
+            options.onOutput?.("Version: 9.9.9", "stdout");
+          } else {
+            spawnedCommands.push(command);
+          }
+          return Promise.resolve({ ok: true, exitCode: 0 });
+        },
+      },
+      getFetchService(() => githubReleaseRedirect("9.9.9")),
+      undefined,
+    );
+    const first = await withHost("win32", "arm64", () => service.upgrade(InstallMethod.WINGET));
+    const spawnCount = spawnedCommands.length;
+    const second = await withHost("win32", "arm64", () => service.upgrade(InstallMethod.WINGET));
+    expect(first).toEqual({ ok: true, oldVersion: getCLIConfig().version, newVersion: "9.9.9" });
+    expect(second).toEqual(first);
+    expect(spawnedCommands.length).toBe(spawnCount);
   });
 
   test("getUpgradeCheckResult caches the same promise across calls", async () => {

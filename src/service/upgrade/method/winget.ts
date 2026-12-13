@@ -1,6 +1,11 @@
 import type { PrinterService, SpawnService } from "@flowscripter/dynamic-cli-framework-api";
 import type { WingetLocation } from "../UpgradeLocationsConfig.ts";
-import { describeSpawnFailure, spawnQuoted, type VersionLookupResult } from "./shared.ts";
+import {
+  describeSpawnFailure,
+  resolveRealExecutable,
+  spawnQuoted,
+  type VersionLookupResult,
+} from "./shared.ts";
 
 export async function isWingetInstalled(
   spawnService: SpawnService | undefined,
@@ -44,11 +49,32 @@ export async function getLatestWingetVersion(
   return { ok: false, error: new Error("Could not parse version from winget output") };
 }
 
+// Windows won't let winget delete the running executable, but it does allow renaming it, so the
+// running exe is moved aside to "<exe>.old.exe" before winget replaces the package's files, and
+// moved back if winget fails. The renamed exe can only be deleted once this process has exited, so
+// a stale one is removed at the start of the next upgrade instead.
 export async function upgradeViaWinget(
   spawnService: SpawnService,
   printerService: PrinterService | undefined,
   location: WingetLocation,
 ): Promise<void> {
+  const currentExecutable = resolveRealExecutable();
+  const oldPath = `${currentExecutable}.old.exe`;
+
+  await spawnService.spawn(["cmd", "/c", "del", "/f", "/q", oldPath], { mode: "ignore" });
+
+  const moveResult = await spawnQuoted(spawnService, printerService, [
+    "cmd",
+    "/c",
+    "move",
+    "/y",
+    currentExecutable,
+    oldPath,
+  ]);
+  if (!moveResult.ok) {
+    throw new Error("Failed to move current executable aside");
+  }
+
   const result = await spawnQuoted(spawnService, printerService, [
     "winget",
     "upgrade",
@@ -59,6 +85,9 @@ export async function upgradeViaWinget(
     "--accept-source-agreements",
   ]);
   if (!result.ok) {
+    await spawnService.spawn(["cmd", "/c", "move", "/y", oldPath, currentExecutable], {
+      mode: "ignore",
+    });
     throw new Error(`winget upgrade failed: ${describeSpawnFailure(result)}`);
   }
 }
