@@ -319,6 +319,12 @@ Provides:
   prompts the user to enable automatic upgrades on startup. If enabled, every
   subsequent run checks for and installs a newer version automatically before
   the CLI's main command executes.
+- On Windows (Winget and GitHub release installs) the running executable is
+  locked against deletion, so it is renamed to `<exe>.old.exe` before the new
+  version is installed. That file is removed at the start of the next upgrade.
+- A process installs an upgrade at most once: after a successful upgrade, a
+  later `upgrade()` call in the same process (e.g. the `upgrade` command running
+  after an automatic upgrade) returns the earlier result.
 
 NOTE: This service is opt-in. Enable via `upgradeServiceEnabled` flag (with
 `upgradeLocationsConfig` supplying the release locations) on `BaseCLI`,

@@ -126,6 +126,7 @@ export function toRunState(result: SpawnResult): RunState | undefined {
 export default class DefaultUpgradeService implements UpgradeService {
   #context: Context | undefined;
   #upgradeCheckPromise: Promise<UpgradeCheckResult> | undefined;
+  #completedUpgrade: UpgradeResult | undefined;
   readonly #config: UpgradeLocationsConfig;
   readonly #cliConfig: CLIConfig;
   public readonly restartedFromVersion: string | undefined;
@@ -416,6 +417,11 @@ export default class DefaultUpgradeService implements UpgradeService {
   }
 
   public async upgrade(installMethodOverride?: InstallMethod): Promise<UpgradeResult> {
+    // this process keeps running the old version after an upgrade, so a later check still sees the
+    // update as available; installing it again would fail (e.g. winget has no applicable upgrade)
+    if (this.#completedUpgrade) {
+      return this.#completedUpgrade;
+    }
     const oldVersion = this.#cliConfig.version;
     const checkResult =
       installMethodOverride !== undefined
@@ -475,7 +481,8 @@ export default class DefaultUpgradeService implements UpgradeService {
           );
           break;
       }
-      return { ok: true, oldVersion, newVersion: checkResult.latestVersion };
+      this.#completedUpgrade = { ok: true, oldVersion, newVersion: checkResult.latestVersion };
+      return this.#completedUpgrade;
     } catch (error) {
       return { ok: false, oldVersion, error: error as Error };
     }

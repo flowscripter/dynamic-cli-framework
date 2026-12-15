@@ -4,6 +4,7 @@ import {
   isWingetInstalled,
   upgradeViaWinget,
 } from "../../../../src/service/upgrade/method/winget.ts";
+import { resolveRealExecutable } from "../../../../src/service/upgrade/method/shared.ts";
 import { getSpawnService } from "../../../fixtures/SpawnService.ts";
 
 const location = { packageId: "Flowscripter.ExampleCli" };
@@ -56,24 +57,53 @@ describe("getLatestWingetVersion", () => {
 });
 
 describe("upgradeViaWinget", () => {
-  test("runs winget upgrade silently accepting agreements", async () => {
+  const currentExecutable = resolveRealExecutable();
+  const oldPath = `${currentExecutable}.old.exe`;
+  const wingetUpgrade = [
+    "winget",
+    "upgrade",
+    "--id",
+    location.packageId,
+    "--silent",
+    "--accept-package-agreements",
+    "--accept-source-agreements",
+  ];
+
+  test("moves the running executable aside, after removing a stale one, then runs winget upgrade", async () => {
     const { spawnService, calls } = getSpawnService(() => ({ ok: true, exitCode: 0 }));
     await upgradeViaWinget(spawnService, undefined, location);
-    expect(calls[0]?.command).toEqual([
-      "winget",
-      "upgrade",
-      "--id",
-      location.packageId,
-      "--silent",
-      "--accept-package-agreements",
-      "--accept-source-agreements",
+    expect(calls.map((call) => call.command)).toEqual([
+      ["cmd", "/c", "del", "/f", "/q", oldPath],
+      ["cmd", "/c", "move", "/y", currentExecutable, oldPath],
+      wingetUpgrade,
     ]);
   });
 
-  test("fails when winget upgrade fails", async () => {
-    const { spawnService } = getSpawnService(() => ({ ok: false, exitCode: 1 }));
-    await expect(upgradeViaWinget(spawnService, undefined, location)).rejects.toThrow(
-      "winget upgrade failed",
+  test("ignores a failure to remove a stale moved-aside executable", async () => {
+    const { spawnService, calls } = getSpawnService((command) =>
+      command[2] === "del" ? { ok: false, exitCode: 1 } : { ok: true, exitCode: 0 },
     );
+    await upgradeViaWinget(spawnService, undefined, location);
+    expect(calls.at(-1)?.command).toEqual(wingetUpgrade);
+  });
+
+  test("fails without running winget when the executable cannot be moved aside", async () => {
+    const { spawnService, calls } = getSpawnService((command) =>
+      command[2] === "move" ? { ok: false, exitCode: 1 } : { ok: true, exitCode: 0 },
+    );
+    await expect(upgradeViaWinget(spawnService, undefined, location)).rejects.toThrow(
+      "Failed to move current executable aside",
+    );
+    expect(calls.some((call) => call.command[0] === "winget")).toBe(false);
+  });
+
+  test("moves the executable back when winget upgrade fails", async () => {
+    const { spawnService, calls } = getSpawnService((command) =>
+      command[0] === "winget" ? { ok: false, exitCode: 82 } : { ok: true, exitCode: 0 },
+    );
+    await expect(upgradeViaWinget(spawnService, undefined, location)).rejects.toThrow(
+      "winget upgrade failed: exit code 82",
+    );
+    expect(calls.at(-1)?.command).toEqual(["cmd", "/c", "move", "/y", oldPath, currentExecutable]);
   });
 });

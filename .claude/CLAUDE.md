@@ -552,6 +552,8 @@ session would narrow it down far more directly than further static review.
 
 - `UpgradeService.checkForUpgrade()` / `upgrade()` take only an optional `installMethod` override (api 5.0.0+, PR #229); OS and arch are always detected. The `upgrade` command has `--install-method` but no `--os`.
 - Tests that need a specific OS/arch stub `process.platform` / `process.arch` via the `withHost(platform, arch, fn)` helper in `tests/service/upgrade/DefaultUpgradeService.test.ts`.
+- Windows self-replacement: both `upgradeViaGithubRelease` and `upgradeViaWinget` delete a stale `<exe>.old.exe`, then `cmd /c move` the running exe (for winget, `realpath` of `process.execPath`, since the Links alias may be a symlink) to `<exe>.old.exe` before installing. Winget can't remove a running exe ("Access is denied", exit 0x8a150003, issue #306) but rename works. `upgradeViaWinget` moves it back if `winget upgrade` fails. Untested on real Windows in CI; tests only check the spawned commands.
+- `DefaultUpgradeService.upgrade()` caches its first successful result (`#completedUpgrade`) and returns it on later calls, because `--upgrade` with auto-upgrade enabled runs the auto-upgrade task and then the `upgrade` command in one process, and a second `winget upgrade` fails with no applicable upgrade.
 - To verify a change against an unreleased api PR locally: `bun install`, then copy the api worktree's `src/`, `dist/` (after `bun run build`) and `index.ts` over `node_modules/@flowscripter/dynamic-cli-framework-api/`.
 
 ## Theme Option
