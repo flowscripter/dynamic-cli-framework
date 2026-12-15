@@ -5,19 +5,19 @@
     "": {
       "name": "@flowscripter/dynamic-cli-framework",
       "dependencies": {
-        "@flowscripter/dynamic-cli-framework-api": "^5.2.0",
-        "@flowscripter/dynamic-plugin-framework": "^2.3.12",
+        "@flowscripter/dynamic-cli-framework-api": "^5.2.1",
+        "@flowscripter/dynamic-plugin-framework": "^2.3.13",
         "emphasize": "^7.0.0",
         "fastest-levenshtein": "^1.0.16",
         "figlet": "^1.13.0",
         "highlight.js": "^11.12.0",
-        "prettier": "^3.10.2",
+        "prettier": "^3.10.3",
         "semver": "^7.8.6",
         "supports-color": "^11.0.0",
         "supports-terminal-graphics": "^0.1.0",
       },
       "devDependencies": {
-        "@decimalturn/toml-patch": "^3.3.5",
+        "@decimalturn/toml-patch": "^3.3.6",
         "@types/bun": "^1.4.5",
         "@types/node": "^26.6.12",
         "@types/semver": "^7.8.0",
@@ -37,11 +37,11 @@
     },
   },
   "packages": {
-    "@decimalturn/toml-patch": ["@decimalturn/toml-patch@3.3.5", "", {}, "sha512-wDpbuGijCxafoiTksxv8K85f/7KwRyd3+YegiwU5f3ztBZ7mr9YhA8J8wKq1lQmcXMuun2/cukTUQ5Rd+eJJ1g=="],
+    "@decimalturn/toml-patch": ["@decimalturn/toml-patch@3.3.6", "", {}, "sha512-x73HVxlKdeiM7bXkMbnfx/DrT8+T2Yao8YDLBTv+k/YlhBJFad+FbbX5olzjwveqUTyA2doJiUZXy7yI3V+QPg=="],
 
-    "@flowscripter/dynamic-cli-framework-api": ["@flowscripter/dynamic-cli-framework-api@5.2.0", "", { "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-nKPnaVrwB0Z2vtSEJd7AVrOpotCdIWQy3To9nULdD3BrWm/uGST5pKtBR+u38ecvZ4w4eXsx03c/OpIcEc/5CA=="],
+    "@flowscripter/dynamic-cli-framework-api": ["@flowscripter/dynamic-cli-framework-api@5.2.1", "", { "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-6sxgufMBFdOIL6scD9mon6j3HvFU7L+ylfRJQ2qMrlhSMoxWwF97z3cQjRINBUEG+L3Qr/FmurUU7UKkQFJE6A=="],
 
-    "@flowscripter/dynamic-plugin-framework": ["@flowscripter/dynamic-plugin-framework@2.3.12", "", { "dependencies": { "semver": "^7.8.6" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-roWRp3jjl+/ZjtB40Y468I/yDu1iV72mU1OUFLh9Aa4UqwKANsLmAbvrw+sXsq8cF3PiirhQ1tOa8rt9eG61pg=="],
+    "@flowscripter/dynamic-plugin-framework": ["@flowscripter/dynamic-plugin-framework@2.3.13", "", { "dependencies": { "semver": "^7.8.6" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-Iu8rfsCWDt4P4gKoWZKR4uSKlxK8qDqibNK/tn/PKnAREFwD8J+2cj+QJ09jDhFboTcQ2p2dFKskewau4RNmdw=="],
 
     "@oxfmt/binding-android-arm-eabi": ["@oxfmt/binding-android-arm-eabi@0.82.0", "", { "os": "android", "cpu": "arm" }, "sha512-VCKu4THx21RKLm6GskANVuZq3TMq9d6FPtGMlZuVKKmCt/J2qJmhULkHZ04c7OdcddxgnuxZRiXI9IkrzWKotA=="],
 
@@ -193,7 +193,7 @@
 
     "oxlint": ["oxlint@1.97.0", "", { "optionalDependencies": { "@oxlint/binding-android-arm-eabi": "1.97.0", "@oxlint/binding-android-arm64": "1.97.0", "@oxlint/binding-darwin-arm64": "1.97.0", "@oxlint/binding-darwin-x64": "1.97.0", "@oxlint/binding-freebsd-x64": "1.97.0", "@oxlint/binding-linux-arm-gnueabihf": "1.97.0", "@oxlint/binding-linux-arm-musleabihf": "1.97.0", "@oxlint/binding-linux-arm64-gnu": "1.97.0", "@oxlint/binding-linux-arm64-musl": "1.97.0", "@oxlint/binding-linux-ppc64-gnu": "1.97.0", "@oxlint/binding-linux-riscv64-gnu": "1.97.0", "@oxlint/binding-linux-riscv64-musl": "1.97.0", "@oxlint/binding-linux-s390x-gnu": "1.97.0", "@oxlint/binding-linux-x64-gnu": "1.97.0", "@oxlint/binding-linux-x64-musl": "1.97.0", "@oxlint/binding-openharmony-arm64": "1.97.0", "@oxlint/binding-win32-arm64-msvc": "1.97.0", "@oxlint/binding-win32-ia32-msvc": "1.97.0", "@oxlint/binding-win32-x64-msvc": "1.97.0" }, "peerDependencies": { "oxlint-tsgolint": ">=7.0.2008", "vite-plus": "*" }, "optionalPeers": ["oxlint-tsgolint", "vite-plus"], "bin": { "oxlint": "bin/oxlint" } }, "sha512-0BSyNQtxjPxmp1e+suEfyKdNtT6b8oaMyeQy1kf1dO4slkJq2JOgdKsLGXBTZRtTtjXKhC6rEkkd731+6u4law=="],
 
-    "prettier": ["prettier@3.10.2", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ=="],
+    "prettier": ["prettier@3.10.3", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA=="],
 
     "semver": ["semver@7.8.6", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
 
