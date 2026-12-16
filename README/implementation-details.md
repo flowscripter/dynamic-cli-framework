@@ -166,89 +166,89 @@ classDiagram
 The standard way to make use of the framework is to import `launcher` and use
 one of the two helper functions it provides:
 
-- `launchSingleCommandCLI`
-- `launchMultiCommandCLI`
+- [`launchSingleCommandCLI`](https://flowscripter.github.io/dynamic-cli-framework/functions/launchSingleCommandCLI.html)
+- [`launchMultiCommandCLI`](https://flowscripter.github.io/dynamic-cli-framework/functions/launchMultiCommandCLI.html)
 
-These allow a CLI implementor to specify `Command` instances to use together
+These allow a CLI implementor to specify [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) instances to use together
 with basic CLI details such as name and description.
 
 ### `CLI`
 
-The `CLI` interface has the simple responsibility of taking a `CLIConfig` and a
+The [`CLI`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/CLI.html) interface has the simple responsibility of taking a [`CLIConfig`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/CLIConfig.html) and a
 list of user specified command line arguments which it should then parse and
-execute any valid specified `Command` it discovers.
+execute any valid specified [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) it discovers.
 
 #### `BaseCLI`
 
-The `BaseCLI` class provides a base implementation of the `CLI` interface which
+The [`BaseCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/BaseCLI.html) class provides a base implementation of the [`CLI`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/CLI.html) interface which
 supports both single command and multiple sub-command CLI scenarios. It provides
-the ability to add any number of `Command` and `ServiceProvider` instances.
+the ability to add any number of [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) and [`ServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProvider.html) instances.
 
-If only one command is provided, `BaseCLI` will operate as a single command CLI
+If only one command is provided, [`BaseCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/BaseCLI.html) will operate as a single command CLI
 and the provided command will be set as a default command. If more than one
-command is added, `BaseCLI` will operate as a multi-command CLI. In this case
+command is added, [`BaseCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/BaseCLI.html) will operate as a multi-command CLI. In this case
 the default command will be set to a help command. In the case of no command
 being specified or a parse error occurring, appropriate help will be displayed.
 
-By default the `BaseCLI` adds the following `ServiceProvider` implementations
+By default the [`BaseCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/BaseCLI.html) adds the following [`ServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProvider.html) implementations
 (these are documented in further detail below):
 
-- `ShutdownServiceProvider` allowing CLI shutdown hooks to be registered.
-- `StartupServiceProvider` allowing `StartupTask`s to be registered (e.g. via
+- [`ShutdownServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/ShutdownServiceProvider.html) allowing CLI shutdown hooks to be registered.
+- [`StartupServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/StartupServiceProvider.html) allowing [`StartupTask`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/StartupTask.html)s to be registered (e.g. via
   `BaseCLI.addStartupTask` or the `startupTasks` parameter of the launcher
   functions), run in priority order alongside every registered
-  `ServiceProvider`'s `initService()` call.
-- `ConfigurationServiceProvider` allowing argument value defaults to be loaded
+  [`ServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProvider.html)'s `initService()` call.
+- [`ConfigurationServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/ConfigurationServiceProvider.html) allowing argument value defaults to be loaded
   from a configuration file or environment variables.
-- `KeyValueServiceProvider` providing a key-value store service, scoped to the
-  current `Command` or service/task being executed, backed by the same
-  configuration file managed by `ConfigurationServiceProvider`.
-- `PrinterServiceProvider` allowing CLI output to stdout and stderr writable
+- [`KeyValueServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/KeyValueServiceProvider.html) providing a key-value store service, scoped to the
+  current [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) or service/task being executed, backed by the same
+  configuration file managed by [`ConfigurationServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/ConfigurationServiceProvider.html).
+- [`PrinterServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/PrinterServiceProvider.html) allowing CLI output to stdout and stderr writable
   streams.
 
-By default the `BaseCLI` adds the following `Command` implementations (these are
+By default the [`BaseCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/BaseCLI.html) adds the following [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) implementations (these are
 documented in further detail below):
 
 - Appropriate help commands depending on whether the CLI is configured with a
   single command or multiple sub-command.
-- commands provided by the `ConfigurationServiceProvider`.
-- commands provided by the `PrinterServiceProvider`.
+- commands provided by the [`ConfigurationServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/ConfigurationServiceProvider.html).
+- commands provided by the [`PrinterServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/PrinterServiceProvider.html).
 - `VersionCommand`
 
 #### `DefaultRuntimeCLI`
 
-`DefaultRuntimeCLI` is a simple extension to `BaseCLI` which uses NodeJS
+[`DefaultRuntimeCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/DefaultRuntimeCLI.html) is a simple extension to [`BaseCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/BaseCLI.html) which uses NodeJS
 specific APIs to access the command line arguments, stdout and stderr streams
 and to exit the process.
 
 #### `PluginServiceProvider`
 
-Plugin support is provided as an opt-in `ServiceProvider`, following the same
-pattern as `SpawnServiceProvider` and `UpgradeServiceProvider`. When
-`pluginServiceEnabled` is set in `BaseCLIFeatureOptions`, `BaseCLI` constructs a
-`PluginServiceProvider`, handing it direct references to its own internal
+Plugin support is provided as an opt-in [`ServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProvider.html), following the same
+pattern as [`SpawnServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/SpawnServiceProvider.html) and `UpgradeServiceProvider`. When
+`pluginServiceEnabled` is set in [`BaseCLIFeatureOptions`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/BaseCLIFeatureOptions.html), [`BaseCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/BaseCLI.html) constructs a
+[`PluginServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginServiceProvider.html), handing it direct references to its own internal
 `DefaultCommandRegistry` and `DefaultServiceProviderRegistry` instances. This
-requires no changes to `DefaultRuntimeCLI` and no separate CLI subclass.
+requires no changes to [`DefaultRuntimeCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/DefaultRuntimeCLI.html) and no separate CLI subclass.
 
 `PluginServiceProvider.getServiceInfo()` constructs a `DefaultPluginService`
-(wrapping a `MarketplacePluginManager` built from the configured remote and
+(wrapping a [`MarketplacePluginManager`](https://flowscripter.github.io/dynamic-plugin-framework/interfaces/MarketplacePluginManager.html) built from the configured remote and
 local plugin repository configuration) and provides the `plugin` group command
 with `plugin:list`, `plugin:add`, `plugin:remove`, `plugin:search` and
 `plugin:upgrade` sub-commands.
 
-`PluginServiceProvider.initService()` applies any `KeyValueService` overrides of
-the default repository configuration, wires up `SpawnCapable`/`FetchCapable`
-support on the `MarketplacePluginManager` if available, then discovers all
+`PluginServiceProvider.initService()` applies any [`KeyValueService`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/KeyValueService.html) overrides of
+the default repository configuration, wires up [`SpawnCapable`](https://flowscripter.github.io/dynamic-plugin-framework/interfaces/SpawnCapable.html)/[`FetchCapable`](https://flowscripter.github.io/dynamic-plugin-framework/interfaces/FetchCapable.html)
+support on the [`MarketplacePluginManager`](https://flowscripter.github.io/dynamic-plugin-framework/interfaces/MarketplacePluginManager.html) if available, then discovers all
 locally installed plugins and registers their commands and service providers
 directly into the `DefaultCommandRegistry`/`DefaultServiceProviderRegistry`
-instances passed to it at construction time. Because a `ServiceProvider` added
+instances passed to it at construction time. Because a [`ServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProvider.html) added
 to `DefaultServiceProviderRegistry` during another provider's `initService()`
 call is picked up by the same in-progress `runner` loop (the loop iterates the
 live, sorted array returned by `getServiceProviders()`), plugin-provided service
 providers still have their own `initService()` invoked by `runner` - but since
 they weren't present at the time `BaseCLI.run()` called `getServiceInfo()` on
 every registered provider (this happens before `runner` starts), their own
-`getServiceInfo()` is instead called manually by `PluginServiceProvider`, which
+`getServiceInfo()` is instead called manually by [`PluginServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginServiceProvider.html), which
 also registers the resulting service instance and commands by hand.
 
 The following sequence diagram illustrates the plugin discovery flow in
@@ -293,7 +293,7 @@ sequenceDiagram
 ### `runner`
 
 Core CLI behaviour is provided by a `runner` implementation which is responsible
-for parsing arguments, determining which `Command` instances to execute and then
+for parsing arguments, determining which [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) instances to execute and then
 executing them.
 
 The `runner` implementation supports specification of a default command which
@@ -302,17 +302,17 @@ scenario, any arguments provided will also be parsed as possible arguments for
 the default command.
 
 The logic for the `runner` is somewhat complex as it allows for the prioritised
-execution of `GlobalModifierCommand` instances and the prioritised running of
-`StartupTask`s. Every registered `ServiceProvider`'s `initService()` call is
-itself wrapped as a `StartupTask` and merged, in priority order, with any
-directly-registered `StartupTask`s (e.g. the banner task built by
-`createBannerStartupTask`) into a single sequence. One reason for the
-prioritisation is to allow the `ConfigurationServiceProvider` to be
+execution of [`GlobalModifierCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalModifierCommand.html) instances and the prioritised running of
+[`StartupTask`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/StartupTask.html)s. Every registered [`ServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProvider.html)'s `initService()` call is
+itself wrapped as a [`StartupTask`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/StartupTask.html) and merged, in priority order, with any
+directly-registered [`StartupTask`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/StartupTask.html)s (e.g. the banner task built by
+[`createBannerStartupTask`](https://flowscripter.github.io/dynamic-cli-framework/functions/createBannerStartupTask.html)) into a single sequence. One reason for the
+prioritisation is to allow the [`ConfigurationServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/ConfigurationServiceProvider.html) to be
 initialised first and for the resulting configuration to be available to
-other `ServiceProvider`s/`StartupTask`s which are yet to run.
+other [`ServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProvider.html)s/[`StartupTask`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/StartupTask.html)s which are yet to run.
 
 Each task's `mode` (defaulting to `"blocking"`, which is how every
-`ServiceProvider`'s `initService()` behaves) determines whether the `runner`
+[`ServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProvider.html)'s `initService()` behaves) determines whether the `runner`
 awaits it before moving to the next lower-priority task, or fires it without
 awaiting (`"background"`, with errors logged rather than propagated).
 
@@ -537,7 +537,7 @@ the following are equivalent:
 
 **Prompted Values**
 
-When parsing reports only missing values and an `ArgumentPrompterService` is
+When parsing reports only missing values and an [`ArgumentPrompterService`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ArgumentPrompterService.html) is
 available, the `runner` prompts for them and then passes the completed values
 through the `parser`'s `validateParseResultValues()`. This runs the same
 built-in and custom validation as for command line values, so a prompted value
@@ -546,22 +546,22 @@ and the command is not executed.
 
 ### Command Execution
 
-A `Command` is executed via the implemented function:
+A [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) is executed via the implemented function:
 
     execute(argumentValues: Values, context: Context): Promise<void>;
 
-The `Context` instance allow access to the `CLIConfig` and the ability to access
+The [`Context`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Context.html) instance allow access to the [`CLIConfig`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/CLIConfig.html) and the ability to access
 services by registered service IDs.
 
-The `Values` instance provides access to the populated and validated
+The [`Values`](https://flowscripter.github.io/dynamic-cli-framework/types/Values.html) instance provides access to the populated and validated
 arguments for the command. These values are provided either:
 
 - as a single key-value pair in the form `commandName: globalArgumentValue` for
-  a `GlobalCommand` or a `GlobalModifierCommand`.
-- as a complex nested key-value structure mirroring the defined `Option` and
-  `Positional` instances of a `SubCommand`
+  a [`GlobalCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalCommand.html) or a [`GlobalModifierCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalModifierCommand.html).
+- as a complex nested key-value structure mirroring the defined [`Option`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Option.html) and
+  [`Positional`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Positional.html) instances of a [`SubCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/SubCommand.html)
 
-As an example, if a `GlobalModifierCommand` is defined as follows:
+As an example, if a [`GlobalModifierCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalModifierCommand.html) is defined as follows:
 
 ```
 const globalModifierCommand: GlobalModifierCommand = {
@@ -575,7 +575,7 @@ const globalModifierCommand: GlobalModifierCommand = {
 };
 ```
 
-and a `SubCommand` is defined as follows:
+and a [`SubCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/SubCommand.html) is defined as follows:
 
 ```
 const subCommand: SubCommand = {
@@ -610,7 +610,7 @@ when the following command line arguments are specified:
 
 `myNetworkApp --connect --address.host=127.0.0.1 --address.port=8080 true --log-level=DEBUG`
 
-then the `Values` passed to the `globalModifierCommand.execute(...)`
+then the [`Values`](https://flowscripter.github.io/dynamic-cli-framework/types/Values.html) passed to the `globalModifierCommand.execute(...)`
 function would be:
 
 ```
@@ -619,7 +619,7 @@ function would be:
 }
 ```
 
-and the `Values` passed to the `subCommand.execute(...)` function would
+and the [`Values`](https://flowscripter.github.io/dynamic-cli-framework/types/Values.html) passed to the `subCommand.execute(...)` function would
 be:
 
 ```
