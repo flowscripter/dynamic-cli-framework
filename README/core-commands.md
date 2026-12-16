@@ -1,11 +1,11 @@
 # Core Commands
 
-The core `Command` implementations provided with the framework are:
+The core [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) implementations provided with the framework are:
 
 ## `PluginGroupCommand`
 
 Implementation of plugin lifecycle management (`myCli plugin ...`), backed by
-`PluginService`. Provided by `PluginServiceProvider` when plugin support
+[`PluginService`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/PluginService.html). Provided by [`PluginServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginServiceProvider.html) when plugin support
 is enabled via `pluginServiceEnabled`. Has five sub-commands:
 
 - `plugin list` lists plugins currently installed in the local plugin store.

@@ -24,6 +24,12 @@
     tree, it produces large, unrelated-looking diffs. `oxfmt --check`
     matches the existing committed style with no diff.
 
+## API Doc Links
+
+Exported symbol names in `README.md` and `README/*.md` link to the hosted API docs. After changing
+either, run `bunx typedoc index.ts`, then the `--fix` command in the "API Doc Links" section of the
+`flowscripter/.github` README, then `bunx oxfmt` (longer links change table padding).
+
 ## API Package Split
 
 Pure interface/type declarations (`PrinterService`, `CLI`, `Command`, `ServiceProvider`,

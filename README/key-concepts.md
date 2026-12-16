@@ -2,24 +2,24 @@
 
 The key concepts are:
 
-- Specific command functionality is implemented within one or more `Command`
+- Specific command functionality is implemented within one or more [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html)
   instances.
 - Generic support functionality is implemented within or or more `Service`
   instances.
-- The `CLI` is responsible for:
-  - maintaining a `CommandRegistry` and ensuring the `Command` instances it has
+- The [`CLI`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/CLI.html) is responsible for:
+  - maintaining a [`CommandRegistry`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/CommandRegistry.html) and ensuring the [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) instances it has
     registered are available when scanning and parsing arguments and executing
     specified commands.
-  - maintaining a `ServiceProviderRegistry` and ensuring that services provided
-    by each of the registered `ServiceProvider` instances are available for use
-    by any invoked `Command` via a a `Context`.
+  - maintaining a [`ServiceProviderRegistry`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProviderRegistry.html) and ensuring that services provided
+    by each of the registered [`ServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProvider.html) instances are available for use
+    by any invoked [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) via a a [`Context`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Context.html).
 - Dynamic plugins (enabled by
   [dynamic-plugin-framework](https://github.com/flowscripter/dynamic-plugin-framework))
   allow:
-  - dynamic load and import of `CommandFactory` implementations
-    providing one or more `Command` implementations.
-  - dynamic load and import of `ServiceProviderFactory`
-    implementations providing one or more `ServiceProvider` implementations.
+  - dynamic load and import of [`CommandFactory`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/CommandFactory.html) implementations
+    providing one or more [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) implementations.
+  - dynamic load and import of [`ServiceProviderFactory`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProviderFactory.html)
+    implementations providing one or more [`ServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ServiceProvider.html) implementations.
 
 The following high-level conceptual diagram illustrates these relationships:
 
@@ -116,15 +116,15 @@ classDiagram
 
 ## Commands
 
-A `Command` declares:
+A [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) declares:
 
 - a `name` which is to be used in command line arguments to invoke it.
 - a function `execute()` which is invoked if the command is specified. This
   function is invoked with the parsed arguments and a context.
 - an optional declaration of arguments it supports.
 
-The sub-types of command are: `GlobalCommand`, `GlobalModifierCommand`,
-`SubCommand` and `GroupCommand`.
+The sub-types of command are: [`GlobalCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalCommand.html), [`GlobalModifierCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalModifierCommand.html),
+[`SubCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/SubCommand.html) and [`GroupCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GroupCommand.html).
 
 The following high-level conceptual diagram illustrates the Command API:
 
@@ -234,7 +234,7 @@ classDiagram
 
 ### Global Command
 
-A `GlobalCommand` provides the ability to invoke functionality via a global
+A [`GlobalCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalCommand.html) provides the ability to invoke functionality via a global
 argument and one optional value:
 
     executable --<global_command>[=<value>]
@@ -243,7 +243,7 @@ A concrete example:
 
     myNetworkApp --help=connect
 
-A `GlobalCommand` also supports a short character alias:
+A [`GlobalCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalCommand.html) also supports a short character alias:
 
     executable -<global_command_short_alias>[=<value>]
 
@@ -253,18 +253,18 @@ A concrete example:
 
 ### Global Modifier Commands
 
-Any number of `GlobalModifierCommand` instances can be specified as long as they
-are accompanied by a `GlobalCommand` or a `SubCommand`:
+Any number of [`GlobalModifierCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalModifierCommand.html) instances can be specified as long as they
+are accompanied by a [`GlobalCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalCommand.html) or a [`SubCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/SubCommand.html):
 
     executable --<global_modifier_command_1>[=<global_modifier_command_1_argument>] \
                --<global_modifier_command_2>[=<global_modifier_command_2_argument>] \
                <global_command>[=<value>]
 
-Each `GlobalModifierCommand` will be executed before the single specified
-`GlobalCommand` or `SubCommand` is executed. This behaviour allows
+Each [`GlobalModifierCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalModifierCommand.html) will be executed before the single specified
+[`GlobalCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalCommand.html) or [`SubCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/SubCommand.html) is executed. This behaviour allows
 `GlobalModifierCommands` to modify the context in which later commands execute.
 
-A `GlobalModifierCommand` defines an "execution priority" which is used to
+A [`GlobalModifierCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalModifierCommand.html) defines an "execution priority" which is used to
 determine the order of execution when multiple `GlobalModifierCommands` are
 specified.
 
@@ -274,13 +274,13 @@ A concrete example:
 
 where:
 
-- `log-level` is a `GlobalModifierCommand` with a value of `DEBUG`
-- `config` is a `GlobalModifierCommand` with a value of `./config.json`
-- `help` is a `GlobalCommand`.
+- `log-level` is a [`GlobalModifierCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalModifierCommand.html) with a value of `DEBUG`
+- `config` is a [`GlobalModifierCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalModifierCommand.html) with a value of `./config.json`
+- `help` is a [`GlobalCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalCommand.html).
 
 ### Sub-Command
 
-A `SubCommand` provides the ability to invoke functionality via specifying the
+A [`SubCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/SubCommand.html) provides the ability to invoke functionality via specifying the
 command name followed by any number of option and positional arguments.
 
 A sub-command is invoked as follows:
@@ -293,9 +293,9 @@ A concrete example:
 
 ### Group Command
 
-A `GroupCommand` allows multiple member `SubCommand` instances to be grouped
-under a single named group. The name of the `GroupCommand` is specified before
-the desired member `SubCommand` in one of two ways:
+A [`GroupCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GroupCommand.html) allows multiple member [`SubCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/SubCommand.html) instances to be grouped
+under a single named group. The name of the [`GroupCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GroupCommand.html) is specified before
+the desired member [`SubCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/SubCommand.html) in one of two ways:
 
     executable <group_command> <member_sub_command> [member_sub_command_arguments]
     executable <group_command>:<member_sub_command> [member_sub_command_arguments]
@@ -305,14 +305,14 @@ Some concrete examples:
     myNetworkApp utils ping --host=localhost
     myNetworkApp utils:ping --host=localhost
 
-**NOTE**: A `GroupCommand` also provides for it's own logic to be invoked BEFORE
-the specified sub-command. However, a `GroupCommand` does not support any
+**NOTE**: A [`GroupCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GroupCommand.html) also provides for it's own logic to be invoked BEFORE
+the specified sub-command. However, a [`GroupCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GroupCommand.html) does not support any
 arguments itself.
 
 ## Global Command and Global Modifier Command Arguments
 
-`GlobalCommand` and `GlobalModifierCommand` instances support the definition of
-a single `GlobalCommandArgument` consisting of:
+[`GlobalCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalCommand.html) and [`GlobalModifierCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalModifierCommand.html) instances support the definition of
+a single [`GlobalCommandArgument`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalCommandArgument.html) consisting of:
 
 - a type: `NUMBER`, `INTEGER`, `BOOLEAN`, `STRING` or `SECRET`.
 - an optional set of allowable values.
@@ -347,7 +347,7 @@ following set the value to `true`:
 
 ## Sub-Command Arguments
 
-Arguments for a `SubCommand` can take two forms: `Option` or `Positional`.
+Arguments for a [`SubCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/SubCommand.html) can take two forms: [`Option`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Option.html) or [`Positional`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Positional.html).
 
 Common to both are the following features:
 
@@ -494,7 +494,7 @@ it.
 ### Positionals
 
 A `positional` argument is specified by a value which appears at the correct
-position in the list of `SubCommand` arguments:
+position in the list of [`SubCommand`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/SubCommand.html) arguments:
 
     executable <sub_command_name> <positional_1_value> <positional_2_value>
 
@@ -534,8 +534,8 @@ valid:
 
 ## Argument Value Types
 
-The supported value types which can be specified for an `Option`, a `Positional`
-or `GlobalCommandArgument` are:
+The supported value types which can be specified for an [`Option`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Option.html), a [`Positional`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Positional.html)
+or [`GlobalCommandArgument`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/GlobalCommandArgument.html) are:
 
 - `STRING` - a string value where whitespace can be included by using double
   quotes e.g. `myHelloWorldApp say "hello world"`
@@ -559,16 +559,16 @@ or `GlobalCommandArgument` are:
 ## Default Argument Values
 
 Support for reading default argument values from a configuration file and/or
-environment variables is provided by `ConfigurationServiceProvider`.
+environment variables is provided by [`ConfigurationServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/ConfigurationServiceProvider.html).
 
-Usage of configured default values for each `Command` is only enabled if
+Usage of configured default values for each [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) is only enabled if
 `Command.enableConfiguration` is `true`.
 
 ### Configuration File
 
 Default values can be stored in a JSON file which contains a top level
 `defaults` property. The second level of properties under `defaults` is used to
-refer to each `Command` by `Command.name` and the contained values are treated
+refer to each [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) by `Command.name` and the contained values are treated
 as command argument values. As an example:
 
 ```
@@ -597,12 +597,12 @@ The default location of the configuration file is
 is set, otherwise the OS user home directory (e.g. `%USERPROFILE%` on Windows,
 where `$HOME` is normally not set). If no home directory can be found then no
 default configuration will be used. The location of the configuration file can be
-modified via the `ConfigCommand` global modifier command.
+modified via the [`ConfigCommand`](https://flowscripter.github.io/dynamic-cli-framework/classes/ConfigCommand.html) global modifier command.
 
 #### Configuration File Format
 
 The file is JSON by default. YAML and TOML are available from separate entry
-points, selected with the `configFormat` option of `BaseCLI`, `DefaultRuntimeCLI`
+points, selected with the `configFormat` option of [`BaseCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/BaseCLI.html), [`DefaultRuntimeCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/DefaultRuntimeCLI.html)
 or the launcher functions:
 
 ```ts
@@ -626,7 +626,7 @@ existing file are preserved when the framework writes the file back (for
 example when key-value data changes). TOML dates and times are not supported as
 configuration values.
 
-A custom format can be provided by implementing the exported `ConfigFormat`
+A custom format can be provided by implementing the exported [`ConfigFormat`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ConfigFormat.html)
 interface: `fileExtension`, `parse(text)` returning `{ data, handle }`,
 `apply(handle, changes)` returning the updated text (`changes` being the
 complete updated data) and `serialize(data)`.
@@ -720,7 +720,7 @@ examples:
 - name: `3` => default configuration key: `_3`
 
 **NOTE**: Regardless of whether a `configurationKey` is specified, or the
-default is relied upon, it will only be used if the parent `Command` has
+default is relied upon, it will only be used if the parent [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) has
 `Command.enableConfiguration` specified as `true`.
 
 The full key for an argument (or a nested option in a complex option) is
@@ -884,7 +884,7 @@ Validation of a command's arguments happens in two phases. First, every
 argument is checked against the built-in rules above. Only if all arguments pass
 are the custom `validate` functions invoked, in declaration order (options, then
 positionals) and, for complex options, bottom-up and depth-first. Each custom
-validator receives the value and a `ValidationContext` with the `argument`
+validator receives the value and a [`ValidationContext`](https://flowscripter.github.io/dynamic-cli-framework-api/interfaces/ValidationContext.html) with the `argument`
 being validated, its `path` (e.g. `address[1].port`), the `command` and
 `values`: all converted values of the command (or, for a global command, its
 single value), including those from configuration, environment variables and
@@ -892,7 +892,7 @@ defaults. This allows validation of values which depend on one another,
 independent of declaration order. A validator which only needs its own value may
 declare just the first parameter.
 
-Values entered via the `ArgumentPrompterService` are checked by the same custom
+Values entered via the [`ArgumentPrompterService`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/ArgumentPrompterService.html) are checked by the same custom
 validators as they are prompted for, with `values` containing the values
 provided so far. Once prompting is complete, all of the command's values are
 validated again exactly as command line values are, including every custom
