@@ -4,6 +4,11 @@ import type {
   NpmjsPluginRepositoryConfig,
   NpmPluginRepositoryConfig,
 } from "@flowscripter/dynamic-plugin-framework";
+import type {
+  CommandRegistry,
+  GlobalCommand,
+  SubCommand,
+} from "@flowscripter/dynamic-cli-framework-api";
 
 export default interface BaseCLIFeatureOptions {
   readonly configFileSupportEnabled?: boolean;
@@ -32,4 +37,16 @@ export default interface BaseCLIFeatureOptions {
   readonly pluginServiceLocalConfig?: NpmPluginRepositoryConfig;
   readonly validateAllCommands?: boolean;
   readonly promptingEnabled?: boolean;
+  /**
+   * Supplies the `help` commands of a multi-command CLI. The global command handles `help`, `--help`
+   * and `-h`, and the sub-command prints the help for a command after a parse error. Both must be
+   * named `help`. Extending `MultiCommandCliHelpSubCommand` and `MultiCommandCliHelpGlobalCommand`
+   * keeps the default output and allows overriding how the help sections are built.
+   *
+   * Defaults to a factory returning those two classes. A single-command CLI doesn't use it.
+   */
+  readonly helpCommandsFactory?: (
+    commandRegistry: CommandRegistry,
+    includeEnvVars: boolean,
+  ) => { subCommand: SubCommand; globalCommand: GlobalCommand };
 }

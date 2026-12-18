@@ -198,6 +198,7 @@ export {
   MultiCommandCliHelpGlobalCommand,
   MultiCommandCliHelpSubCommand,
 } from "./src/command/MultiCommandCliHelpCommand.ts";
+export type { HelpEntry, HelpSection } from "./src/util/helpHelper.ts";
 
 // Plugin API
 export type { CommandFactory } from "@flowscripter/dynamic-cli-framework-api";

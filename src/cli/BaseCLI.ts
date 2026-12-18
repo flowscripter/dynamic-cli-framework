@@ -119,6 +119,8 @@ const logger = getLogger("BaseCLI");
  *
  * * {@link SingleCommandCliHelpSubCommand} or {@link MultiCommandCliHelpSubCommand}
  * * {@link SingleCommandCliHelpGlobalCommand} or {@link MultiCommandCliHelpGlobalCommand}
+ *
+ * A multi-command CLI can supply its own help commands via the `helpCommandsFactory` option.
  * * commands provided by the {@link ConfigurationServiceProvider}.
  * * commands provided by the {@link PrinterServiceProvider}.
  */
@@ -181,6 +183,10 @@ export default class BaseCLI implements CLI {
       pluginServiceLocalConfig: { nodeModulesPath: "", packageJsonNamespace: "" },
       validateAllCommands: false,
       promptingEnabled: true,
+      helpCommandsFactory: (commandRegistry, includeEnvVars) => ({
+        subCommand: new MultiCommandCliHelpSubCommand(includeEnvVars, commandRegistry),
+        globalCommand: new MultiCommandCliHelpGlobalCommand(includeEnvVars, commandRegistry),
+      }),
       ...options,
     };
     this.#keyReader = keyReader;
@@ -465,14 +471,12 @@ export default class BaseCLI implements CLI {
         );
       } else {
         // a multi-command CLI
-        helpSubCommand = new MultiCommandCliHelpSubCommand(
-          this.#options.envVarsSupportEnabled,
+        const helpCommands = this.#options.helpCommandsFactory(
           this.#commandRegistry,
-        );
-        helpGlobalCommand = new MultiCommandCliHelpGlobalCommand(
           this.#options.envVarsSupportEnabled,
-          this.#commandRegistry,
         );
+        helpSubCommand = helpCommands.subCommand;
+        helpGlobalCommand = helpCommands.globalCommand;
       }
 
       // register the help commands

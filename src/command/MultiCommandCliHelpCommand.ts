@@ -70,7 +70,11 @@ abstract class MultiCommandCliAbstractHelpCommand {
     return globalCommandsSection;
   }
 
-  #getGenericHelpSections(
+  /**
+   * Builds the help sections listing the given commands, in the order: options, global commands,
+   * then one section per group command and help topic. Override to change or regroup the sections.
+   */
+  protected getGenericHelpSections(
     context: Context,
     globalModifierCommands: ReadonlyArray<GlobalModifierCommand>,
     globalCommands: ReadonlyArray<GlobalCommand>,
@@ -199,7 +203,7 @@ abstract class MultiCommandCliAbstractHelpCommand {
     });
 
     helpSections.push(
-      ...this.#getGenericHelpSections(
+      ...this.getGenericHelpSections(
         context,
         globalModifierCommands,
         globalCommands,

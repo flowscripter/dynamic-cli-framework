@@ -38,6 +38,11 @@ import DefaultUpgradeService from "../../src/service/upgrade/DefaultUpgradeServi
 import UpgradeServiceProvider from "../../src/service/upgrade/UpgradeServiceProvider.ts";
 import { BACKGROUND_TASK_GRACE_PERIOD_MS } from "../../src/runtime/lifecycle/BackgroundTasks.ts";
 import CompletionServiceProvider from "../../src/service/completion/CompletionServiceProvider.ts";
+import {
+  MultiCommandCliHelpGlobalCommand,
+  MultiCommandCliHelpSubCommand,
+} from "../../src/command/MultiCommandCliHelpCommand.ts";
+import type { Values } from "@flowscripter/dynamic-cli-framework-api";
 
 const mockKeyReader: KeyReader = {
   enableRawMode() {},
@@ -1150,5 +1155,125 @@ describe("BaseCLI tests", () => {
       expect(written).toBeTrue();
       expect(elapsed).toBeLessThan(BACKGROUND_TASK_GRACE_PERIOD_MS);
     });
+  });
+});
+
+describe("BaseCLI helpCommandsFactory tests", () => {
+  const calls: Array<string> = [];
+
+  class RecordingHelpSubCommand extends MultiCommandCliHelpSubCommand {
+    override async execute(context: Context, argumentValues: Values): Promise<void> {
+      calls.push(`sub:${(argumentValues["command"] as string | undefined) ?? ""}`);
+      await super.execute(context, argumentValues);
+    }
+  }
+
+  class RecordingHelpGlobalCommand extends MultiCommandCliHelpGlobalCommand {
+    override async execute(context: Context, argumentValue?: string): Promise<void> {
+      calls.push(`global:${argumentValue ?? ""}`);
+      await super.execute(context, argumentValue);
+    }
+  }
+
+  async function runWithFactory(
+    args: Array<string>,
+    options?: BaseCLIFeatureOptions,
+  ): Promise<{ runState: RunState; stdout: string }> {
+    calls.length = 0;
+    const dummyStdout = new StreamString();
+    const dummyStderr = new StreamString();
+    const baseCLI = new BaseCLI(
+      getCLIConfig(),
+      dummyStdout.writableStream,
+      dummyStderr.writableStream,
+      false,
+      false,
+      new TtyTerminal(dummyStdout.writeStream),
+      new TtyTerminal(dummyStderr.writeStream),
+      new TtyStyler(3),
+      mockKeyReader,
+      options,
+    );
+    baseCLI.addCommand(getSubCommand("command_a", []));
+    baseCLI.addCommand(getSubCommandWithOptionAndPositional());
+    const { runState } = await baseCLI.run(args);
+    return { runState, stdout: dummyStdout.getString() };
+  }
+
+  const recordingOptions: BaseCLIFeatureOptions = {
+    helpCommandsFactory: (commandRegistry, includeEnvVars) => ({
+      subCommand: new RecordingHelpSubCommand(includeEnvVars, commandRegistry),
+      globalCommand: new RecordingHelpGlobalCommand(includeEnvVars, commandRegistry),
+    }),
+  };
+
+  test("supplied help global command is used for help", async () => {
+    const { runState, stdout } = await runWithFactory(["help"], recordingOptions);
+    expect(runState).toEqual(RunState.SUCCESS);
+    expect(calls).toEqual(["global:"]);
+    expectStringIncludes(stdout, "command_a");
+  });
+
+  test("supplied help global command is used for --help and -h", async () => {
+    for (const arg of ["--help", "-h"]) {
+      const { runState } = await runWithFactory([arg], recordingOptions);
+      expect(runState).toEqual(RunState.SUCCESS);
+      expect(calls).toEqual(["global:"]);
+    }
+  });
+
+  test("supplied help sub-command is used for help after a parse error", async () => {
+    const { runState } = await runWithFactory(["subCommand"], recordingOptions);
+    expect(runState).toEqual(RunState.PARSE_ERROR);
+    expect(calls).toEqual(["sub:subCommand"]);
+  });
+
+  test("factory receives the command registry and env vars setting", async () => {
+    let received: boolean | undefined;
+    const { runState } = await runWithFactory(["help"], {
+      envVarsSupportEnabled: true,
+      helpCommandsFactory: (commandRegistry, includeEnvVars) => {
+        received = includeEnvVars;
+        expect(commandRegistry.getSubCommands().map((command) => command.name)).toContain(
+          "command_a",
+        );
+        return recordingOptions.helpCommandsFactory!(commandRegistry, includeEnvVars);
+      },
+    });
+    expect(runState).toEqual(RunState.SUCCESS);
+    expect(received).toBeTrue();
+  });
+
+  test("default help commands are used when the option is absent", async () => {
+    const { runState, stdout } = await runWithFactory(["help"]);
+    expect(runState).toEqual(RunState.SUCCESS);
+    expect(calls).toEqual([]);
+    expectStringIncludes(stdout, "command_a");
+  });
+
+  test("single-command CLI does not use the factory", async () => {
+    let factoryCalled = false;
+    const dummyStdout = new StreamString();
+    const dummyStderr = new StreamString();
+    const baseCLI = new BaseCLI(
+      getCLIConfig(),
+      dummyStdout.writableStream,
+      dummyStderr.writableStream,
+      false,
+      false,
+      new TtyTerminal(dummyStdout.writeStream),
+      new TtyTerminal(dummyStderr.writeStream),
+      new TtyStyler(3),
+      mockKeyReader,
+      {
+        helpCommandsFactory: (commandRegistry, includeEnvVars) => {
+          factoryCalled = true;
+          return recordingOptions.helpCommandsFactory!(commandRegistry, includeEnvVars);
+        },
+      },
+    );
+    baseCLI.addCommand(getSubCommandWithOptionAndPositional());
+    await baseCLI.run(["--help"]);
+    expect(factoryCalled).toBeFalse();
   });
 });
