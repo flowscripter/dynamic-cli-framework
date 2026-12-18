@@ -19,8 +19,48 @@ import {
   ValueTypeName,
 } from "@flowscripter/dynamic-cli-framework-api";
 import StreamString from "../fixtures/StreamString.ts";
+import type {
+  Context,
+  GlobalCommand,
+  GlobalModifierCommand,
+} from "@flowscripter/dynamic-cli-framework-api";
+import type { HelpSection } from "../../src/util/helpHelper.ts";
+
+class PrefixedHelpSubCommand extends MultiCommandCliHelpSubCommand {
+  protected override getGenericHelpSections(
+    context: Context,
+    globalModifierCommands: ReadonlyArray<GlobalModifierCommand>,
+    globalCommands: ReadonlyArray<GlobalCommand>,
+    groupCommands: ReadonlyArray<GroupCommand>,
+    subCommands: ReadonlyArray<SubCommand>,
+  ): Array<HelpSection> {
+    return super
+      .getGenericHelpSections(
+        context,
+        globalModifierCommands,
+        globalCommands,
+        groupCommands,
+        subCommands,
+      )
+      .map((section) => ({ ...section, title: `Custom: ${section.title}` }));
+  }
+}
 
 describe("MultiCommandCliHelpCommand tests", () => {
+  test("subclass can override the generic help section builder", async () => {
+    const streamString = new StreamString();
+    const context = getContext(streamString);
+    const commandRegistry = getCommandRegistry([getSubCommandWithOption("command_a")]);
+    const help = new PrefixedHelpSubCommand(true, commandRegistry);
+
+    commandRegistry.addCommand(help);
+
+    await help.execute(context, {});
+    expectStringIncludes(streamString.getString(), "Usage");
+    expectStringIncludes(streamString.getString(), "Custom: Sub-Commands");
+    expectStringIncludes(streamString.getString(), "command_a");
+  });
+
   test("MultiCommandCliHelpGlobalCommand works", async () => {
     const streamString = new StreamString();
     const context = getContext(streamString);

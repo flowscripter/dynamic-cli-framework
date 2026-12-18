@@ -607,3 +607,13 @@ property without one gets a skippable prompt (`#toSkippablePrompt`): text prompt
 selections get a leading `(skip)` option. A `""` answer leaves the property unset. An optional nested complex option
 is preceded by an ACKNOWLEDGE prompt named `<path>_specify` (default No) and omitted when declined. This lets
 flowscripter-io-cli's per-protocol location groups (`--location.file.*`, `--location.s3.*`) be prompted sensibly.
+
+## Help Commands
+
+- A multi-command CLI's two `help` commands come from `BaseCLIFeatureOptions.helpCommandsFactory`
+  (default: `MultiCommandCliHelpSubCommand` and `MultiCommandCliHelpGlobalCommand`). Single-command
+  CLIs ignore it. On the command line `help`, `--help` and `-h` all resolve to the global command;
+  the sub-command is what `BaseCLI.run()` calls to print a command's help after a parse error.
+- `getGenericHelpSections` on the multi-command help base class is `protected` so subclasses can
+  regroup the sections (flowscripter/cli uses it to split core and installed commands).
+  `HelpSection` and `HelpEntry` are exported from `index.ts`.
