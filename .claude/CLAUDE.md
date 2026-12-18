@@ -612,12 +612,22 @@ flowscripter-io-cli's per-protocol location groups (`--location.file.*`, `--loca
 
 `PluginInfoSubCommand` (`src/service/plugin/command/PluginInfoSubCommand.ts`) is a member of `PluginGroupCommand`
 and is exported from `index.ts` so a cli that replaces the `plugin` group (cli#499's `pluginCommandsFactory`) can
-reuse it. It reads only `PluginService.listInstalled()`: matches the argument against `pluginId`/`@scope/name`
-first, then unscoped `name` (more than one name match is an error naming the IDs), and throws
-`Plugin <x> is not installed` for no match. It prints ID, name, version, `Provides:` (the command and service
-provider factory extension points shown as `commands`/`services`, any other extension point ID verbatim), and
-`Depends:`/`Data:` when present. Install location and the individual command/service names are not shown:
-`PluginService` doesn't expose them (the plugin manager only knows extension points until a plugin is instantiated).
+reuse it. It looks the plugin up in `PluginService.listInstalled()`: matches the argument against
+`pluginId`/`@scope/name` first, then unscoped `name` (more than one name match is an error naming the IDs), and
+throws `Plugin <x> is not installed` for no match. It prints ID, name, version, `Provides:` (one line per
+extension point: `commands: <names>`, `services: <ids>`, any other extension point ID verbatim), `Errors:` when an
+extension failed to load, and `Depends:`/`Data:` when present. Install location is not shown.
+
+The names come from `PluginServiceProvider.initService()`, which already instantiates every installed plugin's
+command factory and service provider factory extensions at startup. It records per plugin ID (parsed from the
+`<repositoryIndex>:<pluginId>:<extensionId>` extension handle of dynamic-plugin-framework's `DefaultPluginManager`)
+the command names and service IDs into `DefaultPluginService` (`recordLoadedExtensions`/`recordLoadFailure`/
+`getLoadedExtensions`, not part of the API package's `PluginService`; `PluginInfoSubCommand` duck-types on
+`getLoadedExtensions` and shows `not loaded` without it). An extension whose instantiate/`getCommands()`/
+`getServiceProviders()`/`getServiceInfo()` throws registers nothing, its error is recorded and printed via
+`PrinterService.warn` (or logged), and startup continues - before #313 it failed the whole CLI. `plugin:info`
+on a broken plugin exits 0: it has shown the details, and the error is part of them. A plugin that the
+repository scan skips (invalid entry module) has no record, so it shows `not loaded`. See ADR 0002.
 
 ## Help Commands
 

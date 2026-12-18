@@ -251,6 +251,15 @@ every registered provider (this happens before `runner` starts), their own
 `getServiceInfo()` is instead called manually by [`PluginServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginServiceProvider.html), which
 also registers the resulting service instance and commands by hand.
 
+`initService()` records, per plugin ID (taken from the plugin manager's
+`<repositoryIndex>:<pluginId>:<extensionId>` extension handle), the command
+names and service IDs it registered. If instantiating an extension, or getting
+its commands or service info, throws, nothing from that extension is
+registered: the error is recorded against the plugin and printed as a warning,
+and startup continues. `plugin:info` reads these records through
+`DefaultPluginService.getLoadedExtensions()`, so it shows what was loaded
+without instantiating the plugin a second time.
+
 The following sequence diagram illustrates the plugin discovery flow in
 `initService()`:
 

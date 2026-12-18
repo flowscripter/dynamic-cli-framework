@@ -12,8 +12,12 @@ import {
   PRINTER_SERVICE_ID,
 } from "@flowscripter/dynamic-cli-framework-api";
 import type { PluginService } from "@flowscripter/dynamic-cli-framework-api";
+import type { LoadedPluginExtensions } from "../../../../src/service/plugin/DefaultPluginService.ts";
 
-function buildContext(installed: VersionedPluginDescriptor[]): {
+function buildContext(
+  installed: VersionedPluginDescriptor[],
+  loaded?: Map<string, LoadedPluginExtensions>,
+): {
   context: DefaultContext;
   printed: string[];
 } {
@@ -35,6 +39,11 @@ function buildContext(installed: VersionedPluginDescriptor[]): {
     },
     checkForUpdates: async function* () {},
   };
+  if (loaded) {
+    Object.assign(pluginService, {
+      getLoadedExtensions: (pluginId: string) => loaded.get(pluginId),
+    });
+  }
   context.addServiceInstance(PLUGIN_SERVICE_ID, pluginService);
   return { context, printed };
 }
@@ -68,8 +77,13 @@ describe("PluginInfoSubCommand", () => {
     expect(new PluginInfoSubCommand().name).toEqual("info");
   });
 
-  test("prints the details of a plugin given by ID", async () => {
-    const { context, printed } = buildContext([minimalPlugin, fullPlugin]);
+  test("prints the details of a plugin given by ID, with its loaded commands and services", async () => {
+    const { context, printed } = buildContext(
+      [minimalPlugin, fullPlugin],
+      new Map([
+        ["@scope/full", { commands: ["build", "deploy"], services: ["FULL_SERVICE"], errors: [] }],
+      ]),
+    );
 
     await new PluginInfoSubCommand().execute(context, { plugin: "@scope/full" });
 
@@ -77,11 +91,40 @@ describe("PluginInfoSubCommand", () => {
       "ID:       @scope/full\n" +
         "Name:     full\n" +
         "Version:  2.1.0\n" +
-        "Provides: commands, services, other-extension-point\n" +
+        "Provides:\n" +
+        "  commands: build, deploy\n" +
+        "  services: FULL_SERVICE\n" +
+        "  other-extension-point\n" +
         "Depends:  @scope/base@^1.0.0\n" +
         "Data:\n" +
         "  homepage: https://example.com\n",
     ]);
+  });
+
+  test("prints the errors of extensions that failed to load and still succeeds", async () => {
+    const { context, printed } = buildContext(
+      [fullPlugin],
+      new Map([["@scope/full", { commands: ["build"], services: [], errors: ["boom"] }]]),
+    );
+
+    await new PluginInfoSubCommand().execute(context, { plugin: "@scope/full" });
+
+    expect(printed[0]).toContain(
+      "Provides:\n  commands: build\n  services: none\n  other-extension-point\nErrors:\n  boom\n",
+    );
+  });
+
+  test("shows extensions as not loaded when nothing was loaded from the plugin", async () => {
+    for (const loaded of [new Map<string, LoadedPluginExtensions>(), undefined]) {
+      const { context, printed } = buildContext([fullPlugin], loaded);
+
+      await new PluginInfoSubCommand().execute(context, { plugin: "@scope/full" });
+
+      expect(printed[0]).toContain(
+        "Provides:\n  commands: not loaded\n  services: not loaded\n  other-extension-point\n",
+      );
+      expect(printed[0]).not.toContain("Errors:");
+    }
   });
 
   test("finds a plugin by unscoped name and omits empty sections", async () => {
