@@ -313,7 +313,7 @@ Provides:
   the CLI author via an `UpgradeLocationsConfig` describing the supported
   platforms and the release location for each install method.
 - `UpgradeSubCommand` (`upgrade`) which checks for and installs the latest
-  version. Accepts optional `--os` and `--install-method` arguments to override
+  version. Accepts an optional `--install-method` argument to override
   auto-detection.
 - On first run, if both [`PrompterService`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/PrompterService.html) and [`KeyValueService`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/KeyValueService.html) are available,
   prompts the user to enable automatic upgrades on startup. If enabled, every
@@ -325,6 +325,13 @@ Provides:
 - A process installs an upgrade at most once: after a successful upgrade, a
   later `upgrade()` call in the same process (e.g. the `upgrade` command running
   after an automatic upgrade) returns the earlier result.
+- The optional `upgradeMessageLines(oldVersion, newVersion)` feature option
+  supplies extra lines to print after a successful upgrade, for example links to
+  the release notes. Each line is printed as given, with no icon or styling,
+  right after the `<name> upgraded (<old> -> <new>)` line: by the `upgrade`
+  command, and by an automatic upgrade before it restarts, prints the restart
+  hint (Winget) or warns that the restart failed. It isn't called when the CLI is
+  up to date, the check or upgrade fails, or the platform is unsupported.
 
 NOTE: This service is opt-in. Enable via `upgradeServiceEnabled` flag (with
 `upgradeLocationsConfig` supplying the release locations) on [`BaseCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/BaseCLI.html),

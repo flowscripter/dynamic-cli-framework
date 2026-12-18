@@ -32,6 +32,16 @@ export default interface BaseCLIFeatureOptions {
    * arguments and end this run with its result, rather than continuing on the old version.
    */
   readonly restartAfterAutoUpgrade?: boolean;
+  /**
+   * Supplies extra lines to print after a successful upgrade, by the `upgrade` command or by an
+   * automatic upgrade on startup. Each line is printed as given, followed by a newline, with no icon
+   * and no styling, right after the `<name> upgraded (<old> -> <new>)` line and before any restart.
+   * It isn't called when the CLI is up to date, the check or the upgrade fails, or the platform is
+   * unsupported.
+   *
+   * Defaults to no extra lines.
+   */
+  readonly upgradeMessageLines?: (oldVersion: string, newVersion: string) => ReadonlyArray<string>;
   readonly pluginServiceEnabled?: boolean;
   readonly pluginServiceRemoteConfig?: NpmjsPluginRepositoryConfig;
   readonly pluginServiceLocalConfig?: NpmPluginRepositoryConfig;

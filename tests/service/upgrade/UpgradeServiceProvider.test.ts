@@ -82,6 +82,38 @@ describe("UpgradeServiceProvider", () => {
     expect(provider.servicePriority).toEqual(6);
   });
 
+  test("getServiceInfo passes the message lines to the upgrade command", async () => {
+    const calls: Array<string> = [];
+    const provider = new UpgradeServiceProvider(6, getConfig(), false, (oldVersion, newVersion) => {
+      calls.push(`${oldVersion} ${newVersion}`);
+      return [];
+    });
+    const serviceInfo = await provider.getServiceInfo(getCLIConfig());
+    const context = new DefaultContext(getCLIConfig());
+    context.addServiceInstance(UPGRADE_SERVICE_ID, {
+      refreshUpgradeCheckCache: () =>
+        Promise.resolve({
+          status: "checked",
+          currentVersion: "1.0.0",
+          latestVersion: "1.0.1",
+          updateAvailable: true,
+          os: SupportedOs.LINUX,
+          arch: SupportedArch.X64,
+          installMethod: InstallMethod.GITHUB_RELEASE,
+        }),
+      upgrade: () => Promise.resolve({ ok: true, oldVersion: "1.0.0", newVersion: "1.0.1" }),
+    });
+    context.addServiceInstance(PRINTER_SERVICE_ID, {
+      print: () => Promise.resolve(),
+      showSpinner: () => Promise.resolve(),
+      hideSpinner: () => Promise.resolve(),
+    });
+
+    await (serviceInfo.commands[0] as UpgradeSubCommand).execute(context, {});
+
+    expect(calls).toEqual(["1.0.0 1.0.1"]);
+  });
+
   test("getServiceInfo returns service and upgrade command", async () => {
     const provider = new UpgradeServiceProvider(6, getConfig());
     const serviceInfo = await provider.getServiceInfo(getCLIConfig());
@@ -395,14 +427,22 @@ describe("UpgradeServiceProvider", () => {
       restartRunState?: RunState;
       restartedFromVersion?: string;
       upgradeStatus?: string;
+      withMessageLines?: boolean;
     }
 
     async function runScenario(scenario: RestartScenario) {
       const installMethod = scenario.installMethod ?? InstallMethod.GITHUB_RELEASE;
+      const events: Array<string> = [];
       const provider = new UpgradeServiceProvider(
         6,
         getConfig(),
         scenario.restartAfterAutoUpgrade ?? true,
+        scenario.withMessageLines
+          ? (oldVersion, newVersion) => {
+              events.push(`message-lines:${oldVersion} ${newVersion}`);
+              return ["line one", "line two"];
+            }
+          : undefined,
       );
       provider.setRestartArgs(["sub", "--opt", "value"]);
       await provider.getServiceInfo(getCLIConfig());
@@ -411,7 +451,6 @@ describe("UpgradeServiceProvider", () => {
         value: scenario.restartedFromVersion,
       });
 
-      const events: Array<string> = [];
       upgradeService.getUpgradeCheckResult = () =>
         Promise.resolve({
           status: "checked",
@@ -549,6 +588,74 @@ describe("UpgradeServiceProvider", () => {
       expect(events).toEqual([]);
       expect(outcome).toBeUndefined();
       expect(printed).toEqual([]);
+    });
+
+    test("prints the message lines once, before restarting", async () => {
+      const { outcome, events, printed } = await runScenario({
+        withMessageLines: true,
+        restartRunState: RunState.NO_COMMAND,
+      });
+
+      expect(events).toEqual([
+        "upgrade",
+        "message-lines:1.0.0 1.0.1",
+        `resolve:${InstallMethod.GITHUB_RELEASE}`,
+        "refresh-check-cache",
+        "flush",
+        "restart:/usr/local/bin/testcli sub --opt value",
+      ]);
+      expect(outcome).toEqual({ exitRequest: { runState: RunState.NO_COMMAND } });
+      expect(printed).toEqual(["testcli upgraded (1.0.0 -> 1.0.1)\n", "line one\n", "line two\n"]);
+    });
+
+    test("prints the message lines once, before the winget restart hint", async () => {
+      const { events, printed } = await runScenario({
+        withMessageLines: true,
+        installMethod: InstallMethod.WINGET,
+        restartRunState: RunState.SUCCESS,
+      });
+
+      expect(events.filter((event) => event.startsWith("message-lines"))).toHaveLength(1);
+      expect(printed).toEqual([
+        "testcli upgraded (1.0.0 -> 1.0.1)\n",
+        "line one\n",
+        "line two\n",
+        "Restart testcli to use 1.0.1\n",
+      ]);
+    });
+
+    test("prints the message lines once, before the restart-failed warning", async () => {
+      const { events, printed } = await runScenario({
+        withMessageLines: true,
+        restartRunState: undefined,
+      });
+
+      expect(events.filter((event) => event.startsWith("message-lines"))).toHaveLength(1);
+      expect(printed).toEqual([
+        "testcli upgraded (1.0.0 -> 1.0.1)\n",
+        "line one\n",
+        "line two\n",
+        "testcli upgraded to 1.0.1; restart it to use the new version\n",
+      ]);
+    });
+
+    test("prints the message lines when restarting is disabled", async () => {
+      const { printed } = await runScenario({
+        withMessageLines: true,
+        restartAfterAutoUpgrade: false,
+      });
+
+      expect(printed).toEqual(["testcli upgraded (1.0.0 -> 1.0.1)\n", "line one\n", "line two\n"]);
+    });
+
+    test("does not call for message lines after a failed upgrade", async () => {
+      const { events, printed } = await runScenario({
+        withMessageLines: true,
+        upgradeOk: false,
+      });
+
+      expect(events).toEqual(["upgrade"]);
+      expect(printed).toEqual(["Auto-upgrade failed: boom\n"]);
     });
   });
 });

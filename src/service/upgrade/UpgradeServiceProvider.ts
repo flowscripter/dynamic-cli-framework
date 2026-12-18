@@ -13,7 +13,7 @@ import type { FetchService } from "@flowscripter/dynamic-cli-framework-api";
 import { Icon, PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
 import DefaultUpgradeService from "./DefaultUpgradeService.ts";
-import { UpgradeSubCommand } from "./command/UpgradeSubCommand.ts";
+import { UpgradeSubCommand, type UpgradeMessageLines } from "./command/UpgradeSubCommand.ts";
 import type { UpgradeLocationsConfig } from "./UpgradeLocationsConfig.ts";
 import getLogger from "../../util/logger.ts";
 import type { StartupTask, StartupTaskOutcome } from "@flowscripter/dynamic-cli-framework-api";
@@ -67,21 +67,26 @@ export default class UpgradeServiceProvider implements ServiceProvider {
   #keyValueService: KeyValueService | undefined;
   readonly #restartAfterAutoUpgrade: boolean;
   #restartArgs: ReadonlyArray<string> = [];
+  readonly #upgradeMessageLines: UpgradeMessageLines | undefined;
 
   /**
    * @param servicePriority the priority of the service.
    * @param config the upgrade locations.
    * @param restartAfterAutoUpgrade whether to run the upgraded executable, with the arguments from
    * {@link setRestartArgs}, after a successful automatic upgrade and end the run with its result.
+   * @param upgradeMessageLines supplies extra lines printed after a successful upgrade, by the
+   * `upgrade` command or by an automatic upgrade (before any restart).
    */
   public constructor(
     servicePriority: number,
     config: UpgradeLocationsConfig,
     restartAfterAutoUpgrade = false,
+    upgradeMessageLines?: UpgradeMessageLines,
   ) {
     this.servicePriority = servicePriority;
     this.#config = config;
     this.#restartAfterAutoUpgrade = restartAfterAutoUpgrade;
+    this.#upgradeMessageLines = upgradeMessageLines;
   }
 
   /**
@@ -101,7 +106,7 @@ export default class UpgradeServiceProvider implements ServiceProvider {
     this.#upgradeService = new DefaultUpgradeService(this.#config, cliConfig);
     return Promise.resolve({
       service: this.#upgradeService,
-      commands: [new UpgradeSubCommand()],
+      commands: [new UpgradeSubCommand(this.#upgradeMessageLines)],
     });
   }
 
@@ -248,6 +253,12 @@ export default class UpgradeServiceProvider implements ServiceProvider {
         `${cliConfig.name} upgraded (${upgradeResult.oldVersion} -> ${upgradeResult.newVersion})\n`,
         Icon.SUCCESS,
       );
+      for (const line of this.#upgradeMessageLines?.(
+        upgradeResult.oldVersion,
+        upgradeResult.newVersion!,
+      ) ?? []) {
+        await printerService?.info(`${line}\n`);
+      }
       if (!this.#restartAfterAutoUpgrade) {
         return;
       }
