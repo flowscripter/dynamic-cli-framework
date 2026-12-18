@@ -2,6 +2,7 @@ import type { GroupCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import { PluginListSubCommand } from "./PluginListSubCommand.ts";
+import { PluginInfoSubCommand } from "./PluginInfoSubCommand.ts";
 import { PluginSearchSubCommand } from "./PluginSearchSubCommand.ts";
 import { PluginAddSubCommand } from "./PluginAddSubCommand.ts";
 import { PluginRemoveSubCommand } from "./PluginRemoveSubCommand.ts";
@@ -16,6 +17,7 @@ export class PluginGroupCommand implements GroupCommand {
   constructor() {
     this.memberSubCommands = [
       new PluginListSubCommand(),
+      new PluginInfoSubCommand(),
       new PluginSearchSubCommand(),
       new PluginAddSubCommand(),
       new PluginRemoveSubCommand(),

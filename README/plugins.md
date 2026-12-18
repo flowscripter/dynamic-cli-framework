@@ -197,6 +197,7 @@ available:
 | Command                    | Description                                            |
 | -------------------------- | ------------------------------------------------------ |
 | `plugin:list`              | List locally installed plugins                         |
+| `plugin:info <plugin>`     | Show details of an installed plugin (by ID or name)    |
 | `plugin:search <query>`    | Search remote plugins                                  |
 | `plugin:add <pluginId>`    | Install a plugin (e.g. `@scope/my-plugin`)             |
 | `plugin:remove <pluginId>` | Remove an installed plugin                             |

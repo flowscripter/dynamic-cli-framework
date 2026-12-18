@@ -160,6 +160,7 @@ Provides:
   check for available plugin updates.
 - `PluginGroupCommand` (`plugin`) with sub-commands:
   - `plugin:list` lists locally installed plugins.
+  - `plugin:info <plugin>` shows details of one installed plugin (by ID or name).
   - `plugin:search <query>` searches remote plugins.
   - `plugin:add <pluginId>` installs a plugin.
   - `plugin:remove <pluginId>` removes an installed plugin.

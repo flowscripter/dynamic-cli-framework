@@ -6,9 +6,13 @@ The core [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interf
 
 Implementation of plugin lifecycle management (`myCli plugin ...`), backed by
 [`PluginService`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/PluginService.html). Provided by [`PluginServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginServiceProvider.html) when plugin support
-is enabled via `pluginServiceEnabled`. Has five sub-commands:
+is enabled via `pluginServiceEnabled`. Has six sub-commands:
 
 - `plugin list` lists plugins currently installed in the local plugin store.
+- `plugin info <plugin>` shows an installed plugin's ID, name, version, what
+  it provides (commands, services), its plugin dependencies and plugin data.
+  The plugin is given by ID (`@scope/name`) or by unscoped name, and an
+  unknown plugin is an error.
 - `plugin search <query>` searches the remote marketplace for plugins matching
   the given query.
 - `plugin add <pluginId>` installs a plugin from the remote marketplace (e.g.

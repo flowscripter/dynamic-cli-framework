@@ -607,3 +607,14 @@ property without one gets a skippable prompt (`#toSkippablePrompt`): text prompt
 selections get a leading `(skip)` option. A `""` answer leaves the property unset. An optional nested complex option
 is preceded by an ACKNOWLEDGE prompt named `<path>_specify` (default No) and omitted when declined. This lets
 flowscripter-io-cli's per-protocol location groups (`--location.file.*`, `--location.s3.*`) be prompted sensibly.
+
+## `plugin:info` (#313)
+
+`PluginInfoSubCommand` (`src/service/plugin/command/PluginInfoSubCommand.ts`) is a member of `PluginGroupCommand`
+and is exported from `index.ts` so a cli that replaces the `plugin` group (cli#499's `pluginCommandsFactory`) can
+reuse it. It reads only `PluginService.listInstalled()`: matches the argument against `pluginId`/`@scope/name`
+first, then unscoped `name` (more than one name match is an error naming the IDs), and throws
+`Plugin <x> is not installed` for no match. It prints ID, name, version, `Provides:` (the command and service
+provider factory extension points shown as `commands`/`services`, any other extension point ID verbatim), and
+`Depends:`/`Data:` when present. Install location and the individual command/service names are not shown:
+`PluginService` doesn't expose them (the plugin manager only knows extension points until a plugin is instantiated).

@@ -233,7 +233,7 @@ requires no changes to [`DefaultRuntimeCLI`](https://flowscripter.github.io/dyna
 `PluginServiceProvider.getServiceInfo()` constructs a `DefaultPluginService`
 (wrapping a [`MarketplacePluginManager`](https://flowscripter.github.io/dynamic-plugin-framework/interfaces/MarketplacePluginManager.html) built from the configured remote and
 local plugin repository configuration) and provides the `plugin` group command
-with `plugin:list`, `plugin:add`, `plugin:remove`, `plugin:search` and
+with `plugin:list`, `plugin:info`, `plugin:add`, `plugin:remove`, `plugin:search` and
 `plugin:upgrade` sub-commands.
 
 `PluginServiceProvider.initService()` applies any [`KeyValueService`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/KeyValueService.html) overrides of
