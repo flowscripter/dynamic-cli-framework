@@ -37,6 +37,51 @@ Implementation of multi-command CLI help. Some examples:
 - `myCli help`
 - `myCli help <command>`
 
+### Supplying Your Own Multi-Command Help
+
+A multi-command CLI can replace both help commands with the `helpCommandsFactory` option of
+[`BaseCLIFeatureOptions`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/BaseCLIFeatureOptions.html). The factory is given the command registry and whether environment
+variables are enabled, and returns a sub-command and a global command, both named `help`. The
+global command handles `help`, `--help` and `-h`, and the sub-command prints the help for a command
+after a parse error. Without the option the two classes above are used. A single-command CLI
+doesn't use it.
+
+To keep the default output and change only the listed sections, extend both classes and override
+`getGenericHelpSections`, which builds a [`HelpSection`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/HelpSection.html) array (each holding [`HelpEntry`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/HelpEntry.html) rows) from
+the commands it is given. Calling `super.getGenericHelpSections` with a subset of the commands
+gives the default sections for just that subset:
+
+```typescript
+class MyHelpSubCommand extends MultiCommandCliHelpSubCommand {
+  protected override getGenericHelpSections(
+    context,
+    globalModifierCommands,
+    globalCommands,
+    groupCommands,
+    subCommands,
+  ) {
+    return super
+      .getGenericHelpSections(
+        context,
+        globalModifierCommands,
+        globalCommands,
+        groupCommands,
+        subCommands,
+      )
+      .map((section) => ({ ...section, title: `My ${section.title}` }));
+  }
+}
+
+// MyHelpGlobalCommand extends MultiCommandCliHelpGlobalCommand with the same override.
+
+const options: BaseCLIFeatureOptions = {
+  helpCommandsFactory: (commandRegistry, includeEnvVars) => ({
+    subCommand: new MyHelpSubCommand(includeEnvVars, commandRegistry),
+    globalCommand: new MyHelpGlobalCommand(includeEnvVars, commandRegistry),
+  }),
+};
+```
+
 ## `SingleCommandCliHelpGlobalCommand`
 
 Implementation of single (default) command CLI help. Some examples:
