@@ -15,6 +15,16 @@ import {
   NpmPluginRepository,
 } from "@flowscripter/dynamic-plugin-framework";
 
+/**
+ * What the CLI loaded at startup from one installed plugin's extensions: the names of the commands
+ * and the IDs of the services it registered, and the error of each extension that failed to load.
+ */
+export interface LoadedPluginExtensions {
+  readonly commands: string[];
+  readonly services: string[];
+  readonly errors: string[];
+}
+
 function isFetchCapable(value: unknown): value is FetchCapable {
   return typeof value === "object" && value !== null && "setFetch" in value;
 }
@@ -23,6 +33,7 @@ export default class DefaultPluginService implements PluginService {
   readonly #defaultRemoteConfig: NpmjsPluginRepositoryConfig;
   readonly #defaultLocalConfig: NpmPluginRepositoryConfig;
   #pluginManager: MarketplacePluginManager;
+  readonly #loadedExtensions = new Map<string, LoadedPluginExtensions>();
 
   constructor(remoteConfig: NpmjsPluginRepositoryConfig, localConfig: NpmPluginRepositoryConfig) {
     this.#defaultRemoteConfig = remoteConfig;
@@ -64,6 +75,33 @@ export default class DefaultPluginService implements PluginService {
     if (isFetchCapable(this.#pluginManager)) {
       this.#pluginManager.setFetch(fetchInterface);
     }
+  }
+
+  #getLoaded(pluginId: string): LoadedPluginExtensions {
+    let loaded = this.#loadedExtensions.get(pluginId);
+    if (!loaded) {
+      loaded = { commands: [], services: [], errors: [] };
+      this.#loadedExtensions.set(pluginId, loaded);
+    }
+    return loaded;
+  }
+
+  recordLoadedExtensions(pluginId: string, commands: string[], services: string[]): void {
+    const loaded = this.#getLoaded(pluginId);
+    loaded.commands.push(...commands);
+    loaded.services.push(...services);
+  }
+
+  recordLoadFailure(pluginId: string, error: string): void {
+    this.#getLoaded(pluginId).errors.push(error);
+  }
+
+  /**
+   * Return what was loaded at startup from the extensions of the specified installed plugin, or
+   * `undefined` when none of its extensions were loaded.
+   */
+  getLoadedExtensions(pluginId: string): Readonly<LoadedPluginExtensions> | undefined {
+    return this.#loadedExtensions.get(pluginId);
   }
 
   async checkAvailable(pluginId: string, version?: string): Promise<boolean> {

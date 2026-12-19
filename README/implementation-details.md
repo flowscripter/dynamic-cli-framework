@@ -233,7 +233,7 @@ requires no changes to [`DefaultRuntimeCLI`](https://flowscripter.github.io/dyna
 `PluginServiceProvider.getServiceInfo()` constructs a `DefaultPluginService`
 (wrapping a [`MarketplacePluginManager`](https://flowscripter.github.io/dynamic-plugin-framework/interfaces/MarketplacePluginManager.html) built from the configured remote and
 local plugin repository configuration) and provides the `plugin` group command
-with `plugin:list`, `plugin:add`, `plugin:remove`, `plugin:search` and
+with `plugin:list`, `plugin:info`, `plugin:add`, `plugin:remove`, `plugin:search` and
 `plugin:upgrade` sub-commands.
 
 `PluginServiceProvider.initService()` applies any [`KeyValueService`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/KeyValueService.html) overrides of
@@ -250,6 +250,15 @@ they weren't present at the time `BaseCLI.run()` called `getServiceInfo()` on
 every registered provider (this happens before `runner` starts), their own
 `getServiceInfo()` is instead called manually by [`PluginServiceProvider`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginServiceProvider.html), which
 also registers the resulting service instance and commands by hand.
+
+`initService()` records, per plugin ID (taken from the plugin manager's
+`<repositoryIndex>:<pluginId>:<extensionId>` extension handle), the command
+names and service IDs it registered. If instantiating an extension, or getting
+its commands or service info, throws, nothing from that extension is
+registered: the error is recorded against the plugin and printed as a warning,
+and startup continues. `plugin:info` reads these records through
+`DefaultPluginService.getLoadedExtensions()`, so it shows what was loaded
+without instantiating the plugin a second time.
 
 The following sequence diagram illustrates the plugin discovery flow in
 `initService()`:

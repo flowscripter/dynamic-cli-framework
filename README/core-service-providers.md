@@ -160,12 +160,15 @@ Provides:
   check for available plugin updates.
 - `PluginGroupCommand` (`plugin`) with sub-commands:
   - `plugin:list` lists locally installed plugins.
+  - `plugin:info <plugin>` shows details of one installed plugin (by ID or name), including the
+    names of the commands and IDs of the services loaded from it.
   - `plugin:search <query>` searches remote plugins.
   - `plugin:add <pluginId>` installs a plugin.
   - `plugin:remove <pluginId>` removes an installed plugin.
   - `plugin:upgrade` upgrades all installed plugins to their latest versions.
 - On initialisation, discovers and registers commands and service providers contributed by
-  locally installed CLI plugins.
+  locally installed CLI plugins. A plugin extension that fails to load is skipped with a warning,
+  and the rest of the CLI still starts.
 
 NOTE: This service is opt-in. Enable via `pluginServiceEnabled` flag (with
 `pluginServiceRemoteConfig` and `pluginServiceLocalConfig` supplying the default remote and

@@ -9,7 +9,7 @@ import { KEY_VALUE_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { KeyValueService } from "@flowscripter/dynamic-cli-framework-api";
 import { DYNAMIC_CLI_FRAMEWORK_COMMAND_FACTORY_EXTENSION_POINT } from "@flowscripter/dynamic-cli-framework-api";
 import { DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT } from "@flowscripter/dynamic-cli-framework-api";
-import type { CommandFactory } from "@flowscripter/dynamic-cli-framework-api";
+import type { Command, CommandFactory } from "@flowscripter/dynamic-cli-framework-api";
 import type { ServiceProviderFactory } from "@flowscripter/dynamic-cli-framework-api";
 import type {
   NpmjsPluginRepositoryConfig,
@@ -31,6 +31,13 @@ import type DefaultContext from "../../runtime/DefaultContext.ts";
 import getLogger from "../../util/logger.ts";
 
 const logger = getLogger("PluginServiceProvider");
+
+/**
+ * Extension handles from the plugin manager have the form `<repositoryIndex>:<pluginId>:<extensionId>`.
+ */
+function getPluginIdFromExtensionHandle(extensionHandle: string): string {
+  return extensionHandle.slice(extensionHandle.indexOf(":") + 1, extensionHandle.lastIndexOf(":"));
+}
 
 export default class PluginServiceProvider implements ServiceProvider {
   readonly serviceId = PLUGIN_SERVICE_ID;
@@ -113,27 +120,65 @@ export default class PluginServiceProvider implements ServiceProvider {
       DYNAMIC_CLI_FRAMEWORK_COMMAND_FACTORY_EXTENSION_POINT,
     );
     for (const ext of commandFactoryExtensions) {
-      const factory = (await pluginManager.instantiate(ext.extensionHandle)) as CommandFactory;
-      for (const command of factory.getCommands()) {
+      const pluginId = getPluginIdFromExtensionHandle(ext.extensionHandle);
+      let commands: ReadonlyArray<Command>;
+      try {
+        const factory = (await pluginManager.instantiate(ext.extensionHandle)) as CommandFactory;
+        commands = factory.getCommands();
+      } catch (err) {
+        await this.#recordFailure(context, pluginId, err);
+        continue;
+      }
+      for (const command of commands) {
         this.#commandRegistry.addCommand(command);
       }
+      pluginService.recordLoadedExtensions(
+        pluginId,
+        commands.map((command) => command.name),
+        [],
+      );
     }
 
     const spFactoryExtensions = await pluginManager.getRegisteredExtensions(
       DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT,
     );
     for (const ext of spFactoryExtensions) {
-      const factory = (await pluginManager.instantiate(
-        ext.extensionHandle,
-      )) as ServiceProviderFactory;
-      for (const sp of factory.getServiceProviders()) {
-        const info = await sp.getServiceInfo(this.#cliConfig!);
+      const pluginId = getPluginIdFromExtensionHandle(ext.extensionHandle);
+      const loaded: { sp: ServiceProvider; info: ServiceInfo }[] = [];
+      try {
+        const factory = (await pluginManager.instantiate(
+          ext.extensionHandle,
+        )) as ServiceProviderFactory;
+        for (const sp of factory.getServiceProviders()) {
+          loaded.push({ sp, info: await sp.getServiceInfo(this.#cliConfig!) });
+        }
+      } catch (err) {
+        await this.#recordFailure(context, pluginId, err);
+        continue;
+      }
+      for (const { sp, info } of loaded) {
         if (info.service) {
           (context as DefaultContext).addServiceInstance(sp.serviceId, info.service);
         }
         info.commands.forEach((cmd) => this.#commandRegistry.addCommand(cmd, sp.serviceId));
         this.#serviceProviderRegistry.addServiceProvider(sp);
       }
+      pluginService.recordLoadedExtensions(
+        pluginId,
+        loaded.flatMap(({ info }) => info.commands.map((command) => command.name)),
+        loaded.map(({ sp }) => sp.serviceId),
+      );
+    }
+  }
+
+  async #recordFailure(context: Context, pluginId: string, err: unknown): Promise<void> {
+    const message = err instanceof Error ? err.message : String(err);
+    this.#pluginService!.recordLoadFailure(pluginId, message);
+    const warning = `Plugin ${pluginId} failed to load: ${message}`;
+    if (context.doesServiceExist(PRINTER_SERVICE_ID)) {
+      await (context.getServiceById(PRINTER_SERVICE_ID) as PrinterService).warn(warning);
+    } else {
+      logger.warn(warning);
     }
   }
 }

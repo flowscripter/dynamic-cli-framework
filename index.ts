@@ -208,6 +208,7 @@ export { DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT } from "
 export { PLUGIN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 export type { PluginService } from "@flowscripter/dynamic-cli-framework-api";
 export { default as PluginServiceProvider } from "./src/service/plugin/PluginServiceProvider.ts";
+export { PluginInfoSubCommand } from "./src/service/plugin/command/PluginInfoSubCommand.ts";
 
 // Core CLI
 export { default as BaseCLI } from "./src/cli/BaseCLI.ts";

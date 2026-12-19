@@ -78,13 +78,15 @@ function makePluginServiceProviderFactory(): ServiceProviderFactory {
 // without needing to add a way to inject a custom MarketplacePluginManager.
 function stubPluginManager(
   pluginService: DefaultPluginService,
-  opts: { commandFactoryHandle?: string; spFactoryHandle?: string },
+  opts: { commandFactoryHandle?: string; spFactoryHandle?: string; failingHandle?: string },
 ): void {
   const pluginManager = pluginService.pluginManager as unknown as Record<string, unknown>;
   pluginManager["registerExtensions"] = async () => {};
   pluginManager["getRegisteredExtensions"] = async (ep: string) => {
-    if (ep === DYNAMIC_CLI_FRAMEWORK_COMMAND_FACTORY_EXTENSION_POINT && opts.commandFactoryHandle) {
-      return [{ extensionHandle: opts.commandFactoryHandle }];
+    if (ep === DYNAMIC_CLI_FRAMEWORK_COMMAND_FACTORY_EXTENSION_POINT) {
+      return [opts.failingHandle, opts.commandFactoryHandle]
+        .filter((handle) => handle !== undefined)
+        .map((extensionHandle) => ({ extensionHandle }));
     }
     if (
       ep === DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT &&
@@ -97,6 +99,7 @@ function stubPluginManager(
   pluginManager["instantiate"] = async (handle: string) => {
     if (handle === opts.commandFactoryHandle) return pluginCommandFactory;
     if (handle === opts.spFactoryHandle) return makePluginServiceProviderFactory();
+    if (handle === opts.failingHandle) throw new Error("plugin is broken");
     throw new Error(`Unknown handle: ${handle}`);
   };
 }
@@ -230,5 +233,65 @@ describe("PluginServiceProvider", () => {
     ).toBeTrue();
     expect(context.doesServiceExist("PLUGIN_DEMO_SERVICE")).toBeTrue();
     expect(context.getServiceById("PLUGIN_DEMO_SERVICE")).toEqual({ demo: true });
+  });
+
+  test("initService records the loaded command names and service IDs per plugin", async () => {
+    const provider = new PluginServiceProvider(
+      50,
+      getRemoteConfig(),
+      getLocalConfig(),
+      new DefaultCommandRegistry(),
+      new DefaultServiceProviderRegistry(),
+    );
+    const info = await provider.getServiceInfo(getCLIConfig());
+    const pluginService = info.service as DefaultPluginService;
+    stubPluginManager(pluginService, {
+      commandFactoryHandle: "0:@scope/test-plugin:0",
+      spFactoryHandle: "0:@scope/test-plugin:1",
+    });
+
+    await provider.initService(new DefaultContext(getCLIConfig()));
+
+    expect(pluginService.getLoadedExtensions("@scope/test-plugin")).toEqual({
+      commands: ["plugin-demo"],
+      services: ["PLUGIN_DEMO_SERVICE"],
+      errors: [],
+    });
+    expect(pluginService.getLoadedExtensions("other")).toBeUndefined();
+  });
+
+  test("initService warns about and records an extension that fails to load, and loads the rest", async () => {
+    const commandRegistry = new DefaultCommandRegistry();
+    const provider = new PluginServiceProvider(
+      50,
+      getRemoteConfig(),
+      getLocalConfig(),
+      commandRegistry,
+      new DefaultServiceProviderRegistry(),
+    );
+    const info = await provider.getServiceInfo(getCLIConfig());
+    const pluginService = info.service as DefaultPluginService;
+    stubPluginManager(pluginService, {
+      failingHandle: "0:broken-plugin:0",
+      commandFactoryHandle: "0:test-plugin:0",
+    });
+    const context = new DefaultContext(getCLIConfig());
+    const warnings: string[] = [];
+    context.addServiceInstance(PRINTER_SERVICE_ID, {
+      warn: (message: string) => {
+        warnings.push(message);
+        return Promise.resolve();
+      },
+    });
+
+    await provider.initService(context);
+
+    expect(warnings).toEqual(["Plugin broken-plugin failed to load: plugin is broken"]);
+    expect(pluginService.getLoadedExtensions("broken-plugin")).toEqual({
+      commands: [],
+      services: [],
+      errors: ["plugin is broken"],
+    });
+    expect(commandRegistry.getSubCommandByName("plugin-demo")).toBeDefined();
   });
 });
