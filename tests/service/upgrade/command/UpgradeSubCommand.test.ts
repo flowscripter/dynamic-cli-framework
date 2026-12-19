@@ -32,6 +32,23 @@ function getUpgradeService(
   };
 }
 
+const availableCheckResult: UpgradeCheckResult = {
+  status: "checked",
+  currentVersion: "1.0.0",
+  latestVersion: "2.0.0",
+  updateAvailable: true,
+  os: SupportedOs.LINUX,
+  arch: SupportedArch.X64,
+  installMethod: InstallMethod.GITHUB_RELEASE,
+};
+
+function recordingMessageLines(calls: string[]) {
+  return (oldVersion: string, newVersion: string) => {
+    calls.push(`${oldVersion} ${newVersion}`);
+    return ["what's new: https://example.com/v2.0.0", "commit log: https://example.com/compare"];
+  };
+}
+
 function getContext(upgradeService: UpgradeService): {
   context: DefaultContext;
   messages: { print: string[]; info: string[]; error: string[]; spinner: string[] };
@@ -203,5 +220,77 @@ describe("UpgradeSubCommand", () => {
     await command.execute(context, {});
 
     expect(messages.error[0]).toContain("boom");
+  });
+
+  describe("upgrade message lines", () => {
+    test("prints each line after the upgraded line, unstyled, and passes the old and new versions", async () => {
+      const calls: string[] = [];
+      const command = new UpgradeSubCommand(recordingMessageLines(calls));
+      const { context, messages } = getContext(
+        getUpgradeService(availableCheckResult, {
+          ok: true,
+          oldVersion: "1.0.0",
+          newVersion: "2.0.0",
+        }),
+      );
+      const icons: unknown[] = [];
+      const printer = context.getServiceById(PRINTER_SERVICE_ID) as {
+        print: (msg: string, icon?: unknown) => Promise<void>;
+      };
+      const print = printer.print;
+      printer.print = (msg: string, icon?: unknown) => {
+        icons.push(icon);
+        return print(msg);
+      };
+
+      await command.execute(context, {});
+
+      expect(calls).toEqual(["1.0.0 2.0.0"]);
+      expect(messages.print).toEqual([
+        `${getCLIConfig().name} upgraded (1.0.0 -> 2.0.0)\n`,
+        "what's new: https://example.com/v2.0.0\n",
+        "commit log: https://example.com/compare\n",
+      ]);
+      expect(icons.slice(1)).toEqual([undefined, undefined]);
+    });
+
+    test("prints only the upgraded line without the option", async () => {
+      const command = new UpgradeSubCommand();
+      const { context, messages } = getContext(
+        getUpgradeService(availableCheckResult, {
+          ok: true,
+          oldVersion: "1.0.0",
+          newVersion: "2.0.0",
+        }),
+      );
+
+      await command.execute(context, {});
+
+      expect(messages.print).toEqual([`${getCLIConfig().name} upgraded (1.0.0 -> 2.0.0)\n`]);
+    });
+
+    const noLinkCases: Array<[string, UpgradeCheckResult, UpgradeResult | undefined]> = [
+      ["the cli is up to date", { ...availableCheckResult, updateAvailable: false }, undefined],
+      ["the check fails", { status: "failed", error: new Error("network error") }, undefined],
+      [
+        "the upgrade fails",
+        availableCheckResult,
+        { ok: false, oldVersion: "1.0.0", error: new Error("boom") },
+      ],
+      ["the platform is unsupported", { status: "unsupported" }, undefined],
+    ];
+    for (const [name, checkResult, upgradeResult] of noLinkCases) {
+      test(`does not call for or print lines when ${name}`, async () => {
+        const calls: string[] = [];
+        const withLines = getContext(getUpgradeService(checkResult, upgradeResult));
+        const withoutLines = getContext(getUpgradeService(checkResult, upgradeResult));
+
+        await new UpgradeSubCommand(recordingMessageLines(calls)).execute(withLines.context, {});
+        await new UpgradeSubCommand().execute(withoutLines.context, {});
+
+        expect(calls).toEqual([]);
+        expect(withLines.messages).toEqual(withoutLines.messages);
+      });
+    }
   });
 });

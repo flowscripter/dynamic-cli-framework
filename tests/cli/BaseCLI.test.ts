@@ -1032,7 +1032,8 @@ describe("BaseCLI tests", () => {
 
         const args = ["--config", configLocation, "command"];
         const runResult = await baseCLI.run(args);
-        return { runResult, restarts, commandRan, args };
+        const output = dummyStdout.getString() + dummyStderr.getString();
+        return { runResult, restarts, commandRan, args, output };
       } finally {
         Object.assign(prototype, originals);
         await fs.rm(configFolder, { recursive: true, force: true });
@@ -1047,6 +1048,19 @@ describe("BaseCLI tests", () => {
       expect(restarts).toEqual([{ executable: "/usr/local/bin/upgraded", args }]);
       expect(runResult).toEqual({ runState: RunState.EXECUTION_ERROR });
       expect(commandRan).toBeFalse();
+    });
+
+    test("passes the upgrade message lines option to the upgrade service provider", async () => {
+      const calls: Array<string> = [];
+      const { output } = await runWithSuccessfulAutoUpgrade({
+        upgradeMessageLines: (oldVersion, newVersion) => {
+          calls.push(`${oldVersion} ${newVersion}`);
+          return ["extra upgrade line"];
+        },
+      });
+
+      expect(calls).toEqual(["1.0.0 1.0.1"]);
+      expect(output).toContain("extra upgrade line\n");
     });
 
     test("does not restart by default", async () => {

@@ -24,6 +24,8 @@ function installMethodsForPlatform(): InstallMethod[] {
   return [InstallMethod.GITHUB_RELEASE];
 }
 
+export type UpgradeMessageLines = (oldVersion: string, newVersion: string) => ReadonlyArray<string>;
+
 export class UpgradeSubCommand implements SubCommand {
   readonly name = "upgrade";
   readonly description = "Upgrade to the latest available version";
@@ -39,6 +41,15 @@ export class UpgradeSubCommand implements SubCommand {
       description: "Override the detected install method",
     },
   ];
+
+  readonly #upgradeMessageLines: UpgradeMessageLines | undefined;
+
+  /**
+   * @param upgradeMessageLines supplies extra lines printed after the `upgraded` line.
+   */
+  public constructor(upgradeMessageLines?: UpgradeMessageLines) {
+    this.#upgradeMessageLines = upgradeMessageLines;
+  }
 
   public async execute(context: Context, argumentValues: Values): Promise<void> {
     const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
@@ -93,5 +104,11 @@ export class UpgradeSubCommand implements SubCommand {
       `${cliName} upgraded (${upgradeResult.oldVersion} -> ${upgradeResult.newVersion})\n`,
       Icon.SUCCESS,
     );
+    for (const line of this.#upgradeMessageLines?.(
+      upgradeResult.oldVersion,
+      upgradeResult.newVersion!,
+    ) ?? []) {
+      await printerService.print(`${line}\n`);
+    }
   }
 }
