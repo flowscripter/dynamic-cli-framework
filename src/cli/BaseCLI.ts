@@ -178,6 +178,7 @@ export default class BaseCLI implements CLI {
       upgradeServiceEnabled: false,
       upgradeLocationsConfig: { supportedPlatforms: [] },
       restartAfterAutoUpgrade: false,
+      upgradeMessageLines: () => [],
       pluginServiceEnabled: false,
       pluginServiceRemoteConfig: { name: "", registryUrl: "", packageJsonNamespace: "" },
       pluginServiceLocalConfig: { nodeModulesPath: "", packageJsonNamespace: "" },
@@ -378,6 +379,7 @@ export default class BaseCLI implements CLI {
         UPGRADE_SERVICE_PRIORITY,
         this.#options.upgradeLocationsConfig,
         this.#options.restartAfterAutoUpgrade,
+        this.#options.upgradeMessageLines,
       );
       upgradeServiceProvider.setRestartArgs(args);
       this.addServiceProvider(upgradeServiceProvider);

@@ -554,6 +554,15 @@ session would narrow it down far more directly than further static review.
   enclosing option names (`command.properties.file`); before PR #228 it keyed by the parent name
   only, so same-named nested options under different parents collided.
 
+## Upgrade Message Lines
+
+- `BaseCLIFeatureOptions.upgradeMessageLines(oldVersion, newVersion)` (defaults to `() => []` in
+  `BaseCLI`) is passed `BaseCLI` -> `UpgradeServiceProvider` (4th constructor arg) ->
+  `UpgradeSubCommand` (constructor arg). The command prints each line with `print(line + "\n")`
+  and the automatic upgrade with `info(line + "\n")`, both without an icon, right after the
+  `upgraded (<old> -> <new>)` line and before any restart, restart hint or restart warning.
+  Called only on a successful upgrade. The cli uses it for its release-notes links (cli#501).
+
 ## Upgrade Service Overrides
 
 - `UpgradeService.checkForUpgrade()` / `upgrade()` take only an optional `installMethod` override (api 5.0.0+, PR #229); OS and arch are always detected. The `upgrade` command has `--install-method` but no `--os`.
