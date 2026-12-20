@@ -4,7 +4,8 @@ import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 // Spike for flowscripter/dynamic-cli-framework#244: compiles tests/fixtures/bare_import/host.ts
-// into a standalone binary and runs it against a temporary plugin install directory.
+// into a standalone binary and runs it against a temporary plugin install directory. Every case is
+// printed; only the approaches that work on every supported Bun version are asserted.
 
 type CaseResult = { name: string; ok: boolean; detail: string };
 
@@ -150,19 +151,7 @@ describe("bare imports in a compiled binary", () => {
     expect(plain.get(name)).toMatchObject({ ok: true });
   });
 
-  test.each(["name-without-hook", "name-onresolve-hook"])("%s fails without NODE_PATH", (name) => {
-    expect(plain.get(name)).toMatchObject({ ok: false });
-  });
-
   test("bare import by name works when NODE_PATH is set at process start", () => {
     expect(withNodePath.get("name-without-hook")).toMatchObject({ ok: true });
-  });
-
-  test("Bun.resolveSync keeps a failed lookup after the package is installed", () => {
-    expect(plain.get("install-after-start-resolvesync")).toMatchObject({ ok: false });
-  });
-
-  test("default REPL eval runs the next line before an awaited line finishes", () => {
-    expect(plain.get("repl-default-eval")?.detail).toStartWith("NaN");
   });
 });
