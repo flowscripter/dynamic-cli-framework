@@ -130,11 +130,28 @@ export default class DefaultUpgradeService implements UpgradeService {
   readonly #config: UpgradeLocationsConfig;
   readonly #cliConfig: CLIConfig;
   public readonly restartedFromVersion: string | undefined;
+  #upgradeCommandSpecifiedResolver: (() => boolean) | undefined;
 
   public constructor(config: UpgradeLocationsConfig, cliConfig: CLIConfig) {
     this.#config = config;
     this.#cliConfig = cliConfig;
     this.restartedFromVersion = process.env[RESTARTED_FROM_VERSION_ENV_VAR] || undefined;
+  }
+
+  /**
+   * `true` if the arguments of this invocation select the upgrade command. Worked out on each read
+   * by the resolver set with {@link setUpgradeCommandSpecifiedResolver}, so commands registered by
+   * startup tasks which have already run are taken into account. `undefined` if no resolver is set.
+   */
+  public get upgradeCommandSpecified(): boolean | undefined {
+    return this.#upgradeCommandSpecifiedResolver?.();
+  }
+
+  /**
+   * Set the function which works out {@link upgradeCommandSpecified}. It must not run anything.
+   */
+  public setUpgradeCommandSpecifiedResolver(resolver: () => boolean): void {
+    this.#upgradeCommandSpecifiedResolver = resolver;
   }
 
   public setContext(context: Context): void {

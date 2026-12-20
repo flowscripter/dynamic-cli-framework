@@ -44,6 +44,10 @@ import type { ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
 import DefaultStartupService from "../service/startup/DefaultStartupService.ts";
 import { sortByPriority } from "./lifecycle/PriorityTaskList.ts";
 import { trackBackgroundTask } from "./lifecycle/BackgroundTasks.ts";
+import { UPGRADE_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import DefaultUpgradeService from "../service/upgrade/DefaultUpgradeService.ts";
+import { UpgradeSubCommand } from "../service/upgrade/command/UpgradeSubCommand.ts";
+import type { CommandClause } from "./scanner.ts";
 
 const logger = getLogger("runner");
 
@@ -52,6 +56,58 @@ const logger = getLogger("runner");
  * the run early by returning an `exitRequest`.
  */
 export type RunnerResult = RunResult & { readonly exitRequested?: true };
+
+/**
+ * Work out, without parsing values against defaults or executing anything, the non-modifier
+ * {@link CommandClause} the provided arguments select. GlobalModifierCommands are scanned group by
+ * group in the order {@link run} scans them, followed by those not provided by a service, so
+ * arguments consumed as modifier values are not mistaken for a command name.
+ *
+ * @param args the command line arguments.
+ * @param modifierCommandGroups the GlobalModifierCommands of each startup task, in run order.
+ * @param commandRegistry the {@link CommandRegistry} holding the currently registered commands.
+ */
+export function findSpecifiedNonModifierCommandClause(
+  args: ReadonlyArray<string>,
+  modifierCommandGroups: ReadonlyArray<ReadonlyArray<GlobalModifierCommand>>,
+  commandRegistry: CommandRegistry,
+): CommandClause | undefined {
+  let availableArgs: ReadonlyArray<ReadonlyArray<string>> = [args];
+  const groups = [
+    ...modifierCommandGroups,
+    Array.from(commandRegistry.getGlobalModifierCommandsByNameNotProvidedByService().values()),
+  ];
+  for (const group of groups) {
+    if (group.length === 0) {
+      continue;
+    }
+    const scanResult = scanForGlobalModifierCommandClauses(
+      availableArgs,
+      new Map(group.map((command) => [command.name, command])),
+      new Map(
+        group
+          .filter((command): command is GlobalModifierCommand & { shortAlias: string } =>
+            Boolean(command.shortAlias),
+          )
+          .map((command) => [command.shortAlias, command]),
+      ),
+    );
+    const unusedArgSequences = [...scanResult.unusedArgSequences];
+    for (const clause of scanResult.globalModifierCommandClauses ?? []) {
+      const { unusedArgs } = parseGlobalCommandClause(clause);
+      if (unusedArgs.length > 0) {
+        unusedArgSequences.push(unusedArgs);
+      }
+    }
+    availableArgs = unusedArgSequences;
+  }
+  return scanForNonModifierCommandClause(
+    availableArgs,
+    commandRegistry.getNonModifierCommandsByName(),
+    commandRegistry.getGlobalCommandsByShortAlias(),
+    commandRegistry.getGroupAndMemberCommandsByJoinedName(),
+  ).nonModifierCommandClause;
+}
 
 /**
  * Wrap a {@link ServiceProvider}'s `initService()` call as a {@link StartupTask} so it can be
@@ -697,6 +753,23 @@ export async function run(
       .map((serviceProvider) => toProviderStartupTask(serviceProvider, commandRegistry)),
     ...(startupService ? startupService.getTasks() : []),
   ]);
+
+  // let startup tasks (e.g. the banner) know whether the upgrade command was specified, worked out
+  // when they ask so that commands registered by earlier startup tasks are included
+  const upgradeService = context.doesServiceExist(UPGRADE_SERVICE_ID)
+    ? context.getServiceById(UPGRADE_SERVICE_ID)
+    : undefined;
+  if (upgradeService instanceof DefaultUpgradeService) {
+    const modifierCommandGroups = startupTasks.map((task) => task.modifierCommands ?? []);
+    upgradeService.setUpgradeCommandSpecifiedResolver(() => {
+      const clause = findSpecifiedNonModifierCommandClause(
+        args,
+        modifierCommandGroups,
+        commandRegistry,
+      );
+      return clause?.command instanceof UpgradeSubCommand && clause.groupCommand === undefined;
+    });
+  }
 
   for (const task of startupTasks) {
     // using the GlobalModifierCommands instances provided by the task...

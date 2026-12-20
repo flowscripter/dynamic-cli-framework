@@ -554,6 +554,21 @@ session would narrow it down far more directly than further static review.
   enclosing option names (`command.properties.file`); before PR #228 it keyed by the parent name
   only, so same-named nested options under different parents collided.
 
+## Upgrade Hint Suppression (#305)
+
+- The banner's `(x.y.z available, run '<cli> upgrade')` hint is left out when
+  `UpgradeService.upgradeCommandSpecified` (api 5.3.0+) is `true`.
+- `runner.run()` sets a resolver on `DefaultUpgradeService` before the startup tasks run.
+  The getter calls `findSpecifiedNonModifierCommandClause()` on every read. It scans the
+  original args with each startup task's modifier commands in run order, then the modifiers
+  not provided by a service, then the non-modifier commands. Nothing is executed and
+  modifier values are parsed without defaults. It reads the registry as it is at that moment,
+  so commands added by earlier startup tasks (plugins, priority 50) count.
+- Only the top-level `UpgradeSubCommand` counts (`instanceof`, no `groupCommand`), so
+  `plugin upgrade`, `help upgrade`, `greet upgrade` and `--profile upgrade` keep the hint.
+- Limit: a banner with a priority above the plugin service (50) runs before plugin
+  commands are registered, so the answer can be wrong for args involving plugin commands.
+
 ## Upgrade Message Lines
 
 - `BaseCLIFeatureOptions.upgradeMessageLines(oldVersion, newVersion)` (defaults to `() => []` in

@@ -71,6 +71,7 @@ function getUpgradeServiceKeyValues(currentVersion: string) {
 function getUpgradeService(
   cachedResult: UpgradeCheckResult | undefined,
   restartedFromVersion?: string,
+  upgradeCommandSpecified?: boolean,
 ): UpgradeService {
   const unsupported: UpgradeCheckResult = { status: "unsupported" };
   return {
@@ -83,6 +84,7 @@ function getUpgradeService(
     getCachedUpgradeCheckResult: () => Promise.resolve(cachedResult),
     refreshUpgradeCheckCache: () => Promise.resolve(unsupported),
     restartedFromVersion,
+    upgradeCommandSpecified,
   };
 }
 
@@ -259,6 +261,44 @@ describe("bannerStartupTask tests", () => {
       "version: 3.0.1 (3.0.2 available, run 'example-cli upgrade')",
     );
   });
+
+  for (const upgradeCommandSpecified of [true, false, undefined]) {
+    test(`run() ${upgradeCommandSpecified === true ? "omits" : "shows"} the upgrade hint when upgradeCommandSpecified is ${upgradeCommandSpecified}`, async () => {
+      const { dummyStderr, printer } = getPrinterAndStreams();
+      const context = new DefaultContext({ name: "example-cli", version: "3.0.1" });
+      context.addServiceInstance(PRINTER_SERVICE_ID, printer);
+      context.addServiceInstance(
+        ASCII_BANNER_GENERATOR_SERVICE_ID,
+        new DefaultAsciiBannerGeneratorService(),
+      );
+      context.addServiceInstance(
+        UPGRADE_SERVICE_ID,
+        getUpgradeService(
+          {
+            status: "checked",
+            currentVersion: "3.0.1",
+            latestVersion: "3.0.2",
+            updateAvailable: true,
+            os: SupportedOs.MACOS,
+            arch: SupportedArch.ARM64,
+            installMethod: InstallMethod.HOMEBREW,
+          },
+          undefined,
+          upgradeCommandSpecified,
+        ),
+      );
+
+      await createBannerStartupTask(50).run(context);
+
+      const output = dummyStderr.getString();
+      if (upgradeCommandSpecified === true) {
+        expect(output).toContain("version: 3.0.1\n");
+        expect(output).not.toContain("available");
+      } else {
+        expect(output).toContain("version: 3.0.1 (3.0.2 available, run 'example-cli upgrade')");
+      }
+    });
+  }
 
   test("run() prints nothing in a process restarted after an automatic upgrade", async () => {
     const { dummyStderr, printer } = getPrinterAndStreams();

@@ -36,7 +36,9 @@ is registered and holds a cached upgrade-check result showing a newer version
 available, an additional
 `(<latest version> available, run '<cli name> upgrade')` line is shown below
 the version - the banner task only ever reads this cached result, it never
-triggers a live upgrade check itself.
+triggers a live upgrade check itself. The hint is left out when the arguments
+already select the `upgrade` command (e.g. `<cli name> upgrade` or
+`<cli name> --no-color upgrade`).
 
 Provides (as `modifierCommands`):
 
