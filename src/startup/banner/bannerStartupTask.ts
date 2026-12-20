@@ -73,7 +73,8 @@ export default function createBannerStartupTask(
         // result yet) shows no upgrade-available suffix. The cached result is read through the
         // upgrade service because it is stored in that service's own KeyValueService scope, and
         // it is ignored if it was recorded by a different version (e.g. before an upgrade).
-        if (upgradeService) {
+        // the hint is left out when the arguments already select the upgrade command
+        if (upgradeService && upgradeService.upgradeCommandSpecified !== true) {
           const result = await upgradeService.getCachedUpgradeCheckResult();
           if (
             result?.status === "checked" &&
