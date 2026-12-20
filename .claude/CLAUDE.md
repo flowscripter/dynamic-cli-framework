@@ -647,3 +647,22 @@ repository scan skips (invalid entry module) has no record, so it shows `not loa
 - `getGenericHelpSections` on the multi-command help base class is `protected` so subclasses can
   regroup the sections (flowscripter/cli uses it to split core and installed commands).
   `HelpSection` and `HelpEntry` are exported from `index.ts`.
+
+## Bare-Import Spike (#244)
+
+`tests/spike/BareImport.test.ts` compiles `tests/fixtures/bare_import/host.ts` with
+`bun build --compile` and runs it twice against a temporary plugin install directory (once plain,
+once with `NODE_PATH` set at process start). Each case prints a JSON line; the test asserts the
+observed behaviour so CI on every OS shows when Bun's behaviour changes. Findings on Bun 1.4.5:
+
+- A plugin imported by absolute path resolves its own dependencies from the install directory, and
+  shared packages registered with `registerSharedModules` win over a copy on disk.
+- A bare `import("pkg")` from the binary fails. A runtime `Bun.plugin` `onResolve` callback is not
+  called for it. `NODE_PATH` works only when set before the process starts.
+- `Bun.resolveSync(name, installDir)` works, but keeps a failed lookup: a package installed after
+  a failed resolve stays unresolvable. Reading the package's `package.json` directly works.
+- A runtime `onLoad` callback must return an object (it can't pass through), so the script
+  rewriter's filter is limited to the script folder. Rewriting bare specifiers to resolved paths
+  with `Bun.Transpiler.scanImports` works for scripts and REPL lines.
+- The default `node:repl` eval runs the next line before an awaited line finishes; wrapping `eval`
+  to await the result and hold input until it finishes fixes it.
