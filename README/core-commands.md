@@ -26,6 +26,42 @@ NOTE: After `plugin add`, `plugin remove` or `plugin upgrade`, the CLI must be
 restarted for new or updated plugin commands and service providers to become
 active.
 
+## `ReplSubCommand`
+
+An interactive JavaScript session (`myCli repl`), added when
+`replCommandEnabled` is set in [`BaseCLIFeatureOptions`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/BaseCLIFeatureOptions.html).
+
+- The CLI's [`Context`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Context.html) is the global `cli`, so every service is reachable, for
+  example `await cli.getServiceById("plugin").listInstalled()`.
+- `await import("<package>")` resolves the package from the plugin install
+  location (`pluginServiceLocalConfig.nodeModulesPath`) when the plugin service
+  is enabled, including packages installed during the session. Modules the host
+  registers with [`registerSharedModules`](https://flowscripter.github.io/dynamic-plugin-framework/functions/registerSharedModules.html) stay shared.
+- Each line is evaluated after the previous one has finished, including any
+  `await`, so piped or pasted input runs in order.
+- An error is printed and the session continues. `.exit` or Ctrl-D ends it
+  with exit code 0.
+- There is no history file yet.
+
+## `ScriptSubCommand`
+
+Runs a TypeScript or JavaScript file as one ES module (`myCli script ./job.ts`,
+or `myCli script -` to read stdin), added when `scriptCommandEnabled` is set.
+
+- Same `cli` global and package resolution as `repl`. A file's relative imports
+  resolve from its folder; source read from stdin can't use relative imports.
+- Exit codes: `0` when the module finishes evaluating (including top-level
+  `await`), the value of `process.exitCode` if the script sets it (with
+  [`DefaultRuntimeCLI`](https://flowscripter.github.io/dynamic-cli-framework/classes/DefaultRuntimeCLI.html)), `1` for bad arguments, and `3` when the script can't be
+  read, has a syntax error or throws.
+- `scriptSourceReader` in [`BaseCLIFeatureOptions`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/BaseCLIFeatureOptions.html) replaces how the location
+  argument is read, with its help text, for example to read from any location a
+  CLI's IO plugins support.
+
+Resolving package names in a compiled executable uses one runtime `Bun.plugin`
+`onResolve` hook ([`registerInstallDirResolver`](https://flowscripter.github.io/dynamic-cli-framework/functions/registerInstallDirResolver.html)), which Bun calls there from
+1.5.0, so a CLI using these commands must be compiled with Bun 1.5.0 or later.
+
 ## `MultiCommandCliHelpGlobalCommand`
 
 Implementation of multi-command CLI help. Some examples:
