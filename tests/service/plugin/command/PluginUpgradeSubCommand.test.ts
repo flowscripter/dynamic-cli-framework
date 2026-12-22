@@ -53,6 +53,7 @@ describe("PluginUpgradeSubCommand", () => {
       checkForUpdates: async function* () {
         yield { descriptor, availableVersion: "2.0.0" };
       },
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 

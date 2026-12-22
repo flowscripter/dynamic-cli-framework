@@ -38,6 +38,7 @@ function buildContext(
       yield* installed;
     },
     checkForUpdates: async function* () {},
+    refresh: async () => {},
   };
   if (loaded) {
     Object.assign(pluginService, {

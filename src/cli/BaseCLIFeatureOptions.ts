@@ -6,6 +6,7 @@ import type {
   NpmPluginRepositoryConfig,
 } from "@flowscripter/dynamic-plugin-framework";
 import type {
+  Command,
   CommandRegistry,
   GlobalCommand,
   SubCommand,
@@ -46,6 +47,15 @@ export default interface BaseCLIFeatureOptions {
   readonly pluginServiceEnabled?: boolean;
   readonly pluginServiceRemoteConfig?: NpmjsPluginRepositoryConfig;
   readonly pluginServiceLocalConfig?: NpmPluginRepositoryConfig;
+  /**
+   * Supplies the commands the plugin service adds, in place of the default `plugin` group command
+   * with its `add`, `list`, `info`, `search`, `upgrade` and `remove` sub-commands. The exported
+   * `PluginGroupCommand` and `Plugin*SubCommand` classes can be reused or extended.
+   *
+   * Only used when `pluginServiceEnabled` is `true`. Defaults to a factory returning a
+   * `PluginGroupCommand`.
+   */
+  readonly pluginCommandsFactory?: () => ReadonlyArray<Command>;
   /**
    * Adds the `repl` command: an interactive session with the CLI's context as the global `cli`.
    * With the plugin service enabled, `await import("<package>")` resolves package names from
