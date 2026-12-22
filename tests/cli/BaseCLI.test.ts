@@ -639,7 +639,7 @@ describe("BaseCLI tests", () => {
     expect(runResult.runState).toEqual(RunState.NO_COMMAND);
   });
 
-  test("BaseCLI without keyReader and promptingEnabled true throws", () => {
+  test("BaseCLI without keyReader and promptingEnabled true throws", async () => {
     const config = getCLIConfig();
     const dummyStdout = new StreamString();
     const dummyStderr = new StreamString();
@@ -658,12 +658,12 @@ describe("BaseCLI tests", () => {
 
     baseCLI.addCommand(getSubCommandWithOptionAndPositional());
 
-    expect(baseCLI.run([])).rejects.toThrow(
+    await expect(baseCLI.run([])).rejects.toThrow(
       "promptingEnabled requires a keyReader and a TTY stderr terminal",
     );
   });
 
-  test("BaseCLI with non-TTY stderr terminal and promptingEnabled true throws even with a keyReader", () => {
+  test("BaseCLI with non-TTY stderr terminal and promptingEnabled true throws even with a keyReader", async () => {
     const config = getCLIConfig();
     const dummyStdout = new StreamString();
     const dummyStderr = new StreamString();
@@ -682,7 +682,7 @@ describe("BaseCLI tests", () => {
 
     baseCLI.addCommand(getSubCommandWithOptionAndPositional());
 
-    expect(baseCLI.run([])).rejects.toThrow(
+    await expect(baseCLI.run([])).rejects.toThrow(
       "promptingEnabled requires a keyReader and a TTY stderr terminal",
     );
   });

@@ -67,10 +67,10 @@ describe("DefaultFetchService tests", () => {
     server.stop(true);
   });
 
-  test("fetch() throws if called before setContext()", () => {
+  test("fetch() throws if called before setContext()", async () => {
     const service = new DefaultFetchService();
 
-    expect(service.fetch(baseUrl)).rejects.toThrow(
+    await expect(service.fetch(baseUrl)).rejects.toThrow(
       "DefaultFetchService.fetch() called before setContext()",
     );
   });

@@ -59,8 +59,6 @@ export default class TtyKeyReader implements KeyReader {
 
     return new Promise((resolve) => {
       let received = "";
-      let timer: ReturnType<typeof setTimeout>;
-
       const finish = (): void => {
         clearTimeout(timer);
         stream.removeListener("data", onData);
@@ -80,10 +78,10 @@ export default class TtyKeyReader implements KeyReader {
         }
       };
 
+      const timer = setTimeout(finish, timeoutMs);
       stream.setRawMode(true);
       stream.on("data", onData);
       stream.resume();
-      timer = setTimeout(finish, timeoutMs);
     });
   }
 

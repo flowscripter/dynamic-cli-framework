@@ -34,8 +34,7 @@ describe("configHelper tests", () => {
 
     expect(
       getGlobalCommandArgumentConfigurationKey(getCLIConfig(), command, command.argument!),
-      "FOO_BAR",
-    );
+    ).toBe("FOO_BAR");
   });
 
   test("getConfigurationKey works for positional argument", () => {

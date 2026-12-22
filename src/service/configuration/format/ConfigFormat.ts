@@ -1,6 +1,7 @@
 /**
  * The top level structure of a configuration file: `defaults` and `key-values` objects.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public type that format implementations and callers index into; unknown would break them
 export type ConfigData = Record<string, any>;
 
 /**

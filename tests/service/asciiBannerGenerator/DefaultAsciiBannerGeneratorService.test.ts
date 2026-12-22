@@ -23,10 +23,12 @@ describe("DefaultAsciiBannerGeneratorService tests", () => {
     expect(asciiBannerGeneratorService.getRegisteredFonts()).toEqual(["standard", "small"]);
   });
 
-  test("Cannot generate with unknown font", () => {
+  test("Cannot generate with unknown font", async () => {
     const asciiBannerGeneratorService = new DefaultAsciiBannerGeneratorService();
 
-    expect(asciiBannerGeneratorService.generate("foo", { fontName: "small" })).rejects.toThrow();
+    await expect(
+      asciiBannerGeneratorService.generate("foo", { fontName: "small" }),
+    ).rejects.toThrow();
   });
 
   test("Can generate with standard font", async () => {
@@ -131,7 +133,7 @@ describe("DefaultAsciiBannerGeneratorService tests", () => {
       .trim()
       .split("\n")
       .filter((l) => l.includes("\x1b[38;2;"));
-    const ansiRe = /\x1b\[38;2;(\d+;\d+;\d+)m/; // oxlint-disable-line no-control-regex
+    const ansiRe = /\x1b\[38;2;(\d+;\d+;\d+)m/; // eslint-disable-line no-control-regex -- matches ANSI escape codes
     const firstCodes = lines.map((l) => l.match(ansiRe)?.[1]);
     const unique = new Set(firstCodes.filter(Boolean));
     expect(unique.size).toBeGreaterThan(1);
@@ -154,7 +156,7 @@ describe("DefaultAsciiBannerGeneratorService tests", () => {
       .split("\n")
       .filter((l) => l.includes("\x1b[38;2;"));
     const firstLine = lines[0]!;
-    const ansiReG = /\x1b\[38;2;(\d+;\d+;\d+)m/g; // oxlint-disable-line no-control-regex
+    const ansiReG = /\x1b\[38;2;(\d+;\d+;\d+)m/g; // eslint-disable-line no-control-regex -- matches ANSI escape codes
     const codes = [...firstLine.matchAll(ansiReG)].map((m) => m[1]);
     const unique = new Set(codes);
     expect(unique.size).toBeGreaterThan(1);
@@ -178,7 +180,7 @@ describe("DefaultAsciiBannerGeneratorService tests", () => {
       .split("\n")
       .filter((l) => l.includes("\x1b[38;2;"));
     const firstLine = lines[0]!;
-    const ansiReG2 = /\x1b\[38;2;(\d+;\d+;\d+)m/g; // oxlint-disable-line no-control-regex
+    const ansiReG2 = /\x1b\[38;2;(\d+;\d+;\d+)m/g; // eslint-disable-line no-control-regex -- matches ANSI escape codes
     const codes = [...firstLine.matchAll(ansiReG2)].map((m) => m[1]);
     const unique = new Set(codes);
     expect(unique.size).toBeGreaterThan(1);
@@ -200,7 +202,7 @@ describe("DefaultAsciiBannerGeneratorService tests", () => {
       .trim()
       .split("\n")
       .filter((l) => l.includes("\x1b[38;2;"));
-    const ansiRe2 = /\x1b\[38;2;(\d+;\d+;\d+)m/; // oxlint-disable-line no-control-regex
+    const ansiRe2 = /\x1b\[38;2;(\d+;\d+;\d+)m/; // eslint-disable-line no-control-regex -- matches ANSI escape codes
     const firstCodes = lines.map((l) => l.match(ansiRe2)?.[1]);
     const unique = new Set(firstCodes.filter(Boolean));
     expect(unique.size).toBeGreaterThan(1);
