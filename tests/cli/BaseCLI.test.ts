@@ -1291,3 +1291,92 @@ describe("BaseCLI helpCommandsFactory tests", () => {
     expect(factoryCalled).toBeFalse();
   });
 });
+
+describe("BaseCLI repl and script commands", () => {
+  async function runCli(
+    args: Array<string>,
+    options?: BaseCLIFeatureOptions,
+  ): Promise<{ runState: RunState; stdout: string; stderr: string }> {
+    const dummyStdout = new StreamString();
+    const dummyStderr = new StreamString();
+    const baseCLI = new BaseCLI(
+      getCLIConfig(),
+      dummyStdout.writableStream,
+      dummyStderr.writableStream,
+      false,
+      false,
+      new TtyTerminal(dummyStdout.writeStream),
+      new TtyTerminal(dummyStderr.writeStream),
+      new TtyStyler(3),
+      mockKeyReader,
+      { promptingEnabled: false, ...options },
+    );
+    baseCLI.addCommand(getSubCommand("command_a", []));
+    baseCLI.addCommand(getSubCommandWithOptionAndPositional());
+    const { runState } = await baseCLI.run(args);
+    return { runState, stdout: dummyStdout.getString(), stderr: dummyStderr.getString() };
+  }
+
+  test("script and repl are not available by default", async () => {
+    const { runState } = await runCli(["script", "-"]);
+    expect(runState).not.toEqual(RunState.SUCCESS);
+    const { stdout } = await runCli(["help"]);
+    expect(stdout).not.toContain("script");
+    expect(stdout).not.toContain("repl");
+  });
+
+  test("enabled commands are listed in help", async () => {
+    const { stdout } = await runCli(["help"], {
+      replCommandEnabled: true,
+      scriptCommandEnabled: true,
+    });
+    expectStringIncludes(stdout, "repl");
+    expectStringIncludes(stdout, "script");
+  });
+
+  test("script runs a file and a failing script is an execution error", async () => {
+    const dir = await fs.mkdtemp(path.join(tmpdir(), "basecli-script-"));
+    try {
+      const ok = path.join(dir, "ok.ts");
+      await fs.writeFile(
+        ok,
+        "(globalThis as Record<string, unknown>).basecliScript = cli.cliConfig.name;\n",
+      );
+      const failing = path.join(dir, "failing.ts");
+      await fs.writeFile(failing, 'throw new Error("script broke");\n');
+
+      expect((await runCli(["script", ok], { scriptCommandEnabled: true })).runState).toEqual(
+        RunState.SUCCESS,
+      );
+      expect((globalThis as Record<string, unknown>)["basecliScript"]).toEqual(getCLIConfig().name);
+
+      const { runState, stderr } = await runCli(["script", failing], {
+        scriptCommandEnabled: true,
+      });
+      expect(runState).toEqual(RunState.EXECUTION_ERROR);
+      expectStringIncludes(stderr, "script broke");
+    } finally {
+      delete (globalThis as Record<string, unknown>)["basecliScript"];
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("a custom script source reader is used", async () => {
+    const { runState, stdout } = await runCli(["script", "mem://job"], {
+      scriptCommandEnabled: true,
+      scriptSourceReader: {
+        reader: {
+          read: async (location) =>
+            Promise.resolve({
+              source: `(globalThis as Record<string, unknown>).basecliReader = ${JSON.stringify(location)};\n`,
+            }),
+        },
+        locationDescription: "Any supported location",
+      },
+    });
+    expect(runState).toEqual(RunState.SUCCESS);
+    expect((globalThis as Record<string, unknown>)["basecliReader"]).toEqual("mem://job");
+    delete (globalThis as Record<string, unknown>)["basecliReader"];
+    expect(stdout).toEqual("");
+  });
+});

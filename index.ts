@@ -210,6 +210,19 @@ export type { PluginService } from "@flowscripter/dynamic-cli-framework-api";
 export { default as PluginServiceProvider } from "./src/service/plugin/PluginServiceProvider.ts";
 export { PluginInfoSubCommand } from "./src/service/plugin/command/PluginInfoSubCommand.ts";
 
+// REPL and script
+export { default as ReplSubCommand } from "./src/service/script/ReplSubCommand.ts";
+export type { ReplStreams } from "./src/service/script/ReplSubCommand.ts";
+export { default as ScriptSubCommand } from "./src/service/script/ScriptSubCommand.ts";
+export { DefaultScriptSourceReader } from "./src/service/script/ScriptSourceReader.ts";
+export type { ScriptSource, ScriptSourceReader } from "./src/service/script/ScriptSourceReader.ts";
+export { CLI_CONTEXT_GLOBAL } from "./src/service/script/scriptGlobals.ts";
+export {
+  MINIMUM_BUN_VERSION,
+  registerInstallDirResolver,
+  resolveInstalledPackage,
+} from "./src/service/script/installDirResolver.ts";
+
 // Core CLI
 export { default as BaseCLI } from "./src/cli/BaseCLI.ts";
 export {

@@ -1,4 +1,5 @@
 import type ConfigFormat from "../service/configuration/format/ConfigFormat.ts";
+import type { ScriptSourceReader } from "../service/script/ScriptSourceReader.ts";
 import type { UpgradeLocationsConfig } from "../service/upgrade/UpgradeLocationsConfig.ts";
 import type {
   NpmjsPluginRepositoryConfig,
@@ -45,6 +46,22 @@ export default interface BaseCLIFeatureOptions {
   readonly pluginServiceEnabled?: boolean;
   readonly pluginServiceRemoteConfig?: NpmjsPluginRepositoryConfig;
   readonly pluginServiceLocalConfig?: NpmPluginRepositoryConfig;
+  /**
+   * Adds the `repl` command: an interactive session with the CLI's context as the global `cli`.
+   * With the plugin service enabled, `await import("<package>")` resolves package names from
+   * `pluginServiceLocalConfig.nodeModulesPath` (needs Bun 1.5.0 or later in a compiled executable).
+   */
+  readonly replCommandEnabled?: boolean;
+  /**
+   * Adds the `script` command, which runs a TypeScript or JavaScript file as one module, with the
+   * same globals and package resolution as `repl`.
+   */
+  readonly scriptCommandEnabled?: boolean;
+  /**
+   * Reads the source named by the `script` command's location argument, with the help text of that
+   * argument. Defaults to a reader of a file path, or `-` for stdin.
+   */
+  readonly scriptSourceReader?: { reader: ScriptSourceReader; locationDescription: string };
   readonly validateAllCommands?: boolean;
   readonly promptingEnabled?: boolean;
   /**

@@ -47,6 +47,9 @@
 - Core (but optional) support for dynamic discovery and installation of commands
   and services using
   [dynamic-plugin-framework](https://github.com/flowscripter/dynamic-plugin-framework)
+- Core (but optional) `repl` and `script` commands which evaluate JavaScript and
+  TypeScript with the CLI's context as a global and installed plugins
+  importable by package name.
 - Minimal dependencies.
 - Bun based.
 - Based on native JavaScript modules.
