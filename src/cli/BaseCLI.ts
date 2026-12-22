@@ -64,6 +64,9 @@ import UpgradeServiceProvider, {
   createUpgradeCheckStartupTask,
 } from "../service/upgrade/UpgradeServiceProvider.ts";
 import PluginServiceProvider from "../service/plugin/PluginServiceProvider.ts";
+import ReplSubCommand from "../service/script/ReplSubCommand.ts";
+import ScriptSubCommand from "../service/script/ScriptSubCommand.ts";
+import { registerInstallDirResolver } from "../service/script/installDirResolver.ts";
 import {
   ARGUMENT_PROMPTER_SERVICE_PRIORITY,
   AUTO_UPGRADE_STARTUP_TASK_PRIORITY,
@@ -126,7 +129,8 @@ const logger = getLogger("BaseCLI");
  */
 export default class BaseCLI implements CLI {
   readonly #cliConfig: CLIConfig;
-  readonly #options: Required<BaseCLIFeatureOptions>;
+  readonly #options: Required<Omit<BaseCLIFeatureOptions, "scriptSourceReader">> &
+    Pick<BaseCLIFeatureOptions, "scriptSourceReader">;
   readonly #keyReader: KeyReader | undefined;
   readonly #stderrTerminal: Terminal;
   readonly #addedNonModifierCommands: Array<Command>;
@@ -182,6 +186,8 @@ export default class BaseCLI implements CLI {
       pluginServiceEnabled: false,
       pluginServiceRemoteConfig: { name: "", registryUrl: "", packageJsonNamespace: "" },
       pluginServiceLocalConfig: { nodeModulesPath: "", packageJsonNamespace: "" },
+      replCommandEnabled: false,
+      scriptCommandEnabled: false,
       validateAllCommands: false,
       promptingEnabled: true,
       helpCommandsFactory: (commandRegistry, includeEnvVars) => ({
@@ -395,6 +401,23 @@ export default class BaseCLI implements CLI {
           this.#serviceProviderRegistry,
         ),
       );
+    }
+
+    if (this.#options.replCommandEnabled || this.#options.scriptCommandEnabled) {
+      if (this.#options.pluginServiceEnabled) {
+        registerInstallDirResolver(this.#options.pluginServiceLocalConfig.nodeModulesPath);
+      }
+      if (this.#options.replCommandEnabled) {
+        this.#commandRegistry.addCommand(new ReplSubCommand());
+      }
+      if (this.#options.scriptCommandEnabled) {
+        const custom = this.#options.scriptSourceReader;
+        this.#commandRegistry.addCommand(
+          custom === undefined
+            ? new ScriptSubCommand()
+            : new ScriptSubCommand(custom.reader, custom.locationDescription),
+        );
+      }
     }
 
     const configurationServiceProvider = new ConfigurationServiceProvider(

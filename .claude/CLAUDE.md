@@ -662,3 +662,29 @@ repository scan skips (invalid entry module) has no record, so it shows `not loa
 - `getGenericHelpSections` on the multi-command help base class is `protected` so subclasses can
   regroup the sections (flowscripter/cli uses it to split core and installed commands).
   `HelpSection` and `HelpEntry` are exported from `index.ts`.
+
+## REPL and Script (#244)
+
+- `ReplSubCommand` and `ScriptSubCommand` live in `src/service/script/`, added by `BaseCLI.run()` when
+  `replCommandEnabled` / `scriptCommandEnabled` are set (straight into the command registry, so they
+  don't change single- vs multi-command detection). With `pluginServiceEnabled` it also calls
+  `registerInstallDirResolver(pluginServiceLocalConfig.nodeModulesPath)`. See ADR 0003.
+- The resolver is one runtime `Bun.plugin` `onResolve` hook. Bun 1.4.5 never calls runtime
+  `onResolve` hooks (neither in `bun test` nor in a compiled executable); 1.5.0 does. Tests that
+  need the hook use `test.skipIf(!isResolverSupported())`. A local Bun 1.5.0 for testing can be
+  unpacked from the GitHub release zip into `~/.cache` without touching `~/.bun`.
+- Never call `registerInstallDirResolver` inside the `bun test` process: the hook stays registered
+  for every later test file and the full suite hangs (on 1.4.5 and 1.5.0) once a file that imports
+  `index.ts` runs after it. Unit tests pass the folders to `resolveInstalledPackage(spec, importer,
+  installDirs)`; the hook itself is checked in a child process (`tests/fixtures/script/resolverHook.ts`).
+- `dynamic-plugin-framework` 2.4.0 doesn't export `isSharedModuleRegistered`; the hook doesn't
+  need it because shared modules are virtual modules, served before onResolve hooks.
+- Bun's `node:repl` default eval does not call its callback when the line throws (it prints
+  `Uncaught ...` itself), but `displayPrompt()` is called once for every input line (evaluated,
+  failed, incomplete or a dot-command). The piped-input feeder sends the next line from a
+  `displayPrompt` wrapper. Bun's continuation prompt for a multi-line statement is `| `, printed
+  even when the prompt is `""`.
+- `DefaultRuntimeCLI.run()` exits with `process.exitCode` when the run succeeded and it is a
+  non-zero integer, so a script can report its own result.
+- The cli wires these in: cli#536 (repl) and cli#537 (script). Plugin refresh in the REPL after
+  `plugin add` is #303, which also needs #316 (`PluginService.refresh()`).
