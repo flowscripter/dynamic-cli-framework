@@ -686,5 +686,6 @@ repository scan skips (invalid entry module) has no record, so it shows `not loa
   even when the prompt is `""`.
 - `DefaultRuntimeCLI.run()` exits with `process.exitCode` when the run succeeded and it is a
   non-zero integer, so a script can report its own result.
-- The cli wires these in: cli#536 (repl) and cli#537 (script). Plugin refresh in the REPL after
-  `plugin add` is #303, which also needs #316 (`PluginService.refresh()`).
+- The cli wires these in: cli#536 (repl) and cli#537 (script). The REPL exposes services only, not
+  CLI commands (#303, option C): no `.plugin` or `.run` dot-command until a real need comes up. A
+  plugin added from another shell is picked up with `PluginService.refresh()` (#316).
