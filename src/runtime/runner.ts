@@ -623,7 +623,6 @@ async function findAndExecuteDefaultNonModifierCommand(
     const prompted = await attemptPromptForMissingArguments(lastErroneousParseResult, context);
     if (prompted?.invalidArguments.length === 0) {
       parseResult = prompted;
-      lastErroneousParseResult = undefined;
     } else {
       const failed = prompted ?? lastErroneousParseResult;
       await printParseResultError(context, failed, true);

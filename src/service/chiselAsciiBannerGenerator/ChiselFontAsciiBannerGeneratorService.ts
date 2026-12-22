@@ -71,7 +71,7 @@ export default class ChiselFontAsciiBannerGeneratorService
         colorMap["100"] = colors.shadowBackground;
       }
 
-      const ansiCodeRe = /\x1b\[(\d+)m/g; // oxlint-disable-line no-control-regex
+      const ansiCodeRe = /\x1b\[(\d+)m/g; // eslint-disable-line no-control-regex -- matches ANSI escape codes
       result = result.replace(ansiCodeRe, (_, n) => `\x1b[${colorMap[n] ?? n}m`);
     }
 

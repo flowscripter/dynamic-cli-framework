@@ -313,7 +313,7 @@ describe("argumentValueValidation tests", () => {
       allowableValues: ["bar", "two"],
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, "bar", invalidArguments), "bar");
+    expect(validateOptionValue(option, "bar", invalidArguments)).toBe("bar");
     expect(invalidArguments).toEqual([]);
 
     option = {
@@ -339,7 +339,7 @@ describe("argumentValueValidation tests", () => {
       minValueInclusive: 1,
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, "1", invalidArguments), "1");
+    expect(validateOptionValue(option, "1", invalidArguments)).toBe(1);
     expect(invalidArguments).toEqual([]);
 
     expect(validateOptionValue(option, "0", invalidArguments)).toBeUndefined();
@@ -661,7 +661,7 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.STRING,
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validatePositionalValue(positional, "foo", invalidArguments), "foo");
+    expect(validatePositionalValue(positional, "foo", invalidArguments)).toBe("foo");
     expect(invalidArguments).toEqual([]);
 
     positional = {
@@ -777,7 +777,7 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.STRING,
       isVarargOptional: true,
     };
-    expect(validatePositionalValue(positional, "foo", invalidArguments), "foo");
+    expect(validatePositionalValue(positional, "foo", invalidArguments)).toBe("foo");
     expect(invalidArguments).toEqual([]);
 
     positional = {
@@ -816,7 +816,7 @@ describe("argumentValueValidation tests", () => {
       allowableValues: ["bar", "two"],
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validatePositionalValue(positional, "bar", invalidArguments), "bar");
+    expect(validatePositionalValue(positional, "bar", invalidArguments)).toBe("bar");
     expect(invalidArguments).toEqual([]);
 
     positional = {
@@ -841,7 +841,7 @@ describe("argumentValueValidation tests", () => {
     };
     let globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validateGlobalCommandArgumentValue(globalCommand, "foo", invalidArguments), "foo");
+    expect(validateGlobalCommandArgumentValue(globalCommand, "foo", invalidArguments)).toBe("foo");
     expect(invalidArguments).toEqual([]);
 
     globalCommandArgument = {
@@ -862,7 +862,7 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.STRING,
     };
     globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
-    expect(validateGlobalCommandArgumentValue(globalCommand, "1", invalidArguments), "1");
+    expect(validateGlobalCommandArgumentValue(globalCommand, "1", invalidArguments)).toBe("1");
     expect(invalidArguments).toEqual([]);
 
     globalCommandArgument = {
@@ -1108,7 +1108,7 @@ describe("argumentValueValidation tests", () => {
     };
     let globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validateGlobalCommandArgumentValue(globalCommand, "bar", invalidArguments), "bar");
+    expect(validateGlobalCommandArgumentValue(globalCommand, "bar", invalidArguments)).toBe("bar");
     expect(invalidArguments).toEqual([]);
 
     globalCommandArgument = {

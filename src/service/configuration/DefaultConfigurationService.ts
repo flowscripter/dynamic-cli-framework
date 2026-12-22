@@ -179,6 +179,7 @@ export default class DefaultConfigurationService implements ConfigurationService
       } else {
         throw new Error(
           `Config file location: '${this.configLocation}' doesn't exist or not visible: ${error.message}`,
+          { cause: err },
         );
       }
     }
@@ -233,7 +234,9 @@ export default class DefaultConfigurationService implements ConfigurationService
         }
       }
     } catch (err) {
-      throw new Error(`Failed to read config at location: '${this.configLocation}': ${err}`);
+      throw new Error(`Failed to read config at location: '${this.configLocation}': ${err}`, {
+        cause: err,
+      });
     }
   }
 
@@ -249,7 +252,9 @@ export default class DefaultConfigurationService implements ConfigurationService
       await writeFileAtomic(location, text);
       this.#configHandle = this.configFormat.parse(text).handle;
     } catch (err) {
-      throw new Error(`Failed to write config at location: '${this.configLocation}': ${err}`);
+      throw new Error(`Failed to write config at location: '${this.configLocation}': ${err}`, {
+        cause: err,
+      });
     }
   }
 

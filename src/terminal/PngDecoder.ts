@@ -26,7 +26,6 @@ export function decodePngToRGBA(pngBytes: Uint8Array): {
 
   let width = 0;
   let height = 0;
-  let bitDepth = 0;
   let colorType = 0;
   const idatChunks: Uint8Array[] = [];
 
@@ -43,7 +42,7 @@ export function decodePngToRGBA(pngBytes: Uint8Array): {
     if (type === "IHDR") {
       width = view.getUint32(dataStart);
       height = view.getUint32(dataStart + 4);
-      bitDepth = pngBytes[dataStart + 8]!;
+      const bitDepth = pngBytes[dataStart + 8]!;
       colorType = pngBytes[dataStart + 9]!;
       const interlace = pngBytes[dataStart + 12]!;
       if (bitDepth !== 8) {

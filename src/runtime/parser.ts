@@ -207,8 +207,9 @@ export function parseGlobalCommandClause(
     };
   }
 
-  let { populatedArgumentValue, unusedArgs, invalidArgument, secretArgumentNames } =
-    populateGlobalCommandValue(command, potentialArgs, defaultValue);
+  const globalCommandValue = populateGlobalCommandValue(command, potentialArgs, defaultValue);
+  let { populatedArgumentValue } = globalCommandValue;
+  const { unusedArgs, invalidArgument, secretArgumentNames } = globalCommandValue;
 
   if (invalidArgument) {
     invalidArguments.push(invalidArgument);

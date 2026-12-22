@@ -711,7 +711,7 @@ describe("DefaultPrinterService tests", () => {
     );
   });
 
-  test("clearMarked() without endMark() throws", () => {
+  test("clearMarked() without endMark() throws", async () => {
     const dummyStdout = new StreamString();
     const dummyStderr = new StreamString();
     const printerService = new DefaultPrinterService(
@@ -724,7 +724,7 @@ describe("DefaultPrinterService tests", () => {
       new TtyStyler(3),
     );
 
-    expect(printerService.clearMarked()).rejects.toThrow(
+    await expect(printerService.clearMarked()).rejects.toThrow(
       "clearMarked() called without a preceding endMark()",
     );
   });

@@ -1398,7 +1398,7 @@ describe("runner tests", () => {
     expect(hasRun).toBeTrue();
   });
 
-  test("Group command as default command is invalid", () => {
+  test("Group command as default command is invalid", async () => {
     const streamString = new StreamString();
     const groupCommand = getGroupCommand();
 
@@ -1406,7 +1406,7 @@ describe("runner tests", () => {
       return Promise.resolve();
     };
 
-    expect(
+    await expect(
       run(
         [],
         new DefaultCommandRegistry([]),

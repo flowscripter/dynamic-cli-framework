@@ -28,38 +28,38 @@ describe("NonTtyTerminal tests", () => {
     expect(terminal.isTty()).toBeFalse();
   });
 
-  test("clearLine() throws", () => {
+  test("clearLine() throws", async () => {
     const dummy = new StreamString();
     const terminal = new NonTtyTerminal(dummy.writeStream);
 
-    expect(terminal.clearLine()).rejects.toThrow(
+    await expect(terminal.clearLine()).rejects.toThrow(
       "clearLine() is not supported on a non-TTY terminal",
     );
   });
 
-  test("clearUpLines() throws", () => {
+  test("clearUpLines() throws", async () => {
     const dummy = new StreamString();
     const terminal = new NonTtyTerminal(dummy.writeStream);
 
-    expect(terminal.clearUpLines(2)).rejects.toThrow(
+    await expect(terminal.clearUpLines(2)).rejects.toThrow(
       "clearUpLines() is not supported on a non-TTY terminal",
     );
   });
 
-  test("hideCursor() throws", () => {
+  test("hideCursor() throws", async () => {
     const dummy = new StreamString();
     const terminal = new NonTtyTerminal(dummy.writeStream);
 
-    expect(terminal.hideCursor()).rejects.toThrow(
+    await expect(terminal.hideCursor()).rejects.toThrow(
       "hideCursor() is not supported on a non-TTY terminal",
     );
   });
 
-  test("showCursor() throws", () => {
+  test("showCursor() throws", async () => {
     const dummy = new StreamString();
     const terminal = new NonTtyTerminal(dummy.writeStream);
 
-    expect(terminal.showCursor()).rejects.toThrow(
+    await expect(terminal.showCursor()).rejects.toThrow(
       "showCursor() is not supported on a non-TTY terminal",
     );
   });

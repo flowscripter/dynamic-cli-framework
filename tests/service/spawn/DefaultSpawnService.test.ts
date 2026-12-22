@@ -76,10 +76,10 @@ function getFakeShutdownService(): {
 }
 
 describe("DefaultSpawnService tests", () => {
-  test("spawn() throws if called before setContext()", () => {
+  test("spawn() throws if called before setContext()", async () => {
     const service = new DefaultSpawnService();
 
-    expect(service.spawn(["echo", "hello"])).rejects.toThrow(
+    await expect(service.spawn(["echo", "hello"])).rejects.toThrow(
       "DefaultSpawnService.spawn() called before setContext()",
     );
   });
