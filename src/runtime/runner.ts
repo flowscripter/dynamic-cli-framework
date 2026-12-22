@@ -22,7 +22,10 @@ import {
   printSecretArgsWarning,
   printUnusedArgsWarning,
 } from "../util/runnerHelper.ts";
-import { scanForGlobalModifierCommandClauses, scanForNonModifierCommandClause } from "./scanner.ts";
+import {
+  scanForGlobalModifierCommandClauses,
+  scanForNonModifierCommandClause,
+} from "./scanner.ts";
 import type { ServiceProviderRegistry } from "@flowscripter/dynamic-cli-framework-api";
 import {
   parseGlobalCommandClause,
@@ -75,7 +78,11 @@ export function findSpecifiedNonModifierCommandClause(
   let availableArgs: ReadonlyArray<ReadonlyArray<string>> = [args];
   const groups = [
     ...modifierCommandGroups,
-    Array.from(commandRegistry.getGlobalModifierCommandsByNameNotProvidedByService().values()),
+    Array.from(
+      commandRegistry
+        .getGlobalModifierCommandsByNameNotProvidedByService()
+        .values(),
+    ),
   ];
   for (const group of groups) {
     if (group.length === 0) {
@@ -86,8 +93,11 @@ export function findSpecifiedNonModifierCommandClause(
       new Map(group.map((command) => [command.name, command])),
       new Map(
         group
-          .filter((command): command is GlobalModifierCommand & { shortAlias: string } =>
-            Boolean(command.shortAlias),
+          .filter(
+            (
+              command,
+            ): command is GlobalModifierCommand & { shortAlias: string } =>
+              Boolean(command.shortAlias),
           )
           .map((command) => [command.shortAlias, command]),
       ),
@@ -124,7 +134,9 @@ function toProviderStartupTask(
     mode: "blocking",
     modifierCommands: Array.from(
       commandRegistry
-        .getGlobalModifierCommandsByNameProvidedByService(serviceProvider.serviceId)
+        .getGlobalModifierCommandsByNameProvidedByService(
+          serviceProvider.serviceId,
+        )
         .values(),
     ),
     run: (context: Context) => serviceProvider.initService(context),
@@ -143,7 +155,9 @@ async function attemptPromptForMissingArguments(
   if (!context.doesServiceExist(ARGUMENT_PROMPTER_SERVICE_ID)) {
     return undefined;
   }
-  const service = context.getServiceById(ARGUMENT_PROMPTER_SERVICE_ID) as ArgumentPrompterService;
+  const service = context.getServiceById(
+    ARGUMENT_PROMPTER_SERVICE_ID,
+  ) as ArgumentPrompterService;
   try {
     const updated = await service.promptForMissingArguments(parseResult);
     if (updated.invalidArguments.length === 0) {
@@ -174,7 +188,10 @@ async function executeParsedCommand(
 ): Promise<RunResult> {
   try {
     if (parseResult.groupCommand !== undefined) {
-      logger.debug("Executing group command with name: %s", parseResult!.groupCommand!.name);
+      logger.debug(
+        "Executing group command with name: %s",
+        parseResult!.groupCommand!.name,
+      );
       const groupContext = keyValueServiceProvider
         ? keyValueServiceProvider.getContextForScope(
             context,
@@ -195,7 +212,11 @@ async function executeParsedCommand(
       ? `${parseResult.groupCommand.name}:${parseResult.command.name}`
       : parseResult.command.name;
     const commandContext = keyValueServiceProvider
-      ? keyValueServiceProvider.getContextForScope(context, "command", commandScopeKey)
+      ? keyValueServiceProvider.getContextForScope(
+          context,
+          "command",
+          commandScopeKey,
+        )
       : context;
     if (isSubCommand(parseResult.command)) {
       await parseResult.command.execute(
@@ -212,7 +233,12 @@ async function executeParsedCommand(
     if ((err as Error).message === "Interrupted") {
       throw err;
     }
-    await printCommandExecutionError(context, parseResult, err as Error, isDefaultCommand);
+    await printCommandExecutionError(
+      context,
+      parseResult,
+      err as Error,
+      isDefaultCommand,
+    );
     return {
       runState: RunState.EXECUTION_ERROR,
       command: parseResult.command,
@@ -240,7 +266,10 @@ async function findAndExecuteGlobalModifierCommands(
   availableArgSequences: ReadonlyArray<ReadonlyArray<string>>,
   unusedArgSequences: Array<ReadonlyArray<string>>,
   globalModifierCommandsByName: ReadonlyMap<string, GlobalModifierCommand>,
-  globalModifierCommandsByShortAlias: ReadonlyMap<string, GlobalModifierCommand>,
+  globalModifierCommandsByShortAlias: ReadonlyMap<
+    string,
+    GlobalModifierCommand
+  >,
   configurationServiceProvider: ConfigurationServiceProvider | undefined,
   keyValueServiceProvider: KeyValueServiceProvider | undefined,
   context: Context,
@@ -249,7 +278,9 @@ async function findAndExecuteGlobalModifierCommands(
   const globalModifierCommandParseResults: Array<ParseResult> = [];
 
   // maintain a list of remaining GlobalModifierCommands to scan
-  let remainingGlobalModifierCommands = Array.from(globalModifierCommandsByName.values());
+  let remainingGlobalModifierCommands = Array.from(
+    globalModifierCommandsByName.values(),
+  );
   const scanResult = scanForGlobalModifierCommandClauses(
     availableArgSequences,
     globalModifierCommandsByName,
@@ -263,7 +294,9 @@ async function findAndExecuteGlobalModifierCommands(
     for (const globalModifierCommandClause of scanResult.globalModifierCommandClauses) {
       // a modifier specified on the command line which requires a non-boolean value but was given none is a
       // missing value error, even if a default value is defined or configured
-      const argument = (globalModifierCommandClause.command as GlobalModifierCommand).argument;
+      const argument = (
+        globalModifierCommandClause.command as GlobalModifierCommand
+      ).argument;
       if (
         argument &&
         argument.type !== ValueTypeName.BOOLEAN &&
@@ -369,7 +402,11 @@ async function findAndExecuteGlobalModifierCommands(
   );
   for (const parseResult of globalModifierCommandParseResults) {
     // execute and fast fail on error
-    const runResult = await executeParsedCommand(parseResult, context, keyValueServiceProvider);
+    const runResult = await executeParsedCommand(
+      parseResult,
+      context,
+      keyValueServiceProvider,
+    );
     if (runResult.runState !== RunState.SUCCESS) {
       return runResult;
     }
@@ -435,7 +472,10 @@ async function findAndExecuteNonModifierCommand(
     await printSecretArgsWarning(context, parseResult);
 
     if (parseResult.invalidArguments.length > 0) {
-      const prompted = await attemptPromptForMissingArguments(parseResult, context);
+      const prompted = await attemptPromptForMissingArguments(
+        parseResult,
+        context,
+      );
       if (prompted?.invalidArguments.length === 0) {
         parseResult = prompted;
       } else {
@@ -484,7 +524,10 @@ async function findAndExecuteNonModifierCommand(
         }
 
         if (parseResult.invalidArguments.length > 0) {
-          const prompted = await attemptPromptForMissingArguments(parseResult, context);
+          const prompted = await attemptPromptForMissingArguments(
+            parseResult,
+            context,
+          );
           if (prompted?.invalidArguments.length === 0) {
             parseResult = prompted;
           } else {
@@ -587,13 +630,17 @@ async function findAndExecuteDefaultNonModifierCommand(
   // if there are no arguments for the command or there is a config entry
   let commandHasNoArgs;
   if (isGlobal) {
-    commandHasNoArgs = (defaultNonModifierCommand as GlobalCommand).argument === undefined;
+    commandHasNoArgs =
+      (defaultNonModifierCommand as GlobalCommand).argument === undefined;
   } else {
     commandHasNoArgs =
       (defaultNonModifierCommand as SubCommand).options.length === 0 &&
       (defaultNonModifierCommand as SubCommand).positionals.length === 0;
   }
-  if (parseResult === undefined && (commandHasNoArgs || defaultArgumentValues !== undefined)) {
+  if (
+    parseResult === undefined &&
+    (commandHasNoArgs || defaultArgumentValues !== undefined)
+  ) {
     if (isGlobal) {
       parseResult = parseGlobalCommandClause(
         {
@@ -620,7 +667,10 @@ async function findAndExecuteDefaultNonModifierCommand(
 
   // if there were invalid arguments, attempt prompting before treating as error
   if (lastErroneousParseResult) {
-    const prompted = await attemptPromptForMissingArguments(lastErroneousParseResult, context);
+    const prompted = await attemptPromptForMissingArguments(
+      lastErroneousParseResult,
+      context,
+    );
     if (prompted?.invalidArguments.length === 0) {
       parseResult = prompted;
     } else {
@@ -644,7 +694,12 @@ async function findAndExecuteDefaultNonModifierCommand(
     await printUnusedArgsWarning(context, unusedArgs.flat());
   }
 
-  return executeParsedCommand(parseResult, context, keyValueServiceProvider, true);
+  return executeParsedCommand(
+    parseResult,
+    context,
+    keyValueServiceProvider,
+    true,
+  );
 }
 
 /**
@@ -733,7 +788,11 @@ export async function run(
   defaultCommand?: Command,
   startupService?: DefaultStartupService,
 ): Promise<RunnerResult> {
-  if (defaultCommand && !isSubCommand(defaultCommand) && !isGlobalCommand(defaultCommand)) {
+  if (
+    defaultCommand &&
+    !isSubCommand(defaultCommand) &&
+    !isGlobalCommand(defaultCommand)
+  ) {
     throw new Error(
       "If a default command is provided, if must be a global command or sub-command!",
     );
@@ -749,7 +808,9 @@ export async function run(
   const startupTasks = sortByPriority<StartupTask>([
     ...serviceProviderRegistry
       .getServiceProviders()
-      .map((serviceProvider) => toProviderStartupTask(serviceProvider, commandRegistry)),
+      .map((serviceProvider) =>
+        toProviderStartupTask(serviceProvider, commandRegistry),
+      ),
     ...(startupService ? startupService.getTasks() : []),
   ]);
 
@@ -759,14 +820,19 @@ export async function run(
     ? context.getServiceById(UPGRADE_SERVICE_ID)
     : undefined;
   if (upgradeService instanceof DefaultUpgradeService) {
-    const modifierCommandGroups = startupTasks.map((task) => task.modifierCommands ?? []);
+    const modifierCommandGroups = startupTasks.map(
+      (task) => task.modifierCommands ?? [],
+    );
     upgradeService.setUpgradeCommandSpecifiedResolver(() => {
       const clause = findSpecifiedNonModifierCommandClause(
         args,
         modifierCommandGroups,
         commandRegistry,
       );
-      return clause?.command instanceof UpgradeSubCommand && clause.groupCommand === undefined;
+      return (
+        clause?.command instanceof UpgradeSubCommand &&
+        clause.groupCommand === undefined
+      );
     });
   }
 
@@ -777,8 +843,11 @@ export async function run(
     );
     const globalModifierCommandsByShortAlias = new Map(
       (task.modifierCommands ?? [])
-        .filter((command): command is GlobalModifierCommand & { shortAlias: string } =>
-          Boolean(command.shortAlias),
+        .filter(
+          (
+            command,
+          ): command is GlobalModifierCommand & { shortAlias: string } =>
+            Boolean(command.shortAlias),
         )
         .map((command) => [command.shortAlias, command]),
     );
@@ -858,10 +927,13 @@ export async function run(
   }
 
   // using the non-modifier Command instances...
-  const nonModifierCommandsByName = commandRegistry.getNonModifierCommandsByName();
-  const globalCommandsByShortAlias = commandRegistry.getGlobalCommandsByShortAlias();
+  const nonModifierCommandsByName =
+    commandRegistry.getNonModifierCommandsByName();
+  const globalCommandsByShortAlias =
+    commandRegistry.getGlobalCommandsByShortAlias();
   // and any group/member instance combinations...
-  const groupAndMemberCommandByJoinedName = commandRegistry.getGroupAndMemberCommandsByJoinedName();
+  const groupAndMemberCommandByJoinedName =
+    commandRegistry.getGroupAndMemberCommandsByJoinedName();
 
   // ...scan arguments, parse a resulting clause and execute a resulting parsed non-modifier Command
   let runResult = await findAndExecuteNonModifierCommand(
@@ -904,7 +976,11 @@ export async function run(
 
   // give up if we haven't successfully parsed a non-modifier Command by now
   if (availableArgs.length > 0) {
-    await printNoCommandRecognisedError(context, commandRegistry, availableArgs.flat());
+    await printNoCommandRecognisedError(
+      context,
+      commandRegistry,
+      availableArgs.flat(),
+    );
   } else {
     await printNoCommandSpecifiedError(context);
   }

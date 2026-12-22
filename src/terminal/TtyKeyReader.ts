@@ -52,7 +52,10 @@ export default class TtyKeyReader implements KeyReader {
     });
   }
 
-  readRaw(isComplete: (received: string) => boolean, timeoutMs: number): Promise<string> {
+  readRaw(
+    isComplete: (received: string) => boolean,
+    timeoutMs: number,
+  ): Promise<string> {
     const stream = this.#ttyReadStream;
     const wasRaw = stream.isRaw === true;
     const wasPaused = stream.isPaused();

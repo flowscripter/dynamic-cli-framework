@@ -8,7 +8,10 @@ import {
   type PopulatedValueType,
 } from "@flowscripter/dynamic-cli-framework-api";
 import getLogger from "../../util/logger.ts";
-import { REDACTED, redactSubCommandValues } from "../../util/secretRedaction.ts";
+import {
+  REDACTED,
+  redactSubCommandValues,
+} from "../../util/secretRedaction.ts";
 import argumentValueMerge from "./argumentValueMerge.ts";
 import type { SubCommandValuePopulationResult } from "./ValuePopulationResult.ts";
 import type { ComplexOption } from "@flowscripter/dynamic-cli-framework-api";
@@ -163,7 +166,10 @@ class ParseContext {
     this.currentOption = undefined;
 
     // split up the path into elements
-    const complexPathElements = optionPath.split(".", MAXIMUM_COMPLEX_OPTION_NESTING_DEPTH + 1);
+    const complexPathElements = optionPath.split(
+      ".",
+      MAXIMUM_COMPLEX_OPTION_NESTING_DEPTH + 1,
+    );
 
     // check nesting depth
     if (complexPathElements.length > MAXIMUM_COMPLEX_OPTION_NESTING_DEPTH) {
@@ -243,10 +249,9 @@ class ParseContext {
           });
           this.optionLookupMapsByPath.set(lookupPath, lookupMap);
         }
-        option = this.optionLookupMapsByPath.get(lookupPath)!.get(complexPathElement) as
-          | Option
-          | ComplexOption
-          | undefined;
+        option = this.optionLookupMapsByPath
+          .get(lookupPath)!
+          .get(complexPathElement) as Option | ComplexOption | undefined;
 
         // now we are parsing properties of complex options it is an error if we cannot match an option name or alias
         if (option === undefined) {
@@ -294,7 +299,8 @@ class ParseContext {
       if ((currentValue as PopulatedValues)[complexPathElement] === undefined) {
         // ensure we have a placeholder value
         if (option.isArray) {
-          currentValue = (currentValue as PopulatedValues)[complexPathElement] = [];
+          currentValue = (currentValue as PopulatedValues)[complexPathElement] =
+            [];
 
           if (isComplexOption(option)) {
             // if we are retrieving a property by name only use the last entry in the array by default
@@ -306,10 +312,13 @@ class ParseContext {
             currentValue = currentValue[index] = {};
           }
         } else if (isComplexOption(option)) {
-          currentValue = (currentValue as PopulatedValues)[complexPathElement] = {};
+          currentValue = (currentValue as PopulatedValues)[complexPathElement] =
+            {};
         }
       } else {
-        currentValue = (currentValue as PopulatedValues)[complexPathElement] as PopulatedValues;
+        currentValue = (currentValue as PopulatedValues)[
+          complexPathElement
+        ] as PopulatedValues;
         if (Array.isArray(currentValue)) {
           // if we are retrieving a property by name only use the last entry in the array by default
           // (this is the scenario when array indices are implicit)
@@ -370,7 +379,8 @@ class ParseContext {
     if (this.currentOption!.type === ValueTypeName.SECRET) {
       this.secretArgument = { name: this.currentOption!.name, inline };
     }
-    let optionValue: Array<PopulatedValues> | PopulatedValues | PopulatedValueType =
+    let optionValue:
+      Array<PopulatedValues> | PopulatedValues | PopulatedValueType =
       this.populatedArgumentValues;
     const optionPath = this.currentOptionPath as Array<string | number>;
 
@@ -381,7 +391,9 @@ class ParseContext {
       // if on last path element, set the value
       if (i === optionPath.length - 1) {
         if (typeof pathElement === "string") {
-          const currentValue = (optionValue as PopulatedValues)[pathElement as string];
+          const currentValue = (optionValue as PopulatedValues)[
+            pathElement as string
+          ];
 
           // if we haven't populated the argument value before...
           if (currentValue === undefined) {
@@ -411,8 +423,9 @@ class ParseContext {
           }
         } else {
           // set the new value on the array
-          (optionValue as Array<PopulatedValueType | PopulatedValues>)[pathElement as number] =
-            value;
+          (optionValue as Array<PopulatedValueType | PopulatedValues>)[
+            pathElement as number
+          ] = value;
         }
       } // otherwise continue to navigate the path
       else {
@@ -421,19 +434,16 @@ class ParseContext {
             optionValue = (optionValue as Array<PopulatedValues>)[
               (optionValue as Array<PopulatedValues>).length - 1
             ]![pathElement as string] as
-              | Array<PopulatedValues>
-              | PopulatedValues
-              | PopulatedValueType;
+              Array<PopulatedValues> | PopulatedValues | PopulatedValueType;
           } else {
-            optionValue = (optionValue as PopulatedValues)[pathElement as string] as
-              | Array<PopulatedValues>
-              | PopulatedValues
-              | PopulatedValueType;
+            optionValue = (optionValue as PopulatedValues)[
+              pathElement as string
+            ] as Array<PopulatedValues> | PopulatedValues | PopulatedValueType;
           }
         } else {
-          optionValue = (optionValue as Array<PopulatedSingleValueType | PopulatedValues>)[
-            pathElement as number
-          ];
+          optionValue = (
+            optionValue as Array<PopulatedSingleValueType | PopulatedValues>
+          )[pathElement as number];
         }
       }
     }
@@ -454,7 +464,8 @@ class ParseContext {
    * @param value the value to attempt to set.
    */
   setPositionalValue(value: SingleValueType): boolean {
-    const positional = this.subCommand.positionals[this.currentPositionalIndex]!;
+    const positional =
+      this.subCommand.positionals[this.currentPositionalIndex]!;
     const currentValue = this.populatedArgumentValues[positional.name];
 
     if (positional.type === ValueTypeName.SECRET) {
@@ -535,11 +546,12 @@ class ParseContext {
 
         // check for option AND value
         if (potentialOptionPath.includes("=")) {
-          [potentialOptionPath, potentialOptionValue] = potentialOptionPath.split(/=(.*)/) as [
-            string,
-            string | undefined,
-            ...string[],
-          ];
+          [potentialOptionPath, potentialOptionValue] =
+            potentialOptionPath.split(/=(.*)/) as [
+              string,
+              string | undefined,
+              ...string[],
+            ];
 
           // check for illegal syntax e.g. --optionName=
           if (potentialOptionValue === "") {
@@ -672,19 +684,26 @@ export default function populateSubCommandValues(
       populatedArgumentValues: parseContext.populatedArgumentValues,
       unusedArgs: unusedArgs,
       invalidArgument: parseContext.invalidArgument,
-      ...(secretArgumentNames.size > 0 && { secretArgumentNames: [...secretArgumentNames] }),
+      ...(secretArgumentNames.size > 0 && {
+        secretArgumentNames: [...secretArgumentNames],
+      }),
     };
   }
 
   // merge the configured values with the parsed values
   let populatedArgumentValues = parseContext.populatedArgumentValues;
   if (defaultValues) {
-    populatedArgumentValues = argumentValueMerge(populatedArgumentValues, defaultValues);
+    populatedArgumentValues = argumentValueMerge(
+      populatedArgumentValues,
+      defaultValues,
+    );
   }
 
   return {
     populatedArgumentValues,
     unusedArgs: unusedArgs,
-    ...(secretArgumentNames.size > 0 && { secretArgumentNames: [...secretArgumentNames] }),
+    ...(secretArgumentNames.size > 0 && {
+      secretArgumentNames: [...secretArgumentNames],
+    }),
   };
 }

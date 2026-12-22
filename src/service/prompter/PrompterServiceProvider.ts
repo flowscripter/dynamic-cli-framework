@@ -1,8 +1,14 @@
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import { PROMPTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import NoPromptCommand from "./command/NoPromptCommand.ts";
-import type { CLIConfig, PrompterService } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  CLIConfig,
+  PrompterService,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultPrompterService from "./DefaultPrompterService.ts";
 
 export default class PrompterServiceProvider implements ServiceProvider {
@@ -10,7 +16,10 @@ export default class PrompterServiceProvider implements ServiceProvider {
   readonly servicePriority: number;
   readonly prompterService: PrompterService;
 
-  public constructor(servicePriority: number, prompterService: PrompterService) {
+  public constructor(
+    servicePriority: number,
+    prompterService: PrompterService,
+  ) {
     this.servicePriority = servicePriority;
     this.prompterService = prompterService;
   }

@@ -41,7 +41,10 @@ export default class ChiselFontAsciiBannerGeneratorService
     return ["chisel"];
   }
 
-  override async generate(message: string, options?: ChiselBannerGenerateOptions): Promise<string> {
+  override async generate(
+    message: string,
+    options?: ChiselBannerGenerateOptions,
+  ): Promise<string> {
     const chiselOptions: BannerGenerateOptions = {
       ...options,
       fontName: "chisel",
@@ -72,7 +75,10 @@ export default class ChiselFontAsciiBannerGeneratorService
       }
 
       const ansiCodeRe = /\x1b\[(\d+)m/g; // eslint-disable-line no-control-regex -- matches ANSI escape codes
-      result = result.replace(ansiCodeRe, (_, n) => `\x1b[${colorMap[n] ?? n}m`);
+      result = result.replace(
+        ansiCodeRe,
+        (_, n) => `\x1b[${colorMap[n] ?? n}m`,
+      );
     }
 
     return result;

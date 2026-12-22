@@ -10,14 +10,30 @@ import { isResolverSupported } from "../../../src/service/script/installDirResol
 
 type CaseResult = { name: string; ok: boolean; detail: string };
 
-const hostSource = path.join(import.meta.dir, "..", "..", "fixtures", "script", "host.ts");
+const hostSource = path.join(
+  import.meta.dir,
+  "..",
+  "..",
+  "fixtures",
+  "script",
+  "host.ts",
+);
 const supported = isResolverSupported();
 
-async function writePackage(dir: string, name: string, files: Record<string, string>) {
+async function writePackage(
+  dir: string,
+  name: string,
+  files: Record<string, string>,
+) {
   await mkdir(dir, { recursive: true });
   await writeFile(
     path.join(dir, "package.json"),
-    JSON.stringify({ name, version: "1.0.0", type: "module", main: "index.js" }),
+    JSON.stringify({
+      name,
+      version: "1.0.0",
+      type: "module",
+      main: "index.js",
+    }),
   );
   for (const [file, content] of Object.entries(files)) {
     await writeFile(path.join(dir, file), content);
@@ -59,8 +75,13 @@ beforeAll(async () => {
   if (!supported) {
     return;
   }
-  workDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "script-compiled-")));
-  const binary = path.join(workDir, process.platform === "win32" ? "host.exe" : "host");
+  workDir = await realpath(
+    await mkdtemp(path.join(os.tmpdir(), "script-compiled-")),
+  );
+  const binary = path.join(
+    workDir,
+    process.platform === "win32" ? "host.exe" : "host",
+  );
   const build = Bun.spawnSync(
     [process.execPath, "build", "--compile", hostSource, "--outfile", binary],
     { stdout: "pipe", stderr: "pipe" },
@@ -81,9 +102,14 @@ beforeAll(async () => {
     "index.js": decoySharedSource,
   });
   const stagingDir = path.join(workDir, "staging");
-  await writePackage(path.join(stagingDir, "late-plugin"), "@test/late-plugin", {
-    "index.js": 'import { label } from "@test/late-dep";\nexport default { lateDep: label };\n',
-  });
+  await writePackage(
+    path.join(stagingDir, "late-plugin"),
+    "@test/late-plugin",
+    {
+      "index.js":
+        'import { label } from "@test/late-dep";\nexport default { lateDep: label };\n',
+    },
+  );
   await writePackage(path.join(stagingDir, "late-dep"), "@test/late-dep", {
     "index.js": 'export const label = "late-dep";\n',
   });
@@ -98,11 +124,14 @@ beforeAll(async () => {
   // run from an unrelated folder, so nothing resolves from the working directory
   const cwd = path.join(workDir, "cwd");
   await mkdir(cwd);
-  const run = Bun.spawnSync([binary, nodeModules, stagingDir, path.join(scriptDir, "main.ts")], {
-    cwd,
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+  const run = Bun.spawnSync(
+    [binary, nodeModules, stagingDir, path.join(scriptDir, "main.ts")],
+    {
+      cwd,
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  );
   for (const line of run.stdout.toString().split("\n")) {
     if (line.startsWith("{")) {
       const result = JSON.parse(line) as CaseResult;
@@ -121,7 +150,9 @@ afterAll(async () => {
 });
 
 describe("script and repl in a compiled executable", () => {
-  test.skipIf(!supported).each(["script-file", "script-stdin", "repl", "install-after-start"])(
+  test
+    .skipIf(!supported)
+    .each(["script-file", "script-stdin", "repl", "install-after-start"])(
     "%s",
     (name) => {
       expect(results.get(name)).toMatchObject({ ok: true });

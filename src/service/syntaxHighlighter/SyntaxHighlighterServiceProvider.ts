@@ -1,4 +1,7 @@
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultSyntaxHighlighterService from "./DefaultSyntaxHighlighterService.ts";
 import { SYNTAX_HIGHLIGHTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
@@ -19,7 +22,8 @@ export default class SyntaxHighlighterServiceProvider implements ServiceProvider
    * @param servicePriority the priority of the service.
    */
   public constructor(readonly servicePriority: number) {
-    this.#defaultSyntaxHighlighterService = new DefaultSyntaxHighlighterService();
+    this.#defaultSyntaxHighlighterService =
+      new DefaultSyntaxHighlighterService();
   }
 
   public getServiceInfo(_cliConfig: CLIConfig): Promise<ServiceInfo> {
@@ -30,10 +34,14 @@ export default class SyntaxHighlighterServiceProvider implements ServiceProvider
   }
 
   initService(context: Context): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
 
-    this.#defaultSyntaxHighlighterService.colorEnabled = printerService.colorEnabled;
-    this.#defaultSyntaxHighlighterService.colorFunction = printerService.color.bind(printerService);
+    this.#defaultSyntaxHighlighterService.colorEnabled =
+      printerService.colorEnabled;
+    this.#defaultSyntaxHighlighterService.colorFunction =
+      printerService.color.bind(printerService);
 
     return Promise.resolve(undefined);
   }

@@ -4,7 +4,10 @@ import type {
   ShutdownService,
   SpawnService,
 } from "@flowscripter/dynamic-cli-framework-api";
-import { SHUTDOWN_SERVICE_ID, SPAWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  SHUTDOWN_SERVICE_ID,
+  SPAWN_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type Terminal from "../../../terminal/Terminal.ts";
 import type KeyReader from "../../../terminal/KeyReader.ts";
 import type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
@@ -19,7 +22,10 @@ export interface PromptContext {
 }
 
 export function interrupt(ctx: PromptContext): void {
-  (ctx.context?.getServiceById(SHUTDOWN_SERVICE_ID) as ShutdownService | undefined)?.interrupt();
+  (
+    ctx.context?.getServiceById(SHUTDOWN_SERVICE_ID) as
+      ShutdownService | undefined
+  )?.interrupt();
 }
 
 export function getSpawnService(ctx: PromptContext): SpawnService | undefined {
@@ -46,9 +52,16 @@ export function headerLineCount(terminal: Terminal, promptDef: Prompt): number {
   return count;
 }
 
-export async function renderPromptHeader(ctx: PromptContext, promptDef: Prompt): Promise<void> {
-  await ctx.terminal.write(`${ctx.printerService.emphasised(promptDef.promptText)}\n`);
+export async function renderPromptHeader(
+  ctx: PromptContext,
+  promptDef: Prompt,
+): Promise<void> {
+  await ctx.terminal.write(
+    `${ctx.printerService.emphasised(promptDef.promptText)}\n`,
+  );
   if (promptDef.description) {
-    await ctx.terminal.write(`${ctx.printerService.secondary(promptDef.description)}\n`);
+    await ctx.terminal.write(
+      `${ctx.printerService.secondary(promptDef.description)}\n`,
+    );
   }
 }

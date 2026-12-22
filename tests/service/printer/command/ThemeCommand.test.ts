@@ -4,7 +4,10 @@ import ThemeCommand from "../../../../src/service/printer/command/ThemeCommand.t
 import { getCLIConfig } from "../../../fixtures/CLIConfig.ts";
 import PrinterServiceProvider from "../../../../src/service/printer/PrinterServiceProvider.ts";
 import ShutdownServiceProvider from "../../../../src/service/shutdown/ShutdownServiceProvider.ts";
-import { PRINTER_SERVICE_ID, SHUTDOWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  PRINTER_SERVICE_ID,
+  SHUTDOWN_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import TtyTerminal from "../../../../src/terminal/TtyTerminal.ts";
 import StreamString from "../../../fixtures/StreamString.ts";
 import DefaultPrinterService from "../../../../src/service/printer/DefaultPrinterService.ts";
@@ -22,12 +25,17 @@ async function setup(colorEnabled = true) {
     new TtyStyler(3),
   );
   printerService.colorEnabled = colorEnabled;
-  const printerServiceProvider = new PrinterServiceProvider(100, printerService);
+  const printerServiceProvider = new PrinterServiceProvider(
+    100,
+    printerService,
+  );
   const cliConfig = getCLIConfig();
   const context = new DefaultContext(cliConfig);
 
   const shutdownServiceProvider = new ShutdownServiceProvider(1);
-  const shutdownService = (await shutdownServiceProvider.getServiceInfo(cliConfig)).service!;
+  const shutdownService = (
+    await shutdownServiceProvider.getServiceInfo(cliConfig)
+  ).service!;
   context.addServiceInstance(SHUTDOWN_SERVICE_ID, shutdownService);
   context.addServiceInstance(PRINTER_SERVICE_ID, printerService);
   await printerServiceProvider.getServiceInfo(cliConfig);
@@ -37,7 +45,9 @@ async function setup(colorEnabled = true) {
 describe("ThemeCommand tests", () => {
   test("execute sets darkMode for dark and light", async () => {
     const { printerService, context } = await setup();
-    const command = new ThemeCommand(100, () => Promise.reject(new Error("unexpected")));
+    const command = new ThemeCommand(100, () =>
+      Promise.reject(new Error("unexpected")),
+    );
 
     await command.execute(context, "light");
     expect(printerService.darkMode).toEqual(false);
@@ -50,7 +60,10 @@ describe("ThemeCommand tests", () => {
 
   test("auto uses detected light background", async () => {
     const { printerService, context } = await setup();
-    await new ThemeCommand(100, () => Promise.resolve(false)).execute(context, "auto");
+    await new ThemeCommand(100, () => Promise.resolve(false)).execute(
+      context,
+      "auto",
+    );
     expect(printerService.darkMode).toEqual(false);
     await ShutdownServiceProvider.shutdown();
   });
@@ -58,7 +71,10 @@ describe("ThemeCommand tests", () => {
   test("auto uses detected dark background", async () => {
     const { printerService, context } = await setup();
     printerService.darkMode = false;
-    await new ThemeCommand(100, () => Promise.resolve(true)).execute(context, "auto");
+    await new ThemeCommand(100, () => Promise.resolve(true)).execute(
+      context,
+      "auto",
+    );
     expect(printerService.darkMode).toEqual(true);
     await ShutdownServiceProvider.shutdown();
   });
@@ -66,7 +82,10 @@ describe("ThemeCommand tests", () => {
   test("auto falls back to light when undetected", async () => {
     const { printerService, context } = await setup();
     printerService.darkMode = true;
-    await new ThemeCommand(100, () => Promise.resolve(undefined)).execute(context, "auto");
+    await new ThemeCommand(100, () => Promise.resolve(undefined)).execute(
+      context,
+      "auto",
+    );
     expect(printerService.darkMode).toEqual(false);
     await ShutdownServiceProvider.shutdown();
   });
@@ -74,7 +93,9 @@ describe("ThemeCommand tests", () => {
   test("auto skips detection when color is disabled", async () => {
     const { printerService, context } = await setup(false);
     printerService.darkMode = true;
-    const command = new ThemeCommand(100, () => Promise.reject(new Error("unexpected")));
+    const command = new ThemeCommand(100, () =>
+      Promise.reject(new Error("unexpected")),
+    );
     await command.execute(context, "auto");
     expect(printerService.darkMode).toEqual(false);
     await ShutdownServiceProvider.shutdown();

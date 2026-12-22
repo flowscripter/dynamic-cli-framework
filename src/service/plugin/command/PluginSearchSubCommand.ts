@@ -23,8 +23,12 @@ export class PluginSearchSubCommand implements SubCommand {
   ];
 
   async execute(context: Context, argumentValues: Values): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
-    const pluginService = context.getServiceById(PLUGIN_SERVICE_ID) as PluginService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
+    const pluginService = context.getServiceById(
+      PLUGIN_SERVICE_ID,
+    ) as PluginService;
 
     const query = (argumentValues["query"] as string | undefined) ?? "";
     let found = false;
@@ -33,7 +37,9 @@ export class PluginSearchSubCommand implements SubCommand {
         found = true;
         await printerService.print("Available plugins:\n");
       }
-      await printerService.print(`  ${getPluginId(descriptor)}  ${descriptor.version}\n`);
+      await printerService.print(
+        `  ${getPluginId(descriptor)}  ${descriptor.version}\n`,
+      );
     }
     if (!found) {
       await printerService.print("No plugins found.\n");

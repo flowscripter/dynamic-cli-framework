@@ -1,5 +1,11 @@
-import type { PrinterService, SpawnService } from "@flowscripter/dynamic-cli-framework-api";
-import type { SpawnInterface, SpawnResult } from "@flowscripter/dynamic-plugin-framework";
+import type {
+  PrinterService,
+  SpawnService,
+} from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  SpawnInterface,
+  SpawnResult,
+} from "@flowscripter/dynamic-plugin-framework";
 
 export interface SpawnInterfaceAdapterOptions {
   quoteColor?: string;
@@ -42,7 +48,9 @@ export default class SpawnInterfaceAdapter implements SpawnInterface {
     // writes so they're applied one at a time, in call order.
     let writeQueue: Promise<void> = Promise.resolve();
     const onOutput = (line: string): void => {
-      writeQueue = writeQueue.then(() => this.#printerService.info(`${line}\n`));
+      writeQueue = writeQueue.then(() =>
+        this.#printerService.info(`${line}\n`),
+      );
     };
 
     const result = await this.#spawnService.spawn(command, {

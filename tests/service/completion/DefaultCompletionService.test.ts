@@ -26,7 +26,11 @@ function makeSubCommand(
   };
 }
 
-function makeGroupCommand(name: string, description: string, members: SubCommand[]): GroupCommand {
+function makeGroupCommand(
+  name: string,
+  description: string,
+  members: SubCommand[],
+): GroupCommand {
   return {
     name,
     description,
@@ -46,7 +50,10 @@ function makeGlobalCommand(name: string, description: string): GlobalCommand {
   };
 }
 
-function makeGlobalModifierCommand(name: string, description: string): GlobalModifierCommand {
+function makeGlobalModifierCommand(
+  name: string,
+  description: string,
+): GlobalModifierCommand {
   return {
     name,
     description,
@@ -59,7 +66,9 @@ function makeGlobalModifierCommand(name: string, description: string): GlobalMod
 
 describe("DefaultCompletionService", () => {
   function createService(
-    commands: Array<SubCommand | GroupCommand | GlobalCommand | GlobalModifierCommand>,
+    commands: Array<
+      SubCommand | GroupCommand | GlobalCommand | GlobalModifierCommand
+    >,
   ): DefaultCompletionService {
     const service = new DefaultCompletionService();
     const registry = new DefaultCommandRegistry(commands);
@@ -69,7 +78,11 @@ describe("DefaultCompletionService", () => {
 
   test("returns empty completions if no registry set", async () => {
     const service = new DefaultCompletionService();
-    const result = await service.generateCompletions(ShellType.BASH, "mycli ", 6);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli ",
+      6,
+    );
     expect(result).toEqual([]);
   });
 
@@ -80,7 +93,11 @@ describe("DefaultCompletionService", () => {
       makeSubCommand("run", "Run something"),
     ]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli h", 7);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli h",
+      7,
+    );
     expect(result.length).toEqual(2);
     expect(result.map((r) => r.value)).toContain("help");
     expect(result.map((r) => r.value)).toContain("history");
@@ -92,7 +109,11 @@ describe("DefaultCompletionService", () => {
       makeSubCommand("run", "Run something"),
     ]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli ", 6);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli ",
+      6,
+    );
     expect(result.map((r) => r.value)).toContain("help");
     expect(result.map((r) => r.value)).toContain("run");
   });
@@ -102,10 +123,18 @@ describe("DefaultCompletionService", () => {
       makeSubCommand("integration", "Install completion"),
       makeSubCommand("complete", "Generate completions"),
     ];
-    const group = makeGroupCommand("completion", "Completion management", members);
+    const group = makeGroupCommand(
+      "completion",
+      "Completion management",
+      members,
+    );
     const service = createService([group]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli comp", 10);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli comp",
+      10,
+    );
     const values = result.map((r) => r.value);
     expect(values).toContain("completion");
     expect(values).toContain("completion:integration");
@@ -117,10 +146,18 @@ describe("DefaultCompletionService", () => {
       makeSubCommand("integration", "Install completion"),
       makeSubCommand("complete", "Generate completions"),
     ];
-    const group = makeGroupCommand("completion", "Completion management", members);
+    const group = makeGroupCommand(
+      "completion",
+      "Completion management",
+      members,
+    );
     const service = createService([group]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli completion:i", 18);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli completion:i",
+      18,
+    );
     const values = result.map((r) => r.value);
     expect(values).toContain("completion:integration");
     expect(values).not.toContain("completion:complete");
@@ -144,7 +181,11 @@ describe("DefaultCompletionService", () => {
     ]);
     const service = createService([cmd]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli deploy --t", 16);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli deploy --t",
+      16,
+    );
     const values = result.map((r) => r.value);
     expect(values).toContain("--target");
   });
@@ -161,18 +202,29 @@ describe("DefaultCompletionService", () => {
     ]);
     const service = createService([cmd]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli deploy --env st", 21);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli deploy --env st",
+      21,
+    );
     const values = result.map((r) => r.value);
     expect(values).toContain("staging");
     expect(values).not.toContain("production");
   });
 
   test("completes global modifier commands with -- prefix", async () => {
-    const modifier = makeGlobalModifierCommand("verbose", "Enable verbose output");
+    const modifier = makeGlobalModifierCommand(
+      "verbose",
+      "Enable verbose output",
+    );
     const cmd = makeSubCommand("run", "Run something");
     const service = createService([modifier, cmd]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli --v", 9);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli --v",
+      9,
+    );
     const values = result.map((r) => r.value);
     expect(values).toContain("--verbose");
   });
@@ -182,7 +234,11 @@ describe("DefaultCompletionService", () => {
     const cmd = makeSubCommand("run", "Run something");
     const service = createService([global, cmd]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli --ver", 11);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli --ver",
+      11,
+    );
     const values = result.map((r) => r.value);
     expect(values).toContain("--version");
   });
@@ -192,7 +248,11 @@ describe("DefaultCompletionService", () => {
     const cmd = makeSubCommand("run", "Run something");
     const service = createService([global, cmd]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli --verbose ", 16);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli --verbose ",
+      16,
+    );
     expect(result).toEqual([]);
   });
 
@@ -209,7 +269,11 @@ describe("DefaultCompletionService", () => {
     };
     const service = createService([global]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli --env ", 12);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli --env ",
+      12,
+    );
     const values = result.map((r) => r.value);
     expect(values).toContain("staging");
     expect(values).toContain("production");
@@ -229,7 +293,11 @@ describe("DefaultCompletionService", () => {
     };
     const service = createService([global]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli --env st", 14);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli --env st",
+      14,
+    );
     const values = result.map((r) => r.value);
     expect(values).toContain("staging");
     expect(values).not.toContain("production");
@@ -247,7 +315,11 @@ describe("DefaultCompletionService", () => {
     const cmd = makeSubCommand("run", "Run something");
     const service = createService([helpGlobal, cmd]);
 
-    const result = await service.generateCompletions(ShellType.BASH, "mycli --help ", 13);
+    const result = await service.generateCompletions(
+      ShellType.BASH,
+      "mycli --help ",
+      13,
+    );
     expect(result).toEqual([]);
   });
 
@@ -261,7 +333,11 @@ describe("DefaultCompletionService", () => {
 
   test("getBootstrapScript delegates to shell handler", () => {
     const service = new DefaultCompletionService();
-    const result = service.getBootstrapScript(ShellType.BASH, "mycli", "/opt/bin/mycli");
+    const result = service.getBootstrapScript(
+      ShellType.BASH,
+      "mycli",
+      "/opt/bin/mycli",
+    );
     expect(result).toContain("_mycli_completions");
   });
 
@@ -273,7 +349,10 @@ describe("DefaultCompletionService", () => {
 
   test("parseCompletionContext delegates to shell handler", () => {
     const service = new DefaultCompletionService();
-    const result = service.parseCompletionContext(ShellType.BASH, ["mycli help", "10"]);
+    const result = service.parseCompletionContext(ShellType.BASH, [
+      "mycli help",
+      "10",
+    ]);
     expect(result.line).toEqual("mycli help");
     expect(result.cursorPosition).toEqual(10);
   });

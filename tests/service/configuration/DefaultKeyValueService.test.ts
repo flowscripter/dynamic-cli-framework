@@ -13,7 +13,9 @@ function createMockSecretsApi() {
 
 describe("DefaultKeyValueService tests", () => {
   test("Setting data works", async () => {
-    const keyValueService = new DefaultKeyValueService(new Map([["foo", "bar"]]));
+    const keyValueService = new DefaultKeyValueService(
+      new Map([["foo", "bar"]]),
+    );
 
     expect(await keyValueService.has("foo")).toBeTrue();
     expect(await keyValueService.get("foo")).toEqual("bar");
@@ -28,7 +30,9 @@ describe("DefaultKeyValueService tests", () => {
 
     expect(keyValueService.isDirty()).toBeTrue();
 
-    const secondKeyValueService = new DefaultKeyValueService(new Map([["foo", "bar"]]));
+    const secondKeyValueService = new DefaultKeyValueService(
+      new Map([["foo", "bar"]]),
+    );
 
     expect(secondKeyValueService.isDirty()).toBeFalse();
 
@@ -39,10 +43,14 @@ describe("DefaultKeyValueService tests", () => {
 
   test("flush() invokes the flush callback and marks the data clean", async () => {
     let flushCalls = 0;
-    const keyValueService = new DefaultKeyValueService(new Map(), undefined, () => {
-      flushCalls++;
-      return Promise.resolve();
-    });
+    const keyValueService = new DefaultKeyValueService(
+      new Map(),
+      undefined,
+      () => {
+        flushCalls++;
+        return Promise.resolve();
+      },
+    );
 
     await keyValueService.set("foo", "bar");
     await keyValueService.flush();
@@ -52,8 +60,10 @@ describe("DefaultKeyValueService tests", () => {
   });
 
   test("flush() leaves the data dirty if the flush callback fails", async () => {
-    const keyValueService = new DefaultKeyValueService(new Map(), undefined, () =>
-      Promise.reject(new Error("write failed")),
+    const keyValueService = new DefaultKeyValueService(
+      new Map(),
+      undefined,
+      () => Promise.reject(new Error("write failed")),
     );
 
     await keyValueService.set("foo", "bar");
@@ -65,15 +75,22 @@ describe("DefaultKeyValueService tests", () => {
   test("set with a Secret-wrapped value throws without secret service", async () => {
     const keyValueService = new DefaultKeyValueService(new Map());
 
-    await expect(keyValueService.set("token", new Secret("secret"))).rejects.toThrow(
-      "no secret service",
-    );
+    await expect(
+      keyValueService.set("token", new Secret("secret")),
+    ).rejects.toThrow("no secret service");
   });
 
   test("set with a Secret-wrapped value stores sentinel", async () => {
     const mockApi = createMockSecretsApi();
-    const secretService = new DefaultSecretService("test-cli", ["command", "test"], mockApi);
-    const keyValueService = new DefaultKeyValueService(new Map(), secretService);
+    const secretService = new DefaultSecretService(
+      "test-cli",
+      ["command", "test"],
+      mockApi,
+    );
+    const keyValueService = new DefaultKeyValueService(
+      new Map(),
+      secretService,
+    );
 
     await keyValueService.set("token", new Secret("my-secret"));
 
@@ -89,7 +106,11 @@ describe("DefaultKeyValueService tests", () => {
 
   test("get resolves secret sentinel", async () => {
     const mockApi = createMockSecretsApi();
-    const secretService = new DefaultSecretService("test-cli", ["command", "test"], mockApi);
+    const secretService = new DefaultSecretService(
+      "test-cli",
+      ["command", "test"],
+      mockApi,
+    );
     const keyValueService = new DefaultKeyValueService(
       new Map([["token", "__SECRET__:command_Ztest_Ztoken"]]),
       secretService,
@@ -106,14 +127,20 @@ describe("DefaultKeyValueService tests", () => {
 
   test("get throws when secret not found in OS store", async () => {
     const mockApi = createMockSecretsApi();
-    const secretService = new DefaultSecretService("test-cli", ["command", "test"], mockApi);
+    const secretService = new DefaultSecretService(
+      "test-cli",
+      ["command", "test"],
+      mockApi,
+    );
     const keyValueService = new DefaultKeyValueService(
       new Map([["token", "__SECRET__:command_Ztest_Ztoken"]]),
       secretService,
     );
 
     mockApi.get.mockResolvedValueOnce(null);
-    await expect(keyValueService.get("token")).rejects.toThrow("Secret not found");
+    await expect(keyValueService.get("token")).rejects.toThrow(
+      "Secret not found",
+    );
   });
 
   test("get with sentinel throws without secret service", async () => {
@@ -121,12 +148,18 @@ describe("DefaultKeyValueService tests", () => {
       new Map([["token", "__SECRET__:command_Ztest_Ztoken"]]),
     );
 
-    await expect(keyValueService.get("token")).rejects.toThrow("no secret service");
+    await expect(keyValueService.get("token")).rejects.toThrow(
+      "no secret service",
+    );
   });
 
   test("delete removes secret from OS store", async () => {
     const mockApi = createMockSecretsApi();
-    const secretService = new DefaultSecretService("test-cli", ["command", "test"], mockApi);
+    const secretService = new DefaultSecretService(
+      "test-cli",
+      ["command", "test"],
+      mockApi,
+    );
     const keyValueService = new DefaultKeyValueService(
       new Map([["token", "__SECRET__:command_Ztest_Ztoken"]]),
       secretService,
@@ -142,7 +175,9 @@ describe("DefaultKeyValueService tests", () => {
   });
 
   test("delete works for non-secret values", async () => {
-    const keyValueService = new DefaultKeyValueService(new Map([["foo", "bar"]]));
+    const keyValueService = new DefaultKeyValueService(
+      new Map([["foo", "bar"]]),
+    );
 
     await keyValueService.delete("foo");
     expect(await keyValueService.has("foo")).toBeFalse();
@@ -150,10 +185,21 @@ describe("DefaultKeyValueService tests", () => {
 
   test("set with a Secret-wrapped non-string (object) value, get recovers it", async () => {
     const mockApi = createMockSecretsApi();
-    const secretService = new DefaultSecretService("test-cli", ["command", "test"], mockApi);
-    const keyValueService = new DefaultKeyValueService(new Map(), secretService);
+    const secretService = new DefaultSecretService(
+      "test-cli",
+      ["command", "test"],
+      mockApi,
+    );
+    const keyValueService = new DefaultKeyValueService(
+      new Map(),
+      secretService,
+    );
 
-    const original = { user: "alice", tokens: [1, 2, 3], nested: { active: true } };
+    const original = {
+      user: "alice",
+      tokens: [1, 2, 3],
+      nested: { active: true },
+    };
     await keyValueService.set("creds", new Secret(original));
 
     expect(mockApi.set).toHaveBeenCalledTimes(1);
@@ -167,7 +213,11 @@ describe("DefaultKeyValueService tests", () => {
 
   test("get recursively resolves a hand-embedded nested sentinel in a plain object value", async () => {
     const mockApi = createMockSecretsApi();
-    const secretService = new DefaultSecretService("test-cli", ["command", "test"], mockApi);
+    const secretService = new DefaultSecretService(
+      "test-cli",
+      ["command", "test"],
+      mockApi,
+    );
     const keyValueService = new DefaultKeyValueService(
       new Map([
         [
@@ -193,8 +243,15 @@ describe("DefaultKeyValueService tests", () => {
 
   test("set with a Secret wrapped two levels deep inside a larger object", async () => {
     const mockApi = createMockSecretsApi();
-    const secretService = new DefaultSecretService("test-cli", ["command", "test"], mockApi);
-    const keyValueService = new DefaultKeyValueService(new Map(), secretService);
+    const secretService = new DefaultSecretService(
+      "test-cli",
+      ["command", "test"],
+      mockApi,
+    );
+    const keyValueService = new DefaultKeyValueService(
+      new Map(),
+      secretService,
+    );
 
     await keyValueService.set("config", {
       plain: "value",
@@ -230,8 +287,15 @@ describe("DefaultKeyValueService tests", () => {
 
   test("delete cleans up a secret nested two levels deep inside a larger object", async () => {
     const mockApi = createMockSecretsApi();
-    const secretService = new DefaultSecretService("test-cli", ["command", "test"], mockApi);
-    const keyValueService = new DefaultKeyValueService(new Map(), secretService);
+    const secretService = new DefaultSecretService(
+      "test-cli",
+      ["command", "test"],
+      mockApi,
+    );
+    const keyValueService = new DefaultKeyValueService(
+      new Map(),
+      secretService,
+    );
 
     await keyValueService.set("config", {
       plain: "value",

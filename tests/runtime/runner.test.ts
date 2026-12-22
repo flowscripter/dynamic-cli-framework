@@ -69,9 +69,14 @@ describe("runner tests", () => {
     let modifierHasRun = false;
     let subHasRun = false;
 
-    const globalModifierCommand = getGlobalModifierCommandWithArgument("modifierCommand", "c", 1, {
-      type: ValueTypeName.STRING,
-    });
+    const globalModifierCommand = getGlobalModifierCommandWithArgument(
+      "modifierCommand",
+      "c",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const subCommand = getSubCommand("subCommand", [], []);
 
     globalModifierCommand.execute = (): Promise<void> => {
@@ -83,7 +88,10 @@ describe("runner tests", () => {
       return Promise.resolve();
     };
 
-    const commandRegistry = new DefaultCommandRegistry([globalModifierCommand, subCommand]);
+    const commandRegistry = new DefaultCommandRegistry([
+      globalModifierCommand,
+      subCommand,
+    ]);
     let runResult = await run(
       ["--modifierCommand=bar", "subCommand"],
       commandRegistry,
@@ -202,9 +210,14 @@ describe("runner tests", () => {
     let modifierHasRun = false;
     let subHasRun = false;
 
-    const modifierCommand = getGlobalModifierCommandWithArgument("modifier", "m", 1, {
-      type: ValueTypeName.STRING,
-    });
+    const modifierCommand = getGlobalModifierCommandWithArgument(
+      "modifier",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const option = {
       name: "foo",
       type: ValueTypeName.STRING,
@@ -221,7 +234,10 @@ describe("runner tests", () => {
       return Promise.resolve();
     };
 
-    const commandRegistry = new DefaultCommandRegistry([modifierCommand, subCommand]);
+    const commandRegistry = new DefaultCommandRegistry([
+      modifierCommand,
+      subCommand,
+    ]);
     const runResult = await run(
       ["--modifier=bar", "command", "--foo", "bar"],
       commandRegistry,
@@ -240,9 +256,14 @@ describe("runner tests", () => {
     let modifierHasRun = false;
     let globalHasRun = false;
 
-    const modifierCommand = getGlobalModifierCommandWithArgument("modifier", "m", 1, {
-      type: ValueTypeName.STRING,
-    });
+    const modifierCommand = getGlobalModifierCommandWithArgument(
+      "modifier",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const globalCommand = getGlobalCommandWithShortAlias("global", "g", {
       type: ValueTypeName.STRING,
     });
@@ -256,7 +277,10 @@ describe("runner tests", () => {
       return Promise.resolve();
     };
 
-    const commandRegistry = new DefaultCommandRegistry([modifierCommand, globalCommand]);
+    const commandRegistry = new DefaultCommandRegistry([
+      modifierCommand,
+      globalCommand,
+    ]);
     const runResult = await run(
       ["--modifier=bar", "-g", "bar"],
       commandRegistry,
@@ -276,12 +300,22 @@ describe("runner tests", () => {
     let modifier2HasRun = false;
     let globalHasRun = false;
 
-    const modifierCommand1 = getGlobalModifierCommandWithArgument("modifier1", "m", 1, {
-      type: ValueTypeName.STRING,
-    });
-    const modifierCommand2 = getGlobalModifierCommandWithArgument("modifier2", "n", 2, {
-      type: ValueTypeName.STRING,
-    });
+    const modifierCommand1 = getGlobalModifierCommandWithArgument(
+      "modifier1",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
+    const modifierCommand2 = getGlobalModifierCommandWithArgument(
+      "modifier2",
+      "n",
+      2,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const globalCommand = getGlobalCommandWithShortAlias("global", "g", {
       type: ValueTypeName.STRING,
     });
@@ -325,12 +359,22 @@ describe("runner tests", () => {
     let groupHasRun = false;
     let subHasRun = false;
 
-    const modifierCommand1 = getGlobalModifierCommandWithArgument("modifier1", "m", 1, {
-      type: ValueTypeName.STRING,
-    });
-    const modifierCommand2 = getGlobalModifierCommandWithArgument("modifier2", "n", 2, {
-      type: ValueTypeName.STRING,
-    });
+    const modifierCommand1 = getGlobalModifierCommandWithArgument(
+      "modifier1",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
+    const modifierCommand2 = getGlobalModifierCommandWithArgument(
+      "modifier2",
+      "n",
+      2,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const subCommand = getSubCommandWithOption("subCommand", true);
     const groupCommand = getGroupCommand("group", [subCommand]);
 
@@ -360,7 +404,14 @@ describe("runner tests", () => {
       groupCommand,
     ]);
     const runResult = await run(
-      ["--modifier1=bar1", "group", "subCommand", "--foo", "subfoo", "--modifier2=bar2"],
+      [
+        "--modifier1=bar1",
+        "group",
+        "subCommand",
+        "--foo",
+        "subfoo",
+        "--modifier2=bar2",
+      ],
       commandRegistry,
       getServiceProviderRegistry(),
       undefined,
@@ -379,9 +430,14 @@ describe("runner tests", () => {
     let modifierHasRun = false;
     let defaultHasRun = false;
 
-    const modifierCommand = getGlobalModifierCommandWithArgument("modifier", "m", 1, {
-      type: ValueTypeName.STRING,
-    });
+    const modifierCommand = getGlobalModifierCommandWithArgument(
+      "modifier",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const globalCommand = getGlobalCommandWithShortAlias("global", "g");
 
     modifierCommand.execute = (): Promise<void> => {
@@ -393,7 +449,10 @@ describe("runner tests", () => {
       return Promise.resolve();
     };
 
-    const commandRegistry = new DefaultCommandRegistry([modifierCommand, globalCommand]);
+    const commandRegistry = new DefaultCommandRegistry([
+      modifierCommand,
+      globalCommand,
+    ]);
     const runResult = await run(
       ["--modifier=bar"],
       commandRegistry,
@@ -415,9 +474,14 @@ describe("runner tests", () => {
     let modifierHasRun = false;
     let defaultHasRun = false;
 
-    const modifierCommand = getGlobalModifierCommandWithArgument("modifier", "m", 1, {
-      type: ValueTypeName.STRING,
-    });
+    const modifierCommand = getGlobalModifierCommandWithArgument(
+      "modifier",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const globalCommand = getGlobalCommandWithShortAlias("global", "g");
 
     modifierCommand.execute = (): Promise<void> => {
@@ -429,7 +493,10 @@ describe("runner tests", () => {
       return Promise.resolve();
     };
 
-    const commandRegistry = new DefaultCommandRegistry([modifierCommand, globalCommand]);
+    const commandRegistry = new DefaultCommandRegistry([
+      modifierCommand,
+      globalCommand,
+    ]);
     const runResult = await run(
       ["--modifier"],
       commandRegistry,
@@ -530,7 +597,11 @@ describe("runner tests", () => {
 
     let globalHasRun = false;
 
-    const globalModifierCommand = getGlobalModifierCommandWithArgument("modifier", "m", 1);
+    const globalModifierCommand = getGlobalModifierCommandWithArgument(
+      "modifier",
+      "m",
+      1,
+    );
     const globalCommand = getGlobalCommandWithShortAlias("global", "g");
 
     globalModifierCommand.execute = (): Promise<void> => {
@@ -541,7 +612,10 @@ describe("runner tests", () => {
       return Promise.resolve();
     };
 
-    const commandRegistry = new DefaultCommandRegistry([globalCommand, globalModifierCommand]);
+    const commandRegistry = new DefaultCommandRegistry([
+      globalCommand,
+      globalModifierCommand,
+    ]);
     const runResult = await run(
       ["--global", "--modifier"],
       commandRegistry,
@@ -668,7 +742,10 @@ describe("runner tests", () => {
 
     expect(runResult.runState).toEqual(RunState.NO_COMMAND);
     expectStringIncludes(streamString.getString(), "No command recognised");
-    expectStringIncludes(streamString.getString(), "Possible matches: command\n");
+    expectStringIncludes(
+      streamString.getString(),
+      "Possible matches: command\n",
+    );
     expect(hasRun).toBeFalse();
   });
 
@@ -813,7 +890,10 @@ describe("runner tests", () => {
     );
 
     expect(runResult.runState).toEqual(RunState.SUCCESS);
-    expectStringIncludes(streamString.getString(), "Unused args: --bip=b --bop=b");
+    expectStringIncludes(
+      streamString.getString(),
+      "Unused args: --bip=b --bop=b",
+    );
   });
 
   test("Warn when a SECRET option is passed as a plain argument", async () => {
@@ -843,7 +923,11 @@ describe("runner tests", () => {
 
   test("No SECRET warning when a STRING option is passed as a plain argument", async () => {
     const streamString = new StreamString();
-    const command = getSubCommand("command", [{ name: "foo", type: ValueTypeName.STRING }], []);
+    const command = getSubCommand(
+      "command",
+      [{ name: "foo", type: ValueTypeName.STRING }],
+      [],
+    );
 
     await run(
       ["command", "--foo=bar"],
@@ -976,7 +1060,10 @@ describe("runner tests", () => {
     };
 
     const subCommand2 = getSubCommand("command2", [], []);
-    const commandRegistry = new DefaultCommandRegistry([subCommand1, subCommand2]);
+    const commandRegistry = new DefaultCommandRegistry([
+      subCommand1,
+      subCommand2,
+    ]);
     const runResult = await run(
       ["command1", "--foo", "bar", "command2"],
       commandRegistry,
@@ -993,12 +1080,22 @@ describe("runner tests", () => {
 
   test("Ensure global modifier and global run priority order", async () => {
     const hasRun: string[] = [];
-    const modifier1Command = getGlobalModifierCommandWithArgument("modifier1", "1", 2, {
-      type: ValueTypeName.STRING,
-    });
-    const modifier2Command = getGlobalModifierCommandWithArgument("modifier2", "2", 1, {
-      type: ValueTypeName.STRING,
-    });
+    const modifier1Command = getGlobalModifierCommandWithArgument(
+      "modifier1",
+      "1",
+      2,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
+    const modifier2Command = getGlobalModifierCommandWithArgument(
+      "modifier2",
+      "2",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const globalCommand = getGlobalCommandWithShortAlias("global", "g", {
       type: ValueTypeName.STRING,
     });
@@ -1064,10 +1161,15 @@ describe("runner tests", () => {
     let modifierHasRun = false;
     let globalHasRun = false;
 
-    const modifierCommand = getGlobalModifierCommandWithArgument("modifier", "m", 1, {
-      type: ValueTypeName.STRING,
-      defaultValue: "auto",
-    });
+    const modifierCommand = getGlobalModifierCommandWithArgument(
+      "modifier",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+        defaultValue: "auto",
+      },
+    );
     const globalCommand = getGlobalCommandWithShortAlias("global", "g");
 
     modifierCommand.execute = (): Promise<void> => {
@@ -1079,7 +1181,10 @@ describe("runner tests", () => {
       return Promise.resolve();
     };
 
-    const commandRegistry = new DefaultCommandRegistry([modifierCommand, globalCommand]);
+    const commandRegistry = new DefaultCommandRegistry([
+      modifierCommand,
+      globalCommand,
+    ]);
     const runResult = await run(
       ["--global", "--modifier"],
       commandRegistry,
@@ -1100,9 +1205,14 @@ describe("runner tests", () => {
 
     let modifierHasRun = false;
 
-    const modifierCommand = getGlobalModifierCommandWithArgument("modifier", "m", 1, {
-      type: ValueTypeName.STRING,
-    });
+    const modifierCommand = getGlobalModifierCommandWithArgument(
+      "modifier",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const globalCommand = getGlobalCommandWithShortAlias("global", "g");
 
     modifierCommand.execute = (): Promise<void> => {
@@ -1110,7 +1220,10 @@ describe("runner tests", () => {
       return Promise.resolve();
     };
 
-    const commandRegistry = new DefaultCommandRegistry([modifierCommand, globalCommand]);
+    const commandRegistry = new DefaultCommandRegistry([
+      modifierCommand,
+      globalCommand,
+    ]);
     const runResult = await run(
       ["--global", "--modifier"],
       commandRegistry,
@@ -1130,18 +1243,29 @@ describe("runner tests", () => {
 
     let modifierValue: unknown;
 
-    const modifierCommand = getGlobalModifierCommandWithArgument("modifier", "m", 1, {
-      type: ValueTypeName.STRING,
-      defaultValue: "auto",
-    });
+    const modifierCommand = getGlobalModifierCommandWithArgument(
+      "modifier",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+        defaultValue: "auto",
+      },
+    );
     const globalCommand = getGlobalCommandWithShortAlias("global", "g");
 
-    modifierCommand.execute = (_context: unknown, argumentValue: unknown): Promise<void> => {
+    modifierCommand.execute = (
+      _context: unknown,
+      argumentValue: unknown,
+    ): Promise<void> => {
       modifierValue = argumentValue;
       return Promise.resolve();
     };
 
-    const commandRegistry = new DefaultCommandRegistry([modifierCommand, globalCommand]);
+    const commandRegistry = new DefaultCommandRegistry([
+      modifierCommand,
+      globalCommand,
+    ]);
     const runResult = await run(
       ["--global", "--modifier", "dark"],
       commandRegistry,
@@ -1447,7 +1571,10 @@ describe("runner tests", () => {
       return Promise.resolve();
     };
 
-    const commandRegistry = new DefaultCommandRegistry([modifierCommand, globalCommand]);
+    const commandRegistry = new DefaultCommandRegistry([
+      modifierCommand,
+      globalCommand,
+    ]);
     const runResult = await run(
       ["-g", "bar"],
       commandRegistry,
@@ -1495,7 +1622,9 @@ describe("runner tests", () => {
       mode: "blocking",
       run: () => {
         ran.push("exit");
-        return Promise.resolve({ exitRequest: { runState: RunState.NO_COMMAND } });
+        return Promise.resolve({
+          exitRequest: { runState: RunState.NO_COMMAND },
+        });
       },
     });
     startupService.registerTask({
@@ -1518,7 +1647,10 @@ describe("runner tests", () => {
       startupService,
     );
 
-    expect(runResult).toEqual({ runState: RunState.NO_COMMAND, exitRequested: true });
+    expect(runResult).toEqual({
+      runState: RunState.NO_COMMAND,
+      exitRequested: true,
+    });
     expect(ran).toEqual(["first", "exit"]);
   });
   test("A background startup task is started without being awaited, and can be awaited via awaitBackgroundTasks", async () => {
@@ -1571,17 +1703,18 @@ describe("runner tests", () => {
     prompted: PopulatedValues,
   ): DefaultContext {
     const context = getContext(streamString) as DefaultContext;
-    const service: Pick<ArgumentPrompterService, "promptForMissingArguments"> = {
-      promptForMissingArguments: (parseResult: ParseResult) =>
-        Promise.resolve({
-          ...parseResult,
-          populatedArgumentValues: {
-            ...(parseResult.populatedArgumentValues as PopulatedValues),
-            ...prompted,
-          },
-          invalidArguments: [],
-        }),
-    };
+    const service: Pick<ArgumentPrompterService, "promptForMissingArguments"> =
+      {
+        promptForMissingArguments: (parseResult: ParseResult) =>
+          Promise.resolve({
+            ...parseResult,
+            populatedArgumentValues: {
+              ...(parseResult.populatedArgumentValues as PopulatedValues),
+              ...prompted,
+            },
+            invalidArguments: [],
+          }),
+      };
     context.addServiceInstance(ARGUMENT_PROMPTER_SERVICE_ID, service);
     return context;
   }
@@ -1598,7 +1731,12 @@ describe("runner tests", () => {
   async function runPrompted(
     option: ComplexOption,
     prompted: PopulatedValues,
-  ): Promise<{ runState: RunState; hasRun: boolean; output: string; values?: Values }> {
+  ): Promise<{
+    runState: RunState;
+    hasRun: boolean;
+    output: string;
+    values?: Values;
+  }> {
     let hasRun = false;
     let values: Values | undefined;
     const command = getSubCommand("command", [option]);
@@ -1616,7 +1754,12 @@ describe("runner tests", () => {
       undefined,
       getPromptingContext(streamString, prompted),
     );
-    return { runState: runResult.runState, hasRun, output: streamString.getString(), values };
+    return {
+      runState: runResult.runState,
+      hasRun,
+      output: streamString.getString(),
+      values,
+    };
   }
 
   test("Prompted values are validated and converted like command line values", async () => {
@@ -1630,22 +1773,35 @@ describe("runner tests", () => {
     const option: ComplexOption = {
       ...point,
       properties: [
-        { name: "x", type: ValueTypeName.INTEGER, validate: () => "x is out of bounds" },
+        {
+          name: "x",
+          type: ValueTypeName.INTEGER,
+          validate: () => "x is out of bounds",
+        },
         { name: "y", type: ValueTypeName.INTEGER },
       ],
     };
     const result = await runPrompted(option, { point: { x: "1", y: "2" } });
     expect(result.runState).toEqual(RunState.PARSE_ERROR);
     expect(result.hasRun).toBeFalse();
-    expectStringIncludes(result.output, "point.x='1' (custom validation: x is out of bounds)");
+    expectStringIncludes(
+      result.output,
+      "point.x='1' (custom validation: x is out of bounds)",
+    );
   });
 
   test("Prompted value failing a complex option validate is a parse error", async () => {
-    const option: ComplexOption = { ...point, validate: () => "point is not on the line" };
+    const option: ComplexOption = {
+      ...point,
+      validate: () => "point is not on the line",
+    };
     const result = await runPrompted(option, { point: { x: "1", y: "2" } });
     expect(result.runState).toEqual(RunState.PARSE_ERROR);
     expect(result.hasRun).toBeFalse();
-    expectStringIncludes(result.output, "(custom validation: point is not on the line)");
+    expectStringIncludes(
+      result.output,
+      "(custom validation: point is not on the line)",
+    );
   });
 
   test("Prompting a discriminated option with no available values is a parse error", async () => {
@@ -1684,6 +1840,9 @@ describe("runner tests", () => {
     );
     expect(runResult.runState).toEqual(RunState.PARSE_ERROR);
     expect(hasRun).toBeFalse();
-    expectStringIncludes(streamString.getString(), "shape (illegal value: no available values)");
+    expectStringIncludes(
+      streamString.getString(),
+      "shape (illegal value: no available values)",
+    );
   });
 });

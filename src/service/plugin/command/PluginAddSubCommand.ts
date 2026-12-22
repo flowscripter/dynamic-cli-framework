@@ -3,7 +3,10 @@ import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import type { Values } from "@flowscripter/dynamic-cli-framework-api";
 import { ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
 import type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
-import { Icon, PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  Icon,
+  PRINTER_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import { PLUGIN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { PluginService } from "@flowscripter/dynamic-cli-framework-api";
 import type { VersionedPluginDescriptor } from "@flowscripter/dynamic-plugin-framework";
@@ -18,16 +21,23 @@ export class PluginAddSubCommand implements SubCommand {
   readonly positionals = [
     {
       name: "pluginId",
-      description: "Plugin ID to install (e.g. @scope/name or @scope/name@version)",
+      description:
+        "Plugin ID to install (e.g. @scope/name or @scope/name@version)",
       type: ValueTypeName.STRING,
     },
   ];
 
   async execute(context: Context, argumentValues: Values): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
-    const pluginService = context.getServiceById(PLUGIN_SERVICE_ID) as PluginService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
+    const pluginService = context.getServiceById(
+      PLUGIN_SERVICE_ID,
+    ) as PluginService;
 
-    const { pluginId, version } = parsePluginSpecifier(argumentValues["pluginId"] as string);
+    const { pluginId, version } = parsePluginSpecifier(
+      argumentValues["pluginId"] as string,
+    );
     const searchLabel = version ? `${pluginId}@${version}` : pluginId;
     await printerService.showSpinner(`Searching for plugin: ${searchLabel}`);
     let descriptor: VersionedPluginDescriptor | undefined;
@@ -56,7 +66,9 @@ export class PluginAddSubCommand implements SubCommand {
         `Plugin not found via search, attempting direct install of ${searchLabel}...\n`,
         Icon.INFORMATION,
       );
-      const parts = pluginId.startsWith("@") ? pluginId.slice(1).split("/") : [undefined, pluginId];
+      const parts = pluginId.startsWith("@")
+        ? pluginId.slice(1).split("/")
+        : [undefined, pluginId];
       const scope = pluginId.startsWith("@") ? `@${parts[0]}` : undefined;
       const name = pluginId.startsWith("@") ? parts[1]! : pluginId;
       descriptor = {
@@ -94,8 +106,11 @@ export class PluginAddSubCommand implements SubCommand {
     // remote marketplace before invoking the package manager - so a non-existent plugin or
     // version is reported clearly instead of failing later (and less clearly) inside
     // `bun add`/`npm install`.
-    const versionToCheck = descriptor.version === "latest" ? undefined : descriptor.version;
-    if (!(await pluginService.checkAvailable(descriptor.pluginId, versionToCheck))) {
+    const versionToCheck =
+      descriptor.version === "latest" ? undefined : descriptor.version;
+    if (
+      !(await pluginService.checkAvailable(descriptor.pluginId, versionToCheck))
+    ) {
       throw new Error(
         versionToCheck
           ? `Version ${versionToCheck} of plugin ${descriptor.pluginId} was not found in the configured plugin registry`

@@ -116,7 +116,10 @@ describe("PluginAddSubCommand", () => {
 
     let installCalled = false;
     let checkAvailableCalled = false;
-    const installedDescriptor: VersionedPluginDescriptor = { ...descriptor, version: "3.0.0" };
+    const installedDescriptor: VersionedPluginDescriptor = {
+      ...descriptor,
+      version: "3.0.0",
+    };
     const fakePluginService: PluginService = {
       search: async function* (_query: Readonly<SearchQuery>) {
         yield descriptor;
@@ -138,11 +141,15 @@ describe("PluginAddSubCommand", () => {
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
     const command = new PluginAddSubCommand();
-    await command.execute(context, { pluginId: `${descriptor.pluginId}@3.0.0` });
+    await command.execute(context, {
+      pluginId: `${descriptor.pluginId}@3.0.0`,
+    });
 
     expect(installCalled).toBeFalse();
     expect(checkAvailableCalled).toBeFalse();
-    expect(messages.print).toEqual(["Plugin @scope/plugin@3.0.0 is already installed.\n"]);
+    expect(messages.print).toEqual([
+      "Plugin @scope/plugin@3.0.0 is already installed.\n",
+    ]);
   });
 
   test("strips the version from the specifier before searching, and passes it to install", async () => {
@@ -167,7 +174,9 @@ describe("PluginAddSubCommand", () => {
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
     const command = new PluginAddSubCommand();
-    await command.execute(context, { pluginId: `${descriptor.pluginId}@3.0.0` });
+    await command.execute(context, {
+      pluginId: `${descriptor.pluginId}@3.0.0`,
+    });
 
     expect(searchQueries).toEqual([{ text: descriptor.pluginId }]);
     expect(installedDescriptor?.version).toEqual("3.0.0");
@@ -197,7 +206,9 @@ describe("PluginAddSubCommand", () => {
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
     const command = new PluginAddSubCommand();
-    await command.execute(context, { pluginId: `${descriptor.pluginId}@latest` });
+    await command.execute(context, {
+      pluginId: `${descriptor.pluginId}@latest`,
+    });
 
     expect(installedDescriptor?.version).toEqual("latest");
   });
@@ -264,7 +275,9 @@ describe("PluginAddSubCommand", () => {
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
     const command = new PluginAddSubCommand();
-    await command.execute(context, { pluginId: `${descriptor.pluginId}@3.0.0` });
+    await command.execute(context, {
+      pluginId: `${descriptor.pluginId}@3.0.0`,
+    });
 
     expect(checkedPluginId).toEqual(descriptor.pluginId);
     expect(checkedVersion).toEqual("3.0.0");
@@ -329,7 +342,10 @@ describe("PluginAddSubCommand", () => {
   test("confirms the explicitly requested version in the installed message", async () => {
     const { context, messages } = buildContext();
 
-    const installedDescriptor: VersionedPluginDescriptor = { ...descriptor, version: "3.0.0" };
+    const installedDescriptor: VersionedPluginDescriptor = {
+      ...descriptor,
+      version: "3.0.0",
+    };
     let listInstalledCallCount = 0;
     const fakePluginService: PluginService = {
       search: async function* (_query: Readonly<SearchQuery>) {
@@ -352,7 +368,9 @@ describe("PluginAddSubCommand", () => {
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
     const command = new PluginAddSubCommand();
-    await command.execute(context, { pluginId: `${descriptor.pluginId}@3.0.0` });
+    await command.execute(context, {
+      pluginId: `${descriptor.pluginId}@3.0.0`,
+    });
 
     expect(messages.print).toEqual(["Plugin @scope/plugin@3.0.0 installed.\n"]);
   });
@@ -360,7 +378,10 @@ describe("PluginAddSubCommand", () => {
   test("shows the actually-resolved latest version in the installed message, not the literal 'latest'", async () => {
     const { context, messages } = buildContext();
 
-    const resolvedDescriptor: VersionedPluginDescriptor = { ...descriptor, version: "4.2.1" };
+    const resolvedDescriptor: VersionedPluginDescriptor = {
+      ...descriptor,
+      version: "4.2.1",
+    };
     const fakePluginService: PluginService = {
       // Not found via search, so PluginAddSubCommand falls back to a direct install with
       // descriptor.version left as the literal placeholder "latest".

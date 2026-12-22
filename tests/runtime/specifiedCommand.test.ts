@@ -7,7 +7,10 @@ import {
   ValueTypeName,
 } from "@flowscripter/dynamic-cli-framework-api";
 import DefaultCommandRegistry from "../../src/runtime/registry/DefaultCommandRegistry.ts";
-import { findSpecifiedNonModifierCommandClause, run } from "../../src/runtime/runner.ts";
+import {
+  findSpecifiedNonModifierCommandClause,
+  run,
+} from "../../src/runtime/runner.ts";
 import { UpgradeSubCommand } from "../../src/service/upgrade/command/UpgradeSubCommand.ts";
 import DefaultUpgradeService from "../../src/service/upgrade/DefaultUpgradeService.ts";
 import DefaultStartupService from "../../src/service/startup/DefaultStartupService.ts";
@@ -29,7 +32,9 @@ function getRegistry() {
     upgradeCommand,
     getSubCommand("greet", [], [{ name: "who", type: ValueTypeName.STRING }]),
     getGroupCommand("plugin", [getSubCommand("upgrade", [])]),
-    getGlobalModifierCommandWithArgument("profile", "p", 1, { type: ValueTypeName.STRING }),
+    getGlobalModifierCommandWithArgument("profile", "p", 1, {
+      type: ValueTypeName.STRING,
+    }),
   ]);
   return { registry, upgradeCommand };
 }
@@ -37,7 +42,11 @@ function getRegistry() {
 // modifier commands supplied by startup tasks, as run() receives them
 const startupModifierCommands = [
   [new NoColorCommand(1)],
-  [getGlobalModifierCommandWithArgument("log-level", "l", 1, { type: ValueTypeName.STRING })],
+  [
+    getGlobalModifierCommandWithArgument("log-level", "l", 1, {
+      type: ValueTypeName.STRING,
+    }),
+  ],
 ];
 
 describe("findSpecifiedNonModifierCommandClause tests", () => {
@@ -51,7 +60,11 @@ describe("findSpecifiedNonModifierCommandClause tests", () => {
   for (const args of upgradeCases) {
     test(`selects the upgrade command for: ${args.join(" ")}`, () => {
       const { registry, upgradeCommand } = getRegistry();
-      const clause = findSpecifiedNonModifierCommandClause(args, startupModifierCommands, registry);
+      const clause = findSpecifiedNonModifierCommandClause(
+        args,
+        startupModifierCommands,
+        registry,
+      );
       expect(clause?.command).toBe(upgradeCommand);
       expect(clause?.groupCommand).toBeUndefined();
     });
@@ -67,16 +80,26 @@ describe("findSpecifiedNonModifierCommandClause tests", () => {
   for (const args of otherCases) {
     test(`does not select the top-level upgrade command for: ${args.join(" ")}`, () => {
       const { registry, upgradeCommand } = getRegistry();
-      const clause = findSpecifiedNonModifierCommandClause(args, startupModifierCommands, registry);
+      const clause = findSpecifiedNonModifierCommandClause(
+        args,
+        startupModifierCommands,
+        registry,
+      );
       expect(
-        clause === undefined || clause.command !== upgradeCommand || !!clause.groupCommand,
+        clause === undefined ||
+          clause.command !== upgradeCommand ||
+          !!clause.groupCommand,
       ).toBeTrue();
     });
   }
 
   test("plugin upgrade selects the group member", () => {
     const { registry } = getRegistry();
-    const clause = findSpecifiedNonModifierCommandClause(["plugin", "upgrade"], [], registry);
+    const clause = findSpecifiedNonModifierCommandClause(
+      ["plugin", "upgrade"],
+      [],
+      registry,
+    );
     expect(clause?.groupCommand?.name).toEqual("plugin");
   });
 });
@@ -98,8 +121,9 @@ describe("runner upgradeCommandSpecified tests", () => {
       priority: 50,
       mode: "blocking",
       run: (taskContext: Context) => {
-        seen = (taskContext.getServiceById(UPGRADE_SERVICE_ID) as UpgradeService)
-          .upgradeCommandSpecified;
+        seen = (
+          taskContext.getServiceById(UPGRADE_SERVICE_ID) as UpgradeService
+        ).upgradeCommandSpecified;
         return Promise.resolve();
       },
     };
@@ -119,7 +143,9 @@ describe("runner upgradeCommandSpecified tests", () => {
   }
 
   test("is true in startup tasks when the upgrade command is specified", async () => {
-    expect(await runAndReadFromStartupTask(["upgrade", "--install-method", "bogus"])).toBeTrue();
+    expect(
+      await runAndReadFromStartupTask(["upgrade", "--install-method", "bogus"]),
+    ).toBeTrue();
   });
 
   test("is false in startup tasks for another command", async () => {

@@ -322,12 +322,12 @@ describe("argumentValueMerge tests", () => {
     for (let i = 0; i <= MAXIMUM_ARGUMENT_ARRAY_SIZE; i++) {
       illegal.push(i);
     }
-    expect(() => argumentValueMerge({ a: illegal }, { a: [1, 2] })).toThrowError(
-      "Maximum array size exceeded: 256",
-    );
-    expect(() => argumentValueMerge({ a: [1, 2] }, { a: illegal })).toThrowError(
-      "Maximum array size exceeded:",
-    );
+    expect(() =>
+      argumentValueMerge({ a: illegal }, { a: [1, 2] }),
+    ).toThrowError("Maximum array size exceeded: 256");
+    expect(() =>
+      argumentValueMerge({ a: [1, 2] }, { a: illegal }),
+    ).toThrowError("Maximum array size exceeded:");
   });
 
   test("Maximum nesting depth asserted", () => {

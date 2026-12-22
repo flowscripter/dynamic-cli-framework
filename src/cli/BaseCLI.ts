@@ -130,7 +130,9 @@ const logger = getLogger("BaseCLI");
  */
 export default class BaseCLI implements CLI {
   readonly #cliConfig: CLIConfig;
-  readonly #options: Required<Omit<BaseCLIFeatureOptions, "scriptSourceReader">> &
+  readonly #options: Required<
+    Omit<BaseCLIFeatureOptions, "scriptSourceReader">
+  > &
     Pick<BaseCLIFeatureOptions, "scriptSourceReader">;
   readonly #keyReader: KeyReader | undefined;
   readonly #stderrTerminal: Terminal;
@@ -162,7 +164,10 @@ export default class BaseCLI implements CLI {
         `Invalid CLI name starting with a digit or dash provided: '${cliConfig.name}'`,
       );
     }
-    if (cliConfig.description !== undefined && cliConfig.description.length === 0) {
+    if (
+      cliConfig.description !== undefined &&
+      cliConfig.description.length === 0
+    ) {
       throw new Error("Invalid empty CLI description provided");
     }
     if (cliConfig.version !== undefined && cliConfig.version.length === 0) {
@@ -185,16 +190,29 @@ export default class BaseCLI implements CLI {
       restartAfterAutoUpgrade: false,
       upgradeMessageLines: () => [],
       pluginServiceEnabled: false,
-      pluginServiceRemoteConfig: { name: "", registryUrl: "", packageJsonNamespace: "" },
-      pluginServiceLocalConfig: { nodeModulesPath: "", packageJsonNamespace: "" },
+      pluginServiceRemoteConfig: {
+        name: "",
+        registryUrl: "",
+        packageJsonNamespace: "",
+      },
+      pluginServiceLocalConfig: {
+        nodeModulesPath: "",
+        packageJsonNamespace: "",
+      },
       pluginCommandsFactory: () => [new PluginGroupCommand()],
       replCommandEnabled: false,
       scriptCommandEnabled: false,
       validateAllCommands: false,
       promptingEnabled: true,
       helpCommandsFactory: (commandRegistry, includeEnvVars) => ({
-        subCommand: new MultiCommandCliHelpSubCommand(includeEnvVars, commandRegistry),
-        globalCommand: new MultiCommandCliHelpGlobalCommand(includeEnvVars, commandRegistry),
+        subCommand: new MultiCommandCliHelpSubCommand(
+          includeEnvVars,
+          commandRegistry,
+        ),
+        globalCommand: new MultiCommandCliHelpGlobalCommand(
+          includeEnvVars,
+          commandRegistry,
+        ),
       }),
       ...options,
     };
@@ -220,7 +238,9 @@ export default class BaseCLI implements CLI {
       stderr: stderrTerminal.isTty(),
     });
 
-    this.#startupServiceProvider = new StartupServiceProvider(STARTUP_SERVICE_PRIORITY);
+    this.#startupServiceProvider = new StartupServiceProvider(
+      STARTUP_SERVICE_PRIORITY,
+    );
 
     this.#stdoutTerminal = stdoutTerminal;
     this.#printerService = new DefaultPrinterService(
@@ -277,7 +297,9 @@ export default class BaseCLI implements CLI {
 
   async run(args: ReadonlyArray<string>): Promise<RunResult> {
     if (this.#addedNonModifierCommands.length === 0) {
-      throw new Error("No non-modifier commands added to the CLI, nothing to run!");
+      throw new Error(
+        "No non-modifier commands added to the CLI, nothing to run!",
+      );
     }
 
     if (
@@ -292,7 +314,9 @@ export default class BaseCLI implements CLI {
     }
 
     // create and add core services
-    this.addServiceProvider(new ShutdownServiceProvider(SHUTDOWN_SERVICE_PRIORITY));
+    this.addServiceProvider(
+      new ShutdownServiceProvider(SHUTDOWN_SERVICE_PRIORITY),
+    );
     this.addServiceProvider(this.#startupServiceProvider);
     const canPrompt = this.#context.isTty.stdin && this.#context.isTty.stderr;
 
@@ -305,10 +329,14 @@ export default class BaseCLI implements CLI {
           : undefined,
       ),
     );
-    this.addServiceProvider(new TableGeneratorServiceProvider(TABLE_GENERATOR_SERVICE_PRIORITY));
+    this.addServiceProvider(
+      new TableGeneratorServiceProvider(TABLE_GENERATOR_SERVICE_PRIORITY),
+    );
 
     if (this.#options.promptingEnabled && !canPrompt) {
-      throw new Error("promptingEnabled requires a keyReader and a TTY stderr terminal");
+      throw new Error(
+        "promptingEnabled requires a keyReader and a TTY stderr terminal",
+      );
     }
 
     let prompterService: DefaultPrompterService | undefined;
@@ -334,7 +362,9 @@ export default class BaseCLI implements CLI {
 
     if (this.#options.argumentPrompterServiceEnabled) {
       if (prompterService !== undefined) {
-        const argumentPrompterService = new DefaultArgumentPrompterService(prompterService);
+        const argumentPrompterService = new DefaultArgumentPrompterService(
+          prompterService,
+        );
         this.addServiceProvider(
           new ArgumentPrompterServiceProvider(
             ARGUMENT_PROMPTER_SERVICE_PRIORITY,
@@ -351,7 +381,10 @@ export default class BaseCLI implements CLI {
     if (this.#options.imagePrinterServiceEnabled) {
       if (this.#stdoutTerminal.isTty()) {
         this.addServiceProvider(
-          new ImagePrinterServiceProvider(IMAGE_PRINTER_SERVICE_PRIORITY, this.#stdoutTerminal),
+          new ImagePrinterServiceProvider(
+            IMAGE_PRINTER_SERVICE_PRIORITY,
+            this.#stdoutTerminal,
+          ),
         );
       } else {
         logger.debug(
@@ -362,7 +395,10 @@ export default class BaseCLI implements CLI {
 
     // The plugin service routes package manager output through SpawnService so that it is
     // quoted, marked and cleared on success; enabling plugins therefore also enables spawning.
-    if (this.#options.spawnServiceEnabled || this.#options.pluginServiceEnabled) {
+    if (
+      this.#options.spawnServiceEnabled ||
+      this.#options.pluginServiceEnabled
+    ) {
       this.addServiceProvider(new SpawnServiceProvider(SPAWN_SERVICE_PRIORITY));
     }
 
@@ -408,9 +444,14 @@ export default class BaseCLI implements CLI {
       );
     }
 
-    if (this.#options.replCommandEnabled || this.#options.scriptCommandEnabled) {
+    if (
+      this.#options.replCommandEnabled ||
+      this.#options.scriptCommandEnabled
+    ) {
       if (this.#options.pluginServiceEnabled) {
-        registerInstallDirResolver(this.#options.pluginServiceLocalConfig.nodeModulesPath);
+        registerInstallDirResolver(
+          this.#options.pluginServiceLocalConfig.nodeModulesPath,
+        );
       }
       if (this.#options.replCommandEnabled) {
         this.#commandRegistry.addCommand(new ReplSubCommand());
@@ -446,7 +487,10 @@ export default class BaseCLI implements CLI {
       const serviceInfo = await serviceProvider.getServiceInfo(this.#cliConfig);
 
       if (serviceInfo.service) {
-        this.#context.addServiceInstance(serviceProvider.serviceId, serviceInfo.service);
+        this.#context.addServiceInstance(
+          serviceProvider.serviceId,
+          serviceInfo.service,
+        );
       }
 
       serviceInfo.commands.forEach((command) => {
@@ -462,7 +506,10 @@ export default class BaseCLI implements CLI {
         ),
       );
       this.addStartupTask(
-        createAutoUpgradeStartupTask(upgradeServiceProvider, AUTO_UPGRADE_STARTUP_TASK_PRIORITY),
+        createAutoUpgradeStartupTask(
+          upgradeServiceProvider,
+          AUTO_UPGRADE_STARTUP_TASK_PRIORITY,
+        ),
       );
     }
 
@@ -538,7 +585,8 @@ export default class BaseCLI implements CLI {
       } else if (runResult.runState === RunState.PARSE_ERROR) {
         if (
           runResult.command !== undefined &&
-          (isSubCommand(runResult.command) || isGlobalCommand(runResult.command))
+          (isSubCommand(runResult.command) ||
+            isGlobalCommand(runResult.command))
         ) {
           // print help on specific command
           await helpSubCommand.execute(this.#context, {
@@ -551,7 +599,10 @@ export default class BaseCLI implements CLI {
       }
       return runResult;
     } catch (error) {
-      if (shutdownState.shutdownRequested || (error as Error).message === "Interrupted") {
+      if (
+        shutdownState.shutdownRequested ||
+        (error as Error).message === "Interrupted"
+      ) {
         return { runState: RunState.INTERRUPTED };
       }
       await printRuntimeError(this.#context, error as Error);

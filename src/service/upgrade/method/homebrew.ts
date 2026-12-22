@@ -16,14 +16,19 @@ import {
 
 // `brew list --versions <formula>` prints the formula name followed by one or more installed
 // versions, each optionally prefixed with "v" and optionally suffixed with a "_N" revision.
-export function parseBrewInstalledVersions(output: string, formula: string): SemVer[] {
+export function parseBrewInstalledVersions(
+  output: string,
+  formula: string,
+): SemVer[] {
   const tokens = output.trim().split(/\s+/).filter(Boolean);
   if (tokens[0] === formula) {
     tokens.shift();
   }
   const versions: SemVer[] = [];
   for (const token of tokens) {
-    const version = semver.coerce(token.replace(/^v/i, "").replace(/_\d+$/, ""));
+    const version = semver.coerce(
+      token.replace(/^v/i, "").replace(/_\d+$/, ""),
+    );
     if (version) {
       versions.push(version);
     }
@@ -55,7 +60,13 @@ export function resolveHomebrewOptExecutable(
     return undefined;
   }
   const prefix = realExecutable.slice(0, cellarIndex);
-  const executable = join(prefix, "opt", formula, "bin", basename(realExecutable));
+  const executable = join(
+    prefix,
+    "opt",
+    formula,
+    "bin",
+    basename(realExecutable),
+  );
   return existsSync(executable) ? executable : undefined;
 }
 
@@ -66,10 +77,13 @@ export async function isHomebrewInstalled(
   if (!spawnService || !location) {
     return false;
   }
-  const result = await spawnService.spawn(["brew", "list", "--versions", location.formula], {
-    mode: "ignore",
-    longRunning: false,
-  });
+  const result = await spawnService.spawn(
+    ["brew", "list", "--versions", location.formula],
+    {
+      mode: "ignore",
+      longRunning: false,
+    },
+  );
   return result.ok;
 }
 
@@ -105,14 +119,18 @@ export async function getLatestHomebrewVersion(
     if (!version) {
       return {
         ok: false,
-        error: new Error(`Could not parse version from homebrew formula ${tap}/${formula}`),
+        error: new Error(
+          `Could not parse version from homebrew formula ${tap}/${formula}`,
+        ),
       };
     }
     return { ok: true, version };
   } catch (error) {
     return {
       ok: false,
-      error: new Error(`Failed to fetch homebrew formula for ${tap}/${formula}: ${error}`),
+      error: new Error(
+        `Failed to fetch homebrew formula for ${tap}/${formula}: ${error}`,
+      ),
     };
   }
 }
@@ -127,9 +145,14 @@ export async function upgradeViaHomebrew(
   expectedVersion: string,
 ): Promise<void> {
   const { tap, formula } = location;
-  const updateResult = await spawnQuoted(spawnService, printerService, ["brew", "update"]);
+  const updateResult = await spawnQuoted(spawnService, printerService, [
+    "brew",
+    "update",
+  ]);
   if (!updateResult.ok) {
-    throw new Error(`brew update failed: ${describeSpawnFailure(updateResult)}`);
+    throw new Error(
+      `brew update failed: ${describeSpawnFailure(updateResult)}`,
+    );
   }
   const result = await spawnQuoted(spawnService, printerService, [
     "brew",
@@ -141,16 +164,20 @@ export async function upgradeViaHomebrew(
   }
 
   const lines: string[] = [];
-  const listResult = await spawnService.spawn(["brew", "list", "--versions", formula], {
-    mode: "wrapped",
-    longRunning: false,
-    onOutput: (line) => lines.push(line),
-  });
+  const listResult = await spawnService.spawn(
+    ["brew", "list", "--versions", formula],
+    {
+      mode: "wrapped",
+      longRunning: false,
+      onOutput: (line) => lines.push(line),
+    },
+  );
   const installed = lines.join(" ").trim();
   const expected = semver.coerce(expectedVersion);
-  const isExpectedInstalled = parseBrewInstalledVersions(installed, formula).some(
-    (version) => expected !== null && semver.eq(version, expected),
-  );
+  const isExpectedInstalled = parseBrewInstalledVersions(
+    installed,
+    formula,
+  ).some((version) => expected !== null && semver.eq(version, expected));
   if (!listResult.ok || !isExpectedInstalled) {
     throw new Error(
       `brew upgrade completed but version ${expectedVersion} is not installed (installed: ${installed || "unknown"})`,

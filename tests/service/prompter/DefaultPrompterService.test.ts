@@ -158,13 +158,21 @@ function createService(
 } {
   const terminal = new MockTerminal();
   const config = { ...DEFAULT_PROMPTER_CONFIG, ...configOverrides };
-  const service = new DefaultPrompterService(config, terminal, keyReader, getMockPrinterService());
+  const service = new DefaultPrompterService(
+    config,
+    terminal,
+    keyReader,
+    getMockPrinterService(),
+  );
   return { service, terminal };
 }
 
 const SSH_ENV_KEYS = ["SSH_CONNECTION", "SSH_CLIENT", "SSH_TTY"] as const;
 
-function withSshEnvOverride<T>(overrides: Record<string, string | undefined>, fn: () => T): T {
+function withSshEnvOverride<T>(
+  overrides: Record<string, string | undefined>,
+  fn: () => T,
+): T {
   const saved = SSH_ENV_KEYS.map((k) => process.env[k]);
   SSH_ENV_KEYS.forEach((k) => {
     if (k in overrides) {
@@ -335,7 +343,9 @@ describe("DefaultPrompterService tests", () => {
       promptText: "Enter text",
       type: PromptType.TEXT,
       defaultOption: { displayValue: "", returnedValue: "" },
-      options: [{ displayValue: "test", returnedValue: "", validate: () => "invalid" }],
+      options: [
+        { displayValue: "test", returnedValue: "", validate: () => "invalid" },
+      ],
     });
 
     expect(result.value).toEqual("");
@@ -502,7 +512,9 @@ describe("DefaultPrompterService tests", () => {
 
       expect(terminal.buffer).toContain("Login at:");
       expect(terminal.buffer).toContain("https://example.com/login");
-      expect(terminal.buffer).toContain("Press ENTER to open in the browser...");
+      expect(terminal.buffer).toContain(
+        "Press ENTER to open in the browser...",
+      );
       expect(terminal.buffer).toContain("Open browser to login");
     }));
 
@@ -531,7 +543,9 @@ describe("DefaultPrompterService tests", () => {
 
       expect(result.name).toEqual("login");
       expect(result.value).toEqual("https://example.com/login");
-      expect(terminal.buffer).toContain("Failed to open URL: browser not found");
+      expect(terminal.buffer).toContain(
+        "Failed to open URL: browser not found",
+      );
     }));
 
   test("OPEN_URL with promptEnabled=false and defaultOption returns default", async () => {
@@ -580,38 +594,43 @@ describe("DefaultPrompterService tests", () => {
   });
 
   test("OPEN_URL in SSH session shows copy message and skips openUrl", () =>
-    withSshEnvOverride({ SSH_CONNECTION: "192.168.1.1 12345 192.168.1.2 22" }, async () => {
-      const keyReader = new MockKeyReader();
-      keyReader.addKeys({ specialKey: SpecialKey.ENTER });
-      let openUrlCalled = false;
-      const mockOpenUrl = (_url: string): Promise<void> => {
-        openUrlCalled = true;
-        return Promise.resolve();
-      };
-      const { service, terminal } = createService(keyReader, {
-        openUrl: mockOpenUrl,
-      });
+    withSshEnvOverride(
+      { SSH_CONNECTION: "192.168.1.1 12345 192.168.1.2 22" },
+      async () => {
+        const keyReader = new MockKeyReader();
+        keyReader.addKeys({ specialKey: SpecialKey.ENTER });
+        let openUrlCalled = false;
+        const mockOpenUrl = (_url: string): Promise<void> => {
+          openUrlCalled = true;
+          return Promise.resolve();
+        };
+        const { service, terminal } = createService(keyReader, {
+          openUrl: mockOpenUrl,
+        });
 
-      const result = await service.prompt({
-        name: "login",
-        promptText: "Login at:",
-        type: PromptType.OPEN_URL,
-        options: [
-          {
-            displayValue: "Open browser",
-            returnedValue: "https://example.com/login",
-          },
-        ],
-      });
+        const result = await service.prompt({
+          name: "login",
+          promptText: "Login at:",
+          type: PromptType.OPEN_URL,
+          options: [
+            {
+              displayValue: "Open browser",
+              returnedValue: "https://example.com/login",
+            },
+          ],
+        });
 
-      expect(result.name).toEqual("login");
-      expect(result.value).toEqual("https://example.com/login");
-      expect(openUrlCalled).toBe(false);
-      expect(terminal.buffer).toContain(
-        "Copy the URL above and open it in your local browser, then press ENTER to continue...",
-      );
-      expect(terminal.buffer).not.toContain("Press ENTER to open in the browser...");
-    }));
+        expect(result.name).toEqual("login");
+        expect(result.value).toEqual("https://example.com/login");
+        expect(openUrlCalled).toBe(false);
+        expect(terminal.buffer).toContain(
+          "Copy the URL above and open it in your local browser, then press ENTER to continue...",
+        );
+        expect(terminal.buffer).not.toContain(
+          "Press ENTER to open in the browser...",
+        );
+      },
+    ));
 
   test("OPEN_URL outside SSH session shows open message", () =>
     withoutSshEnv(async () => {
@@ -639,11 +658,16 @@ describe("DefaultPrompterService tests", () => {
       });
 
       expect(openUrlCalled).toBe(true);
-      expect(terminal.buffer).toContain("Press ENTER to open in the browser...");
+      expect(terminal.buffer).toContain(
+        "Press ENTER to open in the browser...",
+      );
     }));
 });
 
-function getMockShutdownService(): { shutdownService: ShutdownService; interrupts: number[] } {
+function getMockShutdownService(): {
+  shutdownService: ShutdownService;
+  interrupts: number[];
+} {
   const interrupts: number[] = [];
   return {
     shutdownService: {
@@ -663,7 +687,8 @@ function getMockSpawnService(result: SpawnResult): {
   spawnService: SpawnService;
   calls: { command: ReadonlyArray<string>; options?: SpawnOptions }[];
 } {
-  const calls: { command: ReadonlyArray<string>; options?: SpawnOptions }[] = [];
+  const calls: { command: ReadonlyArray<string>; options?: SpawnOptions }[] =
+    [];
   return {
     spawnService: {
       spawn: (command, options) => {
@@ -698,14 +723,24 @@ const URL_PROMPT = {
   name: "login",
   promptText: "Login at:",
   type: PromptType.OPEN_URL,
-  options: [{ displayValue: "Open browser", returnedValue: "https://example.com/login" }],
+  options: [
+    {
+      displayValue: "Open browser",
+      returnedValue: "https://example.com/login",
+    },
+  ],
 };
 
 describe("DefaultPrompterService context services", () => {
   const interruptPrompts = [
     {
       name: "TEXT",
-      prompt: { name: "t", promptText: "Text:", type: PromptType.TEXT, options: [] },
+      prompt: {
+        name: "t",
+        promptText: "Text:",
+        type: PromptType.TEXT,
+        options: [],
+      },
     },
     {
       name: "SINGLE_SELECT",
@@ -745,7 +780,12 @@ describe("DefaultPrompterService context services", () => {
     const { service } = createService(keyReader);
 
     await expect(
-      service.prompt({ name: "t", promptText: "Text:", type: PromptType.TEXT, options: [] }),
+      service.prompt({
+        name: "t",
+        promptText: "Text:",
+        type: PromptType.TEXT,
+        options: [],
+      }),
     ).rejects.toThrow("Interrupted");
   });
 
@@ -753,8 +793,14 @@ describe("DefaultPrompterService context services", () => {
     withoutSshEnv(async () => {
       const keyReader = new MockKeyReader();
       keyReader.addKeys({ specialKey: SpecialKey.ENTER });
-      const { spawnService, calls } = getMockSpawnService({ ok: true, exitCode: 0 });
-      const { service, terminal } = createServiceWithContext(keyReader, spawnService);
+      const { spawnService, calls } = getMockSpawnService({
+        ok: true,
+        exitCode: 0,
+      });
+      const { service, terminal } = createServiceWithContext(
+        keyReader,
+        spawnService,
+      );
 
       const result = await service.prompt(URL_PROMPT);
 
@@ -762,7 +808,9 @@ describe("DefaultPrompterService context services", () => {
       expect(calls.length).toEqual(1);
       expect(calls[0]!.command).toContain("https://example.com/login");
       expect(calls[0]!.options).toEqual({ mode: "ignore", longRunning: false });
-      expect(terminal.buffer).toContain("Press ENTER to open in the browser...");
+      expect(terminal.buffer).toContain(
+        "Press ENTER to open in the browser...",
+      );
     }));
 
   test("OPEN_URL without SpawnService or openUrl shows copy message", () =>
@@ -783,7 +831,11 @@ describe("DefaultPrompterService context services", () => {
 describe("getOpenCommand", () => {
   test("uses a native opener on Windows without cmd.exe", () => {
     const url = "https://example.com/?a=1&b=2";
-    expect(getOpenCommand("win32", url)).toEqual(["rundll32", "url.dll,FileProtocolHandler", url]);
+    expect(getOpenCommand("win32", url)).toEqual([
+      "rundll32",
+      "url.dll,FileProtocolHandler",
+      url,
+    ]);
   });
 
   test("uses open on macOS and xdg-open elsewhere", () => {
@@ -800,42 +852,55 @@ describe("getOpenCommand", () => {
 
 describe("defaultOpenUrl", () => {
   test("spawns the platform opener with stream output ignored and no long-running mode", async () => {
-    const { spawnService, calls } = getMockSpawnService({ ok: true, exitCode: 0 });
+    const { spawnService, calls } = getMockSpawnService({
+      ok: true,
+      exitCode: 0,
+    });
 
     await defaultOpenUrl(spawnService, "https://example.com");
 
-    expect(calls[0]!.command[calls[0]!.command.length - 1]).toEqual("https://example.com/");
+    expect(calls[0]!.command[calls[0]!.command.length - 1]).toEqual(
+      "https://example.com/",
+    );
     expect(calls[0]!.options).toEqual({ mode: "ignore", longRunning: false });
   });
 
   test("rejects unsupported protocols without spawning", async () => {
-    const { spawnService, calls } = getMockSpawnService({ ok: true, exitCode: 0 });
+    const { spawnService, calls } = getMockSpawnService({
+      ok: true,
+      exitCode: 0,
+    });
 
-    await expect(defaultOpenUrl(spawnService, "file:///etc/passwd")).rejects.toThrow(
-      "Unsupported URL protocol: file:",
-    );
+    await expect(
+      defaultOpenUrl(spawnService, "file:///etc/passwd"),
+    ).rejects.toThrow("Unsupported URL protocol: file:");
     expect(calls.length).toEqual(0);
   });
 
   test("throws the launch error", async () => {
-    const { spawnService } = getMockSpawnService({ ok: false, error: new Error("not found") });
+    const { spawnService } = getMockSpawnService({
+      ok: false,
+      error: new Error("not found"),
+    });
 
-    await expect(defaultOpenUrl(spawnService, "https://example.com")).rejects.toThrow("not found");
+    await expect(
+      defaultOpenUrl(spawnService, "https://example.com"),
+    ).rejects.toThrow("not found");
   });
 
   test("throws on a non-zero exit code", async () => {
     const { spawnService } = getMockSpawnService({ ok: false, exitCode: 3 });
 
-    await expect(defaultOpenUrl(spawnService, "https://example.com")).rejects.toThrow(
-      "Failed to open URL (exit code 3)",
-    );
+    await expect(
+      defaultOpenUrl(spawnService, "https://example.com"),
+    ).rejects.toThrow("Failed to open URL (exit code 3)");
   });
 
   test("throws when the opener times out", async () => {
     const { spawnService } = getMockSpawnService({ ok: false, timedOut: true });
 
-    await expect(defaultOpenUrl(spawnService, "https://example.com")).rejects.toThrow(
-      "Failed to open URL (exit code unknown)",
-    );
+    await expect(
+      defaultOpenUrl(spawnService, "https://example.com"),
+    ).rejects.toThrow("Failed to open URL (exit code unknown)");
   });
 });

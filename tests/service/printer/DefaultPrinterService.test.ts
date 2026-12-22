@@ -51,9 +51,10 @@ describe("DefaultPrinterService tests", () => {
     expectBytesEquals(
       dummyStderr.getString(),
       new Uint8Array([
-        27, 91, 51, 56, 59, 50, 59, 49, 51, 49, 59, 49, 52, 56, 59, 49, 53, 48, 109, 104, 101, 108,
-        108, 111, 32, 27, 91, 51, 56, 59, 50, 59, 51, 56, 59, 49, 51, 57, 59, 50, 49, 48, 109, 119,
-        111, 114, 108, 100, 27, 91, 51, 57, 109, 27, 91, 51, 57, 109,
+        27, 91, 51, 56, 59, 50, 59, 49, 51, 49, 59, 49, 52, 56, 59, 49, 53, 48,
+        109, 104, 101, 108, 108, 111, 32, 27, 91, 51, 56, 59, 50, 59, 51, 56,
+        59, 49, 51, 57, 59, 50, 49, 48, 109, 119, 111, 114, 108, 100, 27, 91,
+        51, 57, 109, 27, 91, 51, 57, 109,
       ]),
     );
   });
@@ -75,9 +76,9 @@ describe("DefaultPrinterService tests", () => {
     expectBytesEquals(
       dummyStderr.getString(),
       new Uint8Array([
-        27, 91, 51, 56, 59, 50, 59, 49, 48, 49, 59, 49, 50, 51, 59, 49, 51, 49, 109, 27, 91, 51, 56,
-        59, 50, 59, 48, 59, 48, 59, 48, 109, 104, 101, 108, 108, 111, 27, 91, 51, 57, 109, 27, 91,
-        51, 57, 109,
+        27, 91, 51, 56, 59, 50, 59, 49, 48, 49, 59, 49, 50, 51, 59, 49, 51, 49,
+        109, 27, 91, 51, 56, 59, 50, 59, 48, 59, 48, 59, 48, 109, 104, 101, 108,
+        108, 111, 27, 91, 51, 57, 109, 27, 91, 51, 57, 109,
       ]),
     );
   });
@@ -96,8 +97,12 @@ describe("DefaultPrinterService tests", () => {
     );
     printerService.colorEnabled = true;
 
-    expect(() => printerService.color("hello", "foo")).toThrow("Invalid color: foo");
-    expect(() => printerService.color("hello", "0x0")).toThrow("Invalid color: 0x0");
+    expect(() => printerService.color("hello", "foo")).toThrow(
+      "Invalid color: foo",
+    );
+    expect(() => printerService.color("hello", "0x0")).toThrow(
+      "Invalid color: 0x0",
+    );
   });
 
   test("stdout writable accessible", async () => {
@@ -185,7 +190,10 @@ describe("DefaultPrinterService tests", () => {
     await printerService.info("hello info 2\n");
     await printerService.warn("hello warn 2\n");
 
-    expectStringEquals(dummyStderr.getString(), "hello info 1\nhello warn 1\nhello warn 2\n");
+    expectStringEquals(
+      dummyStderr.getString(),
+      "hello info 1\nhello warn 1\nhello warn 2\n",
+    );
 
     await printerService.setLevel(Level.DEBUG);
 
@@ -266,8 +274,9 @@ describe("DefaultPrinterService tests", () => {
     expectBytesEquals(
       dummyStderr.getString(),
       new Uint8Array([
-        27, 91, 63, 50, 53, 108, 27, 91, 50, 75, 27, 91, 71, 226, 160, 139, 32, 104, 101, 108, 108,
-        111, 32, 119, 111, 114, 108, 100, 27, 91, 50, 75, 27, 91, 71, 27, 91, 63, 50, 53, 104,
+        27, 91, 63, 50, 53, 108, 27, 91, 50, 75, 27, 91, 71, 226, 160, 139, 32,
+        104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100, 27, 91, 50, 75,
+        27, 91, 71, 27, 91, 63, 50, 53, 104,
       ]),
     );
   });
@@ -488,8 +497,13 @@ describe("DefaultPrinterService tests", () => {
       new TtyTerminal(dummyStderr.writeStream),
       new TtyStyler(3),
     );
-    const result = printerService.hyperlink("click here", "https://example.com");
-    expect(result).toEqual("\x1b]8;;\x68ttps://example.com\x07click here\x1b]8;;\x07");
+    const result = printerService.hyperlink(
+      "click here",
+      "https://example.com",
+    );
+    expect(result).toEqual(
+      "\x1b]8;;\x68ttps://example.com\x07click here\x1b]8;;\x07",
+    );
   });
 
   test("hyperlink with hyperlinksEnabled false returns url", () => {
@@ -505,7 +519,10 @@ describe("DefaultPrinterService tests", () => {
       new TtyStyler(3),
     );
     printerService.hyperlinksEnabled = false;
-    const result = printerService.hyperlink("click here", "https://example.com");
+    const result = printerService.hyperlink(
+      "click here",
+      "https://example.com",
+    );
     expect(result).toEqual("click here: https://example.com");
   });
 
@@ -587,7 +604,10 @@ describe("DefaultPrinterService tests", () => {
     // the quote mark and the quoted content are wrapped in the same truecolor foreground code
     const colorStartIndex = output.indexOf("\x1b[38;2;");
     expect(colorStartIndex).toBeGreaterThanOrEqual(0);
-    const colorStart = output.slice(colorStartIndex, output.indexOf("m", colorStartIndex) + 1);
+    const colorStart = output.slice(
+      colorStartIndex,
+      output.indexOf("m", colorStartIndex) + 1,
+    );
     expect(output.split(colorStart).length - 1).toBeGreaterThanOrEqual(2);
   });
 
@@ -613,7 +633,10 @@ describe("DefaultPrinterService tests", () => {
     await printerService.info("outer2\n");
     printerService.endQuote();
 
-    expectStringEquals(dummyStderr.getString(), "┐ outer1\n├┐ inner1\n│ │ inner2\n│ outer2\n");
+    expectStringEquals(
+      dummyStderr.getString(),
+      "┐ outer1\n├┐ inner1\n│ │ inner2\n│ outer2\n",
+    );
   });
 
   test("startQuote/endQuote does not affect print() (stdout)", async () => {
@@ -690,7 +713,9 @@ describe("DefaultPrinterService tests", () => {
     );
 
     printerService.startMark();
-    expect(() => printerService.startMark()).toThrow("startMark() called while already marking");
+    expect(() => printerService.startMark()).toThrow(
+      "startMark() called while already marking",
+    );
   });
 
   test("endMark() without startMark() throws", () => {
@@ -789,7 +814,9 @@ describe("DefaultPrinterService tests", () => {
     );
 
     printerService.startMark();
-    expect(() => printerService.startMark()).toThrow("startMark() called while already marking");
+    expect(() => printerService.startMark()).toThrow(
+      "startMark() called while already marking",
+    );
   });
 
   test("showSpinner() no-ops when stderr is not a TTY", async () => {
@@ -823,7 +850,11 @@ describe("DefaultPrinterService tests", () => {
       new TtyStyler(3),
     );
 
-    const handle = await printerService.showProgressBar({ message: "foo", total: 100, current: 0 });
+    const handle = await printerService.showProgressBar({
+      message: "foo",
+      total: 100,
+      current: 0,
+    });
 
     expect(handle).toEqual(-1);
     expectStringEquals(dummyStderr.getString(), "");
@@ -896,7 +927,9 @@ describe("DefaultPrinterService tests", () => {
     printerService.endMark();
     printerService.discardMark();
 
-    expect(dummyStderr.getString()).toEqual("preceding line1\npreceding line2\nmarked line1\n");
+    expect(dummyStderr.getString()).toEqual(
+      "preceding line1\npreceding line2\nmarked line1\n",
+    );
   });
 
   test("discardMark() without startMark() throws", () => {

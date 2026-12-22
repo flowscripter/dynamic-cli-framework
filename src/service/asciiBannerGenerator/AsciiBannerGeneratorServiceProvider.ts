@@ -1,4 +1,7 @@
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import type { AsciiBannerGeneratorService } from "@flowscripter/dynamic-cli-framework-api";
 import { ASCII_BANNER_GENERATOR_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
@@ -20,7 +23,8 @@ export default class AsciiBannerGeneratorServiceProvider implements ServiceProvi
    */
   public constructor(servicePriority: number) {
     this.servicePriority = servicePriority;
-    this.#asciiBannerGeneratorService = new DefaultAsciiBannerGeneratorService();
+    this.#asciiBannerGeneratorService =
+      new DefaultAsciiBannerGeneratorService();
   }
 
   public getServiceInfo(_cliConfig: CLIConfig): Promise<ServiceInfo> {

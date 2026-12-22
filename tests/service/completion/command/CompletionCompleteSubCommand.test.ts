@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { CompletionCompleteSubCommand } from "../../../../src/service/completion/command/CompletionCompleteSubCommand.ts";
-import type { CompletionService, PrinterService } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  CompletionService,
+  PrinterService,
+} from "@flowscripter/dynamic-cli-framework-api";
 import {
   COMPLETION_SERVICE_ID,
   PRINTER_SERVICE_ID,
@@ -9,7 +12,10 @@ import {
 import DefaultContext from "../../../../src/runtime/DefaultContext.ts";
 import { getCLIConfig } from "../../../fixtures/CLIConfig.ts";
 
-function getContext(completionService: CompletionService, printed: string[]): DefaultContext {
+function getContext(
+  completionService: CompletionService,
+  printed: string[],
+): DefaultContext {
   const context = new DefaultContext(getCLIConfig());
   context.addServiceInstance(COMPLETION_SERVICE_ID, completionService);
   context.addServiceInstance(PRINTER_SERVICE_ID, {
@@ -31,13 +37,18 @@ function getContext(completionService: CompletionService, printed: string[]): De
 
 function getMockCompletionService(): CompletionService {
   return {
-    parseCompletionContext: (_shellType, args) => ({ line: args.join(" "), cursorPosition: 7 }),
+    parseCompletionContext: (_shellType, args) => ({
+      line: args.join(" "),
+      cursorPosition: 7,
+    }),
     generateCompletions: (_shellType, line, cursorPosition) =>
       Promise.resolve([{ value: `${line}@${cursorPosition}` }]),
-    getBootstrapScript: (shellType, cliName) => `bootstrap ${shellType} ${cliName}`,
+    getBootstrapScript: (shellType, cliName) =>
+      `bootstrap ${shellType} ${cliName}`,
     getDefaultConfigPath: () => "unused",
     validateShellEnvironment: () => Promise.resolve(true),
-    formatCompletions: (_shellType, completions) => completions.map((c) => c.value).join("\n"),
+    formatCompletions: (_shellType, completions) =>
+      completions.map((c) => c.value).join("\n"),
   };
 }
 

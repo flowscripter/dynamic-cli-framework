@@ -19,7 +19,8 @@ describe("ConfigCommand tests", () => {
     const configProvider = new ConfigurationServiceProvider(90, false, true);
     const cliConfig = getCLIConfig();
     const context = new DefaultContext(cliConfig);
-    const { service: configurationService } = await configProvider.getServiceInfo(cliConfig);
+    const { service: configurationService } =
+      await configProvider.getServiceInfo(cliConfig);
     context.addServiceInstance(CONFIGURATION_SERVICE_ID, configurationService!);
 
     const command = new ConfigCommand(90);

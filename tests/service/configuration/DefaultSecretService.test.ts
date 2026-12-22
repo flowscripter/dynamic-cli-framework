@@ -15,12 +15,20 @@ describe("DefaultSecretService tests", () => {
 
   beforeEach(() => {
     mockApi = createMockSecretsApi();
-    service = new DefaultSecretService("my-test-cli", ["command", "test"], mockApi);
+    service = new DefaultSecretService(
+      "my-test-cli",
+      ["command", "test"],
+      mockApi,
+    );
   });
 
   test("Constructor sanitizes service name and scope", async () => {
     const api = createMockSecretsApi();
-    const s = new DefaultSecretService("my-cool-cli!", ["command", "test"], api);
+    const s = new DefaultSecretService(
+      "my-cool-cli!",
+      ["command", "test"],
+      api,
+    );
     await s.setSecret("key", "value");
     expect(api.set).toHaveBeenCalledWith({
       service: "my_cool_cli_",
@@ -31,9 +39,9 @@ describe("DefaultSecretService tests", () => {
 
   test("Constructor throws if sanitized service name exceeds 255 chars", () => {
     const api = createMockSecretsApi();
-    expect(() => new DefaultSecretService("a".repeat(256), ["command", "test"], api)).toThrow(
-      "exceeds 255 characters",
-    );
+    expect(
+      () => new DefaultSecretService("a".repeat(256), ["command", "test"], api),
+    ).toThrow("exceeds 255 characters");
   });
 
   test("setSecret constructs correct name and returns it", async () => {
@@ -52,7 +60,11 @@ describe("DefaultSecretService tests", () => {
   });
 
   test("setSecret sanitizes scope and key", async () => {
-    const commandService = new DefaultSecretService("my-test-cli", ["command", "my-cmd"], mockApi);
+    const commandService = new DefaultSecretService(
+      "my-test-cli",
+      ["command", "my-cmd"],
+      mockApi,
+    );
     const name = await commandService.setSecret("my-key!", "value");
     expect(name).toEqual("command_Zmy_2D_cmd_Zmy_2D_key_21_");
     expect(mockApi.set).toHaveBeenCalledWith({
@@ -69,7 +81,9 @@ describe("DefaultSecretService tests", () => {
   });
 
   test("setSecret throws if value exceeds 2047 bytes", async () => {
-    await expect(service.setSecret("key", "a".repeat(2048))).rejects.toThrow("exceeds 2047 bytes");
+    await expect(service.setSecret("key", "a".repeat(2048))).rejects.toThrow(
+      "exceeds 2047 bytes",
+    );
   });
 
   test("getSecret delegates to secrets API", async () => {
@@ -117,8 +131,16 @@ describe("DefaultSecretService tests", () => {
   });
 
   test("two instances with different scopes never share a secret name", async () => {
-    const commandService = new DefaultSecretService("my-test-cli", ["command", "cmd1"], mockApi);
-    const serviceService = new DefaultSecretService("my-test-cli", ["service", "svc1"], mockApi);
+    const commandService = new DefaultSecretService(
+      "my-test-cli",
+      ["command", "cmd1"],
+      mockApi,
+    );
+    const serviceService = new DefaultSecretService(
+      "my-test-cli",
+      ["service", "svc1"],
+      mockApi,
+    );
 
     const name1 = await commandService.setSecret("key", "value1");
     expect(name1).toEqual("command_Zcmd1_Zkey");
@@ -129,11 +151,22 @@ describe("DefaultSecretService tests", () => {
 
   test("names never collide across differently delimited scopes and keys", () => {
     const names = [
-      new DefaultSecretService("cli", ["command", "a"], mockApi).secretName("b_c"),
-      new DefaultSecretService("cli", ["command", "a_b"], mockApi).secretName("c"),
-      new DefaultSecretService("cli", ["command", "a-b"], mockApi).secretName("c"),
-      new DefaultSecretService("cli", ["command", "a"], mockApi).secretName(["b", "c"]),
-      new DefaultSecretService("cli", ["command", "a"], mockApi).secretName("b.c"),
+      new DefaultSecretService("cli", ["command", "a"], mockApi).secretName(
+        "b_c",
+      ),
+      new DefaultSecretService("cli", ["command", "a_b"], mockApi).secretName(
+        "c",
+      ),
+      new DefaultSecretService("cli", ["command", "a-b"], mockApi).secretName(
+        "c",
+      ),
+      new DefaultSecretService("cli", ["command", "a"], mockApi).secretName([
+        "b",
+        "c",
+      ]),
+      new DefaultSecretService("cli", ["command", "a"], mockApi).secretName(
+        "b.c",
+      ),
     ];
     expect(new Set(names).size).toBe(names.length);
   });

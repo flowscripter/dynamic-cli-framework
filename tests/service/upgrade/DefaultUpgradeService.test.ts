@@ -34,9 +34,15 @@ function getCLIConfig(name?: string): CLIConfig {
   return { ...getFixtureCLIConfig(name), version: "1.0.0" };
 }
 
-async function withPlatform(platform: NodeJS.Platform, fn: () => Promise<void>): Promise<void> {
+async function withPlatform(
+  platform: NodeJS.Platform,
+  fn: () => Promise<void>,
+): Promise<void> {
   const original = Object.getOwnPropertyDescriptor(process, "platform")!;
-  Object.defineProperty(process, "platform", { value: platform, configurable: true });
+  Object.defineProperty(process, "platform", {
+    value: platform,
+    configurable: true,
+  });
   try {
     await fn();
   } finally {
@@ -49,9 +55,15 @@ async function withHost<T>(
   arch: NodeJS.Architecture,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const originalPlatform = Object.getOwnPropertyDescriptor(process, "platform")!;
+  const originalPlatform = Object.getOwnPropertyDescriptor(
+    process,
+    "platform",
+  )!;
   const originalArch = Object.getOwnPropertyDescriptor(process, "arch")!;
-  Object.defineProperty(process, "platform", { value: platform, configurable: true });
+  Object.defineProperty(process, "platform", {
+    value: platform,
+    configurable: true,
+  });
   Object.defineProperty(process, "arch", { value: arch, configurable: true });
   try {
     return await fn();
@@ -84,7 +96,9 @@ function setUpgradeServiceDependencies(
   service.setContext(context);
 }
 
-function getConfig(overrides: Partial<UpgradeLocationsConfig> = {}): UpgradeLocationsConfig {
+function getConfig(
+  overrides: Partial<UpgradeLocationsConfig> = {},
+): UpgradeLocationsConfig {
   return {
     supportedPlatforms: [
       { os: SupportedOs.LINUX, arch: SupportedArch.X64 },
@@ -97,7 +111,9 @@ function getConfig(overrides: Partial<UpgradeLocationsConfig> = {}): UpgradeLoca
   };
 }
 
-function getSpawnService(handler: (command: ReadonlyArray<string>) => SpawnResult): SpawnService {
+function getSpawnService(
+  handler: (command: ReadonlyArray<string>) => SpawnResult,
+): SpawnService {
   return {
     spawn: (command) => Promise.resolve(handler(command)),
   };
@@ -121,7 +137,10 @@ function getKeyValueService(): KeyValueService {
 }
 
 function getFetchService(
-  handler: (input: string | URL, options?: FetchOptions) => Response | Promise<Response>,
+  handler: (
+    input: string | URL,
+    options?: FetchOptions,
+  ) => Response | Promise<Response>,
 ): FetchService {
   return {
     fetch: (input, options) => Promise.resolve(handler(input, options)),
@@ -131,15 +150,22 @@ function getFetchService(
 function githubReleaseRedirect(version: string): Response {
   return new Response(null, {
     status: 302,
-    headers: { location: `https://github.com/flowscripter/example-cli/releases/tag/v${version}` },
+    headers: {
+      location: `https://github.com/flowscripter/example-cli/releases/tag/v${version}`,
+    },
   });
 }
 
 describe("DefaultUpgradeService", () => {
   test("describeUpgradeCheckResult surfaces the error message for a failed check", () => {
-    const result: UpgradeCheckResult = { status: "failed", error: new Error("boom") };
+    const result: UpgradeCheckResult = {
+      status: "failed",
+      error: new Error("boom"),
+    };
     expect(JSON.stringify(result)).toEqual('{"status":"failed","error":{}}');
-    expect(describeUpgradeCheckResult(result)).toEqual("Upgrade check result: failed - boom");
+    expect(describeUpgradeCheckResult(result)).toEqual(
+      "Upgrade check result: failed - boom",
+    );
   });
 
   test("describeUpgradeCheckResult JSON-serializes a non-failed result", () => {
@@ -184,7 +210,11 @@ describe("DefaultUpgradeService", () => {
   test("detectInstallMethod falls back to GITHUB_RELEASE when configured and no SpawnService", async () => {
     const service = new DefaultUpgradeService(
       getConfig({
-        githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+        githubRelease: {
+          owner: "flowscripter",
+          repo: "example-cli",
+          assetPattern: "x",
+        },
       }),
       getCLIConfig(),
     );
@@ -195,13 +225,17 @@ describe("DefaultUpgradeService", () => {
 
   test("detectInstallMethod returns undefined when nothing configured", async () => {
     const service = new DefaultUpgradeService(getConfig(), getCLIConfig());
-    expect(await service.detectInstallMethod(SupportedOs.LINUX)).toBeUndefined();
+    expect(
+      await service.detectInstallMethod(SupportedOs.LINUX),
+    ).toBeUndefined();
   });
 
   test("detectInstallMethod detects HOMEBREW via SpawnService", () =>
     withPlatform("darwin", async () => {
       const service = new DefaultUpgradeService(
-        getConfig({ homebrew: { tap: "flowscripter/tap", formula: "example-cli" } }),
+        getConfig({
+          homebrew: { tap: "flowscripter/tap", formula: "example-cli" },
+        }),
         getCLIConfig(),
       );
       setUpgradeServiceDependencies(
@@ -210,16 +244,21 @@ describe("DefaultUpgradeService", () => {
         undefined,
         undefined,
       );
-      expect(await service.detectInstallMethod(SupportedOs.MACOS)).toEqual(InstallMethod.HOMEBREW);
+      expect(await service.detectInstallMethod(SupportedOs.MACOS)).toEqual(
+        InstallMethod.HOMEBREW,
+      );
     }));
 
   test("detectInstallMethod detects HOMEBREW from the running executable's Cellar path, without spawning", () =>
     withPlatform("darwin", async () => {
       const originalExecPath = process.execPath;
-      process.execPath = "/opt/homebrew/Cellar/example-cli/1.0.0/bin/example-cli";
+      process.execPath =
+        "/opt/homebrew/Cellar/example-cli/1.0.0/bin/example-cli";
       try {
         const service = new DefaultUpgradeService(
-          getConfig({ homebrew: { tap: "flowscripter/tap", formula: "example-cli" } }),
+          getConfig({
+            homebrew: { tap: "flowscripter/tap", formula: "example-cli" },
+          }),
           getCLIConfig(),
         );
         // No SpawnService set - a fall-through to `brew list` would throw when detectInstallMethod
@@ -239,7 +278,9 @@ describe("DefaultUpgradeService", () => {
       try {
         let spawnCount = 0;
         const service = new DefaultUpgradeService(
-          getConfig({ homebrew: { tap: "flowscripter/tap", formula: "example-cli" } }),
+          getConfig({
+            homebrew: { tap: "flowscripter/tap", formula: "example-cli" },
+          }),
           getCLIConfig(),
         );
         setUpgradeServiceDependencies(
@@ -271,7 +312,9 @@ describe("DefaultUpgradeService", () => {
       try {
         let spawnCount = 0;
         const service = new DefaultUpgradeService(
-          getConfig({ homebrew: { tap: "flowscripter/tap", formula: "example-cli" } }),
+          getConfig({
+            homebrew: { tap: "flowscripter/tap", formula: "example-cli" },
+          }),
           getCLIConfig(),
         );
         const keyValueService = getKeyValueService();
@@ -304,15 +347,32 @@ describe("DefaultUpgradeService", () => {
       process.execPath = "/usr/local/bin/example-cli";
       try {
         const service = new DefaultUpgradeService(
-          getConfig({ homebrew: { tap: "flowscripter/tap", formula: "example-cli" } }),
+          getConfig({
+            homebrew: { tap: "flowscripter/tap", formula: "example-cli" },
+          }),
           getCLIConfig(),
         );
         const brokenKeyValueService: KeyValueService = {
-          get: () => Promise.reject(new Error("Attempt to access undefined key-value data")),
-          set: () => Promise.reject(new Error("Attempt to access undefined key-value data")),
-          has: () => Promise.reject(new Error("Attempt to access undefined key-value data")),
-          delete: () => Promise.reject(new Error("Attempt to access undefined key-value data")),
-          flush: () => Promise.reject(new Error("Attempt to access undefined key-value data")),
+          get: () =>
+            Promise.reject(
+              new Error("Attempt to access undefined key-value data"),
+            ),
+          set: () =>
+            Promise.reject(
+              new Error("Attempt to access undefined key-value data"),
+            ),
+          has: () =>
+            Promise.reject(
+              new Error("Attempt to access undefined key-value data"),
+            ),
+          delete: () =>
+            Promise.reject(
+              new Error("Attempt to access undefined key-value data"),
+            ),
+          flush: () =>
+            Promise.reject(
+              new Error("Attempt to access undefined key-value data"),
+            ),
         };
         setUpgradeServiceDependencies(
           service,
@@ -349,8 +409,12 @@ describe("DefaultUpgradeService", () => {
         undefined,
         undefined,
       );
-      expect(await service.detectInstallMethod(SupportedOs.MACOS)).toBeUndefined();
-      expect(await service.detectInstallMethod(SupportedOs.WINDOWS)).toBeUndefined();
+      expect(
+        await service.detectInstallMethod(SupportedOs.MACOS),
+      ).toBeUndefined();
+      expect(
+        await service.detectInstallMethod(SupportedOs.WINDOWS),
+      ).toBeUndefined();
     }));
 
   test("detectInstallMethod caches a winget list result so a second call does not spawn again", () =>
@@ -370,8 +434,12 @@ describe("DefaultUpgradeService", () => {
         undefined,
         getKeyValueService(),
       );
-      expect(await service.detectInstallMethod(SupportedOs.WINDOWS)).toEqual(InstallMethod.WINGET);
-      expect(await service.detectInstallMethod(SupportedOs.WINDOWS)).toEqual(InstallMethod.WINGET);
+      expect(await service.detectInstallMethod(SupportedOs.WINDOWS)).toEqual(
+        InstallMethod.WINGET,
+      );
+      expect(await service.detectInstallMethod(SupportedOs.WINDOWS)).toEqual(
+        InstallMethod.WINGET,
+      );
       expect(spawnCount).toEqual(1);
     }));
 
@@ -379,7 +447,11 @@ describe("DefaultUpgradeService", () => {
     let fetchCount = 0;
     const service = new DefaultUpgradeService(
       getConfig({
-        githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+        githubRelease: {
+          owner: "flowscripter",
+          repo: "example-cli",
+          assetPattern: "x",
+        },
       }),
       getCLIConfig(),
     );
@@ -397,14 +469,16 @@ describe("DefaultUpgradeService", () => {
     const first = await withHost("linux", "x64", () =>
       service.checkForUpgrade(InstallMethod.GITHUB_RELEASE),
     );
-    if (first.status !== "checked") throw new Error(`expected "checked", got ${first.status}`);
+    if (first.status !== "checked")
+      throw new Error(`expected "checked", got ${first.status}`);
     expect(first.latestVersion).toEqual("1.1.0");
 
     // Within the TTL - reuses the cached version, no second fetch.
     const second = await withHost("linux", "x64", () =>
       service.checkForUpgrade(InstallMethod.GITHUB_RELEASE),
     );
-    if (second.status !== "checked") throw new Error(`expected "checked", got ${second.status}`);
+    if (second.status !== "checked")
+      throw new Error(`expected "checked", got ${second.status}`);
     expect(second.latestVersion).toEqual("1.1.0");
     expect(fetchCount).toEqual(1);
   });
@@ -413,7 +487,11 @@ describe("DefaultUpgradeService", () => {
     let fetchCount = 0;
     const service = new DefaultUpgradeService(
       getConfig({
-        githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+        githubRelease: {
+          owner: "flowscripter",
+          repo: "example-cli",
+          assetPattern: "x",
+        },
       }),
       getCLIConfig(),
     );
@@ -436,7 +514,8 @@ describe("DefaultUpgradeService", () => {
     const result = await withHost("linux", "x64", () =>
       service.checkForUpgrade(InstallMethod.GITHUB_RELEASE),
     );
-    if (result.status !== "checked") throw new Error(`expected "checked", got ${result.status}`);
+    if (result.status !== "checked")
+      throw new Error(`expected "checked", got ${result.status}`);
     expect(result.latestVersion).toEqual("2.0.0");
     expect(fetchCount).toEqual(1);
   });
@@ -445,16 +524,25 @@ describe("DefaultUpgradeService", () => {
     let fetchCount = 0;
     const service = new DefaultUpgradeService(
       getConfig({
-        githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+        githubRelease: {
+          owner: "flowscripter",
+          repo: "example-cli",
+          assetPattern: "x",
+        },
       }),
       getCLIConfig(),
     );
     const brokenKeyValueService: KeyValueService = {
-      get: () => Promise.reject(new Error("Attempt to access undefined key-value data")),
-      set: () => Promise.reject(new Error("Attempt to access undefined key-value data")),
-      has: () => Promise.reject(new Error("Attempt to access undefined key-value data")),
-      delete: () => Promise.reject(new Error("Attempt to access undefined key-value data")),
-      flush: () => Promise.reject(new Error("Attempt to access undefined key-value data")),
+      get: () =>
+        Promise.reject(new Error("Attempt to access undefined key-value data")),
+      set: () =>
+        Promise.reject(new Error("Attempt to access undefined key-value data")),
+      has: () =>
+        Promise.reject(new Error("Attempt to access undefined key-value data")),
+      delete: () =>
+        Promise.reject(new Error("Attempt to access undefined key-value data")),
+      flush: () =>
+        Promise.reject(new Error("Attempt to access undefined key-value data")),
     };
     setUpgradeServiceDependencies(
       service,
@@ -470,7 +558,8 @@ describe("DefaultUpgradeService", () => {
     const result = await withHost("linux", "x64", () =>
       service.checkForUpgrade(InstallMethod.GITHUB_RELEASE),
     );
-    if (result.status !== "checked") throw new Error(`expected "checked", got ${result.status}`);
+    if (result.status !== "checked")
+      throw new Error(`expected "checked", got ${result.status}`);
     expect(result.latestVersion).toEqual("9.9.9");
     expect(fetchCount).toEqual(1);
   });
@@ -480,20 +569,28 @@ describe("DefaultUpgradeService", () => {
       getConfig({ supportedPlatforms: [] }),
       getCLIConfig(),
     );
-    const result = await withHost("linux", "x64", () => service.checkForUpgrade());
+    const result = await withHost("linux", "x64", () =>
+      service.checkForUpgrade(),
+    );
     expect(result).toEqual({ status: "unsupported" });
   });
 
   test("checkForUpgrade reports unsupported when no install method resolved", async () => {
     const service = new DefaultUpgradeService(getConfig(), getCLIConfig());
-    const result = await withHost("linux", "x64", () => service.checkForUpgrade());
+    const result = await withHost("linux", "x64", () =>
+      service.checkForUpgrade(),
+    );
     expect(result).toEqual({ status: "unsupported" });
   });
 
   test("checkForUpgrade reports updateAvailable when latest GitHub release is newer", async () => {
     const service = new DefaultUpgradeService(
       getConfig({
-        githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+        githubRelease: {
+          owner: "flowscripter",
+          repo: "example-cli",
+          assetPattern: "x",
+        },
       }),
       getCLIConfig(),
     );
@@ -506,7 +603,8 @@ describe("DefaultUpgradeService", () => {
     const result = await withHost("linux", "x64", () =>
       service.checkForUpgrade(InstallMethod.GITHUB_RELEASE),
     );
-    if (result.status !== "checked") throw new Error(`expected "checked", got ${result.status}`);
+    if (result.status !== "checked")
+      throw new Error(`expected "checked", got ${result.status}`);
     expect(result.updateAvailable).toBe(true);
     expect(result.latestVersion).toEqual("9.9.9");
     expect(result.currentVersion).toEqual(getCLIConfig().version);
@@ -515,7 +613,11 @@ describe("DefaultUpgradeService", () => {
   test("checkForUpgrade reports no update available when already latest", async () => {
     const service = new DefaultUpgradeService(
       getConfig({
-        githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+        githubRelease: {
+          owner: "flowscripter",
+          repo: "example-cli",
+          assetPattern: "x",
+        },
       }),
       getCLIConfig(),
     );
@@ -528,7 +630,8 @@ describe("DefaultUpgradeService", () => {
     const result = await withHost("linux", "x64", () =>
       service.checkForUpgrade(InstallMethod.GITHUB_RELEASE),
     );
-    if (result.status !== "checked") throw new Error(`expected "checked", got ${result.status}`);
+    if (result.status !== "checked")
+      throw new Error(`expected "checked", got ${result.status}`);
     expect(result.updateAvailable).toBe(false);
   });
 
@@ -542,7 +645,11 @@ describe("DefaultUpgradeService", () => {
   test("upgrade returns error when SpawnService not available", async () => {
     const service = new DefaultUpgradeService(
       getConfig({
-        githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+        githubRelease: {
+          owner: "flowscripter",
+          repo: "example-cli",
+          assetPattern: "x",
+        },
       }),
       getCLIConfig(),
     );
@@ -561,14 +668,23 @@ describe("DefaultUpgradeService", () => {
 
   test("upgrade dispatches to the linux script, homebrew and winget install methods", async () => {
     const cases: Array<
-      [InstallMethod, NodeJS.Platform, Partial<UpgradeLocationsConfig>, string[]]
+      [
+        InstallMethod,
+        NodeJS.Platform,
+        Partial<UpgradeLocationsConfig>,
+        string[],
+      ]
     > = [
       [
         InstallMethod.LINUX_SCRIPT,
         "linux",
         {
           linuxScript: { scriptUrl: "https://example.com/install.sh" },
-          githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+          githubRelease: {
+            owner: "flowscripter",
+            repo: "example-cli",
+            assetPattern: "x",
+          },
         },
         ["sh", "-c", "curl -fsSL https://example.com/install.sh | sh"],
       ],
@@ -595,7 +711,10 @@ describe("DefaultUpgradeService", () => {
     ];
     for (const [installMethod, platform, config, expectedCommand] of cases) {
       const spawnedCommands: ReadonlyArray<string>[] = [];
-      const service = new DefaultUpgradeService(getConfig(config), getCLIConfig());
+      const service = new DefaultUpgradeService(
+        getConfig(config),
+        getCLIConfig(),
+      );
       setUpgradeServiceDependencies(
         service,
         {
@@ -643,10 +762,18 @@ describe("DefaultUpgradeService", () => {
       getFetchService(() => githubReleaseRedirect("9.9.9")),
       undefined,
     );
-    const first = await withHost("win32", "arm64", () => service.upgrade(InstallMethod.WINGET));
+    const first = await withHost("win32", "arm64", () =>
+      service.upgrade(InstallMethod.WINGET),
+    );
     const spawnCount = spawnedCommands.length;
-    const second = await withHost("win32", "arm64", () => service.upgrade(InstallMethod.WINGET));
-    expect(first).toEqual({ ok: true, oldVersion: getCLIConfig().version, newVersion: "9.9.9" });
+    const second = await withHost("win32", "arm64", () =>
+      service.upgrade(InstallMethod.WINGET),
+    );
+    expect(first).toEqual({
+      ok: true,
+      oldVersion: getCLIConfig().version,
+      newVersion: "9.9.9",
+    });
     expect(second).toEqual(first);
     expect(spawnedCommands.length).toBe(spawnCount);
   });
@@ -655,7 +782,11 @@ describe("DefaultUpgradeService", () => {
     let checkCount = 0;
     const service = new DefaultUpgradeService(
       getConfig({
-        githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+        githubRelease: {
+          owner: "flowscripter",
+          repo: "example-cli",
+          assetPattern: "x",
+        },
       }),
       getCLIConfig(),
     );
@@ -681,7 +812,11 @@ describe("DefaultUpgradeService", () => {
     let callCount = 0;
     const service = new DefaultUpgradeService(
       getConfig({
-        githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+        githubRelease: {
+          owner: "flowscripter",
+          repo: "example-cli",
+          assetPattern: "x",
+        },
       }),
       getCLIConfig(),
     );
@@ -716,7 +851,11 @@ describe("DefaultUpgradeService", () => {
   test("getUpgradeCheckResult waits for the full result with no timeout", async () => {
     const service = new DefaultUpgradeService(
       getConfig({
-        githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+        githubRelease: {
+          owner: "flowscripter",
+          repo: "example-cli",
+          assetPattern: "x",
+        },
       }),
       getCLIConfig(),
     );
@@ -725,20 +864,25 @@ describe("DefaultUpgradeService", () => {
       undefined,
       getFetchService(
         () =>
-          new Promise((resolve) => setTimeout(() => resolve(githubReleaseRedirect("9.9.9")), 50)),
+          new Promise((resolve) =>
+            setTimeout(() => resolve(githubReleaseRedirect("9.9.9")), 50),
+          ),
       ),
       undefined,
     );
 
     const result = await service.getUpgradeCheckResult();
-    if (result.status !== "checked") throw new Error(`expected "checked", got ${result.status}`);
+    if (result.status !== "checked")
+      throw new Error(`expected "checked", got ${result.status}`);
     expect(result.latestVersion).toEqual("9.9.9");
   });
 
   test("upgrade bypasses the cached check when an install method override is passed", async () => {
     const spawnedCommands: ReadonlyArray<string>[] = [];
     const service = new DefaultUpgradeService(
-      getConfig({ homebrew: { tap: "flowscripter/tap", formula: "example-cli" } }),
+      getConfig({
+        homebrew: { tap: "flowscripter/tap", formula: "example-cli" },
+      }),
       getCLIConfig(),
     );
     setUpgradeServiceDependencies(
@@ -760,7 +904,9 @@ describe("DefaultUpgradeService", () => {
     // detected for this config - the override call below must not reuse it.
     void service.getUpgradeCheckResult();
 
-    const result = await withHost("darwin", "arm64", () => service.upgrade(InstallMethod.HOMEBREW));
+    const result = await withHost("darwin", "arm64", () =>
+      service.upgrade(InstallMethod.HOMEBREW),
+    );
     expect(result.ok).toBe(true);
     expect(result.newVersion).toEqual("9.9.9");
   });
@@ -786,26 +932,28 @@ describe("DefaultUpgradeService", () => {
 
     test("restartedFromVersion is read from the environment", () => {
       delete process.env[REEXEC_ENV_VAR];
-      expect(new DefaultUpgradeService(getConfig(), getCLIConfig()).restartedFromVersion).toBe(
-        undefined,
-      );
+      expect(
+        new DefaultUpgradeService(getConfig(), getCLIConfig())
+          .restartedFromVersion,
+      ).toBe(undefined);
 
       process.env[REEXEC_ENV_VAR] = "0.9.0";
-      expect(new DefaultUpgradeService(getConfig(), getCLIConfig()).restartedFromVersion).toEqual(
-        "0.9.0",
-      );
+      expect(
+        new DefaultUpgradeService(getConfig(), getCLIConfig())
+          .restartedFromVersion,
+      ).toEqual("0.9.0");
     });
 
     test("resolveUpgradedExecutable returns the running executable for GitHub release and Linux script installs", () => {
       process.execPath = "/usr/local/bin/example-cli";
       const service = new DefaultUpgradeService(getConfig(), getCLIConfig());
 
-      expect(service.resolveUpgradedExecutable(InstallMethod.GITHUB_RELEASE)).toEqual(
-        "/usr/local/bin/example-cli",
-      );
-      expect(service.resolveUpgradedExecutable(InstallMethod.LINUX_SCRIPT)).toEqual(
-        "/usr/local/bin/example-cli",
-      );
+      expect(
+        service.resolveUpgradedExecutable(InstallMethod.GITHUB_RELEASE),
+      ).toEqual("/usr/local/bin/example-cli");
+      expect(
+        service.resolveUpgradedExecutable(InstallMethod.LINUX_SCRIPT),
+      ).toEqual("/usr/local/bin/example-cli");
     });
 
     test("resolveUpgradedExecutable returns undefined for winget installs", () => {
@@ -814,11 +962,16 @@ describe("DefaultUpgradeService", () => {
         getCLIConfig(),
       );
 
-      expect(service.resolveUpgradedExecutable(InstallMethod.WINGET)).toBeUndefined();
+      expect(
+        service.resolveUpgradedExecutable(InstallMethod.WINGET),
+      ).toBeUndefined();
     });
 
     test("restart spawns the executable with the args, inherited output, long-running mode and the restarted-from version", async () => {
-      const calls: Array<{ command: ReadonlyArray<string>; options?: SpawnOptions }> = [];
+      const calls: Array<{
+        command: ReadonlyArray<string>;
+        options?: SpawnOptions;
+      }> = [];
       const service = new DefaultUpgradeService(getConfig(), getCLIConfig());
       setUpgradeServiceDependencies(
         service,
@@ -832,7 +985,10 @@ describe("DefaultUpgradeService", () => {
         undefined,
       );
 
-      const runState = await service.restart("/opt/bin/example-cli", ["foo", "--bar"]);
+      const runState = await service.restart("/opt/bin/example-cli", [
+        "foo",
+        "--bar",
+      ]);
 
       expect(runState).toEqual(RunState.NO_COMMAND);
       expect(calls).toEqual([
@@ -872,13 +1028,27 @@ describe("DefaultUpgradeService", () => {
         expect(toRunState({ ok: false, exitCode: runState })).toEqual(runState);
       }
       // SIGINT, SIGTERM and SIGKILL are reported as 128 + the signal number
-      expect(toRunState({ ok: false, exitCode: 128 + 2 })).toEqual(RunState.INTERRUPTED);
-      expect(toRunState({ ok: false, exitCode: 128 + 15 })).toEqual(RunState.TERMINATED);
-      expect(toRunState({ ok: false, exitCode: 128 + 9 })).toEqual(RunState.TERMINATED);
-      expect(toRunState({ ok: false, timedOut: true })).toEqual(RunState.TERMINATED);
-      expect(toRunState({ ok: false, exitCode: 5 })).toEqual(RunState.RUNTIME_ERROR);
-      expect(toRunState({ ok: false, exitCode: 127 })).toEqual(RunState.RUNTIME_ERROR);
-      expect(toRunState({ ok: false, error: new Error("ENOENT") })).toBeUndefined();
+      expect(toRunState({ ok: false, exitCode: 128 + 2 })).toEqual(
+        RunState.INTERRUPTED,
+      );
+      expect(toRunState({ ok: false, exitCode: 128 + 15 })).toEqual(
+        RunState.TERMINATED,
+      );
+      expect(toRunState({ ok: false, exitCode: 128 + 9 })).toEqual(
+        RunState.TERMINATED,
+      );
+      expect(toRunState({ ok: false, timedOut: true })).toEqual(
+        RunState.TERMINATED,
+      );
+      expect(toRunState({ ok: false, exitCode: 5 })).toEqual(
+        RunState.RUNTIME_ERROR,
+      );
+      expect(toRunState({ ok: false, exitCode: 127 })).toEqual(
+        RunState.RUNTIME_ERROR,
+      );
+      expect(
+        toRunState({ ok: false, error: new Error("ENOENT") }),
+      ).toBeUndefined();
     });
   });
 });

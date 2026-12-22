@@ -1,4 +1,7 @@
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import type { CLIConfig } from "@flowscripter/dynamic-cli-framework-api";
 import type {
@@ -6,9 +9,14 @@ import type {
   ShutdownService,
   ValueNode,
 } from "@flowscripter/dynamic-cli-framework-api";
-import { KEY_VALUE_SERVICE_ID, SHUTDOWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  KEY_VALUE_SERVICE_ID,
+  SHUTDOWN_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultKeyValueService from "./DefaultKeyValueService.ts";
-import DefaultSecretService, { type SecretsApi } from "./DefaultSecretService.ts";
+import DefaultSecretService, {
+  type SecretsApi,
+} from "./DefaultSecretService.ts";
 import type ConfigurationServiceProvider from "./ConfigurationServiceProvider.ts";
 import type { KeyValueServiceScopeType } from "./ConfigurationServiceProvider.ts";
 import type DefaultContext from "../../runtime/DefaultContext.ts";
@@ -115,8 +123,14 @@ export default class KeyValueServiceProvider implements ServiceProvider {
   // per-scope KeyValueService instances, created on first request and cached thereafter - each is
   // bound permanently to one scope's Map (and one scope-prefixed DefaultSecretService), never
   // re-pointed. See getScopedKeyValueService().
-  readonly #commandScopedKeyValueServices = new Map<string, DefaultKeyValueService>();
-  readonly #serviceScopedKeyValueServices = new Map<string, DefaultKeyValueService>();
+  readonly #commandScopedKeyValueServices = new Map<
+    string,
+    DefaultKeyValueService
+  >();
+  readonly #serviceScopedKeyValueServices = new Map<
+    string,
+    DefaultKeyValueService
+  >();
 
   readonly #secretsApi: SecretsApi | undefined;
 
@@ -141,10 +155,14 @@ export default class KeyValueServiceProvider implements ServiceProvider {
     secretsApi?: SecretsApi,
   ) {
     if (!configurationServiceProvider.configEnabled && keyValueServiceEnabled) {
-      throw new Error("configEnabled must be true if keyValueServiceEnabled is true");
+      throw new Error(
+        "configEnabled must be true if keyValueServiceEnabled is true",
+      );
     }
     if (!configurationServiceProvider.configEnabled && secretServiceEnabled) {
-      throw new Error("configEnabled must be true if secretServiceEnabled is true");
+      throw new Error(
+        "configEnabled must be true if secretServiceEnabled is true",
+      );
     }
     this.servicePriority = servicePriority;
     this.#configurationServiceProvider = configurationServiceProvider;
@@ -181,7 +199,9 @@ export default class KeyValueServiceProvider implements ServiceProvider {
     scopeKey: string,
   ): KeyValueService {
     if (!this.keyValueServiceEnabled && !this.secretServiceEnabled) {
-      throw new Error(`Attempt to use KeyValueService/SecretService which is not enabled`);
+      throw new Error(
+        `Attempt to use KeyValueService/SecretService which is not enabled`,
+      );
     }
 
     const scopedServices =
@@ -193,13 +213,22 @@ export default class KeyValueServiceProvider implements ServiceProvider {
       return cached;
     }
 
-    const keyValueData = this.#configurationServiceProvider.getKeyValueData(scopeType, scopeKey);
+    const keyValueData = this.#configurationServiceProvider.getKeyValueData(
+      scopeType,
+      scopeKey,
+    );
 
     const secretService = this.secretServiceEnabled
-      ? new DefaultSecretService(this.#cliConfigName!, [scopeType, scopeKey], this.#secretsApi)
+      ? new DefaultSecretService(
+          this.#cliConfigName!,
+          [scopeType, scopeKey],
+          this.#secretsApi,
+        )
       : undefined;
-    const scopedService = new DefaultKeyValueService(keyValueData, secretService, () =>
-      this.#flushDirtyScopes(),
+    const scopedService = new DefaultKeyValueService(
+      keyValueData,
+      secretService,
+      () => this.#flushDirtyScopes(),
     );
     scopedServices.set(scopeKey, scopedService);
     return scopedService;
@@ -228,12 +257,17 @@ export default class KeyValueServiceProvider implements ServiceProvider {
     if (!this.keyValueServiceEnabled && !this.secretServiceEnabled) {
       return context;
     }
-    const scopedKeyValueService = this.getScopedKeyValueService(scopeType, scopeKey);
+    const scopedKeyValueService = this.getScopedKeyValueService(
+      scopeType,
+      scopeKey,
+    );
     return {
       cliConfig: context.cliConfig,
       isTty: context.isTty,
       getServiceById: (id: string): unknown =>
-        id === KEY_VALUE_SERVICE_ID ? scopedKeyValueService : context.getServiceById(id),
+        id === KEY_VALUE_SERVICE_ID
+          ? scopedKeyValueService
+          : context.getServiceById(id),
       doesServiceExist: (id: string): boolean => context.doesServiceExist(id),
       addServiceInstance: (id: string, serviceInstance: unknown): void =>
         (context as DefaultContext).addServiceInstance(id, serviceInstance),
@@ -261,7 +295,9 @@ export default class KeyValueServiceProvider implements ServiceProvider {
 
   public async initService(context: Context): Promise<void> {
     if (this.keyValueServiceEnabled || this.secretServiceEnabled) {
-      const shutdownService = context.getServiceById(SHUTDOWN_SERVICE_ID) as ShutdownService;
+      const shutdownService = context.getServiceById(
+        SHUTDOWN_SERVICE_ID,
+      ) as ShutdownService;
       shutdownService.registerTask({
         id: `${KEY_VALUE_SERVICE_ID}-flush`,
         priority: KEY_VALUE_FLUSH_SHUTDOWN_TASK_PRIORITY,

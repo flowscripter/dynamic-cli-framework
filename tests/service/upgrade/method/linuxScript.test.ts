@@ -25,7 +25,10 @@ describe("isLinuxScriptInstall", () => {
 
 describe("upgradeViaLinuxScript", () => {
   test("pipes the install script into sh", async () => {
-    const { spawnService, calls } = getSpawnService(() => ({ ok: true, exitCode: 0 }));
+    const { spawnService, calls } = getSpawnService(() => ({
+      ok: true,
+      exitCode: 0,
+    }));
     await upgradeViaLinuxScript(spawnService, undefined, location);
     expect(calls[0]?.command).toEqual([
       "sh",
@@ -35,9 +38,12 @@ describe("upgradeViaLinuxScript", () => {
   });
 
   test("fails when the install script fails", async () => {
-    const { spawnService } = getSpawnService(() => ({ ok: false, exitCode: 2 }));
-    await expect(upgradeViaLinuxScript(spawnService, undefined, location)).rejects.toThrow(
-      "Install script failed: exit code 2",
-    );
+    const { spawnService } = getSpawnService(() => ({
+      ok: false,
+      exitCode: 2,
+    }));
+    await expect(
+      upgradeViaLinuxScript(spawnService, undefined, location),
+    ).rejects.toThrow("Install script failed: exit code 2");
   });
 });

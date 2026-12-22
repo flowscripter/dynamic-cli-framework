@@ -13,7 +13,8 @@ describe("TreePrinterServiceProvider tests", () => {
     const treePrinterServiceProvider = new TreePrinterServiceProvider(100);
     const cliConfig = getCLIConfig();
 
-    const serviceInfo = await treePrinterServiceProvider.getServiceInfo(cliConfig);
+    const serviceInfo =
+      await treePrinterServiceProvider.getServiceInfo(cliConfig);
     expect(serviceInfo.commands.length).toEqual(0);
     expect(serviceInfo.service).toBeDefined();
   });
@@ -38,7 +39,8 @@ describe("TreePrinterServiceProvider tests", () => {
       ),
     );
 
-    const serviceInfo = await treePrinterServiceProvider.getServiceInfo(cliConfig);
+    const serviceInfo =
+      await treePrinterServiceProvider.getServiceInfo(cliConfig);
     expect(serviceInfo.commands.length).toEqual(0);
 
     await treePrinterServiceProvider.initService(context);

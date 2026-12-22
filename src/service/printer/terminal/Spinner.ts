@@ -129,7 +129,11 @@ export default class Spinner {
   }
 
   public resume(): void {
-    if (!this.#isShown || this.#timer !== undefined || this.#showDelayTimer !== undefined) {
+    if (
+      !this.#isShown ||
+      this.#timer !== undefined ||
+      this.#showDelayTimer !== undefined
+    ) {
       return;
     }
     if (this.#isRendering) {

@@ -1,4 +1,7 @@
-import type { StartupService, StartupTask } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  StartupService,
+  StartupTask,
+} from "@flowscripter/dynamic-cli-framework-api";
 import PriorityTaskList from "../../runtime/lifecycle/PriorityTaskList.ts";
 
 export default class DefaultStartupService implements StartupService {

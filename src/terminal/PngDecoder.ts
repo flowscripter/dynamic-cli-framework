@@ -21,7 +21,11 @@ export function decodePngToRGBA(pngBytes: Uint8Array): {
     if (pngBytes[i] !== sig[i]) throw new Error("Invalid PNG signature");
   }
 
-  const view = new DataView(pngBytes.buffer, pngBytes.byteOffset, pngBytes.byteLength);
+  const view = new DataView(
+    pngBytes.buffer,
+    pngBytes.byteOffset,
+    pngBytes.byteLength,
+  );
   let offset = 8;
 
   let width = 0;
@@ -46,10 +50,14 @@ export function decodePngToRGBA(pngBytes: Uint8Array): {
       colorType = pngBytes[dataStart + 9]!;
       const interlace = pngBytes[dataStart + 12]!;
       if (bitDepth !== 8) {
-        throw new Error(`Unsupported bit depth: ${bitDepth} (only 8 supported)`);
+        throw new Error(
+          `Unsupported bit depth: ${bitDepth} (only 8 supported)`,
+        );
       }
       if (colorType !== 2 && colorType !== 6) {
-        throw new Error(`Unsupported color type: ${colorType} (only RGB=2 and RGBA=6 supported)`);
+        throw new Error(
+          `Unsupported color type: ${colorType} (only RGB=2 and RGBA=6 supported)`,
+        );
       }
       if (interlace !== 0) {
         throw new Error("Interlaced PNGs are not supported");
@@ -67,7 +75,9 @@ export function decodePngToRGBA(pngBytes: Uint8Array): {
   if (idatChunks.length === 0) throw new Error("Missing IDAT chunks");
 
   const bpp = colorType === 6 ? 4 : 3;
-  const compressed = new Uint8Array(idatChunks.reduce((sum, c) => sum + c.length, 0));
+  const compressed = new Uint8Array(
+    idatChunks.reduce((sum, c) => sum + c.length, 0),
+  );
   let pos = 0;
   for (const chunk of idatChunks) {
     compressed.set(chunk, pos);
@@ -107,7 +117,8 @@ export function decodePngToRGBA(pngBytes: Uint8Array): {
           currRow[x] = (currRow[x]! + ((left + up) >> 1)) & 0xff;
           break;
         case 4:
-          currRow[x] = (currRow[x]! + paethPredictor(left, up, upperLeft)) & 0xff;
+          currRow[x] =
+            (currRow[x]! + paethPredictor(left, up, upperLeft)) & 0xff;
           break;
         default:
           throw new Error(`Unknown filter type: ${filterType}`);

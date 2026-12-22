@@ -2,7 +2,10 @@ import { describe, test } from "bun:test";
 import DefaultContext from "../../src/runtime/DefaultContext.ts";
 import VersionCommand from "../../src/command/VersionCommand.ts";
 import { getCLIConfig } from "../fixtures/CLIConfig.ts";
-import { PRINTER_SERVICE_ID, UPGRADE_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  PRINTER_SERVICE_ID,
+  UPGRADE_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultPrinterService from "../../src/service/printer/DefaultPrinterService.ts";
 import StreamString from "../fixtures/StreamString.ts";
 import { expectStringEquals } from "../fixtures/util.ts";

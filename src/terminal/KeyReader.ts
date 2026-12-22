@@ -26,5 +26,8 @@ export default interface KeyReader {
    *
    * @returns the accumulated input.
    */
-  readRaw(isComplete: (received: string) => boolean, timeoutMs: number): Promise<string>;
+  readRaw(
+    isComplete: (received: string) => boolean,
+    timeoutMs: number,
+  ): Promise<string>;
 }

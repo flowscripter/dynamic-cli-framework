@@ -1,4 +1,7 @@
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultDataDumpGeneratorService from "./DefaultDataDumpGeneratorService.ts";
 import { DATA_DUMP_GENERATOR_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
@@ -22,10 +25,13 @@ export default class DataDumpGeneratorServiceProvider implements ServiceProvider
   }
 
   initService(context: Context): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
 
     this.#defaultService.colorEnabled = printerService.colorEnabled;
-    this.#defaultService.colorFunction = printerService.color.bind(printerService);
+    this.#defaultService.colorFunction =
+      printerService.color.bind(printerService);
 
     return Promise.resolve(undefined);
   }

@@ -1,6 +1,9 @@
 import process from "node:process";
 import BaseCLI from "./BaseCLI.ts";
-import { RunState, type RunResult } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  RunState,
+  type RunResult,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { CLIConfig } from "@flowscripter/dynamic-cli-framework-api";
 import type BaseCLIFeatureOptions from "./BaseCLIFeatureOptions.ts";
 import { Writable } from "node:stream";
@@ -81,7 +84,9 @@ export default class DefaultRuntimeCLI extends BaseCLI {
     // a successful command, such as a script, may report its own result via process.exitCode
     const exitCode = Number(process.exitCode ?? 0);
     process.exit(
-      runResult.runState === RunState.SUCCESS && Number.isInteger(exitCode) && exitCode !== 0
+      runResult.runState === RunState.SUCCESS &&
+        Number.isInteger(exitCode) &&
+        exitCode !== 0
         ? exitCode
         : runResult.runState,
     );

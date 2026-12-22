@@ -49,11 +49,19 @@ describe("subCommandValuePopulation tests", () => {
     expectExtractResult(result, { foo: "bar" }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo", "goo=1 and goo=2"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo", "goo=1 and goo=2"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "goo=1 and goo=2" }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo=goo=1 and goo=2"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo=goo=1 and goo=2"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "goo=1 and goo=2" }, []);
     expect(result.invalidArgument).toBeUndefined();
   });
@@ -164,19 +172,35 @@ describe("subCommandValuePopulation tests", () => {
     expectExtractResult(result, { foo: ["bar"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo", "bar", "--foo", "bar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo", "bar", "--foo", "bar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: ["bar", "bar"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo=bar", "--foo", "bar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo=bar", "--foo", "bar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: ["bar", "bar"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo=bar", "-f", "bar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo=bar", "-f", "bar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: ["bar", "bar"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo=bar", "-f=bar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo=bar", "-f=bar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: ["bar", "bar"] }, []);
     expect(result.invalidArgument).toBeUndefined();
   });
@@ -409,7 +433,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    let result = populateSubCommandValues(command, ["--foo", "bar", "--goo=gar"], undefined);
+    let result = populateSubCommandValues(
+      command,
+      ["--foo", "bar", "--goo=gar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "bar", goo: "gar" }, []);
     expect(result.invalidArgument).toBeUndefined();
 
@@ -430,7 +458,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    result = populateSubCommandValues(command, ["--foo", "--goo=gar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo", "--goo=gar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "true", goo: "gar" }, []);
     expect(result.invalidArgument).toBeUndefined();
 
@@ -451,7 +483,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    result = populateSubCommandValues(command, ["--foo", "--foo", "false", "--goo=gar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo", "--foo", "false", "--goo=gar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: ["true", "false"], goo: "gar" }, []);
     expect(result.invalidArgument).toBeUndefined();
   });
@@ -744,7 +780,11 @@ describe("subCommandValuePopulation tests", () => {
     expectExtractResult(result, { foo: "foo", bar: ["bar"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["foo", "bar", "bar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["foo", "bar", "bar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "foo", bar: ["bar", "bar"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
@@ -815,7 +855,11 @@ describe("subCommandValuePopulation tests", () => {
     );
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["-1", "g1", "f1", "f2", "-2", "g2"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["-1", "g1", "f1", "f2", "-2", "g2"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -857,7 +901,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    let result = populateSubCommandValues(command, ["--goo1", "f1", "f2", "--goo2"], undefined);
+    let result = populateSubCommandValues(
+      command,
+      ["--goo1", "f1", "f2", "--goo2"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -971,7 +1019,11 @@ describe("subCommandValuePopulation tests", () => {
     );
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo", "goo1", "--foo"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo", "goo1", "--foo"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -997,11 +1049,19 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    let result = populateSubCommandValues(command, ["--foo", "bar", "--goo", "gar"], undefined);
+    let result = populateSubCommandValues(
+      command,
+      ["--foo", "bar", "--goo", "gar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "bar" }, ["--goo", "gar"]);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo=bar", "--goo=gar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo=bar", "--goo=gar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "bar" }, ["--goo=gar"]);
     expect(result.invalidArgument).toBeUndefined();
 
@@ -1018,7 +1078,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    result = populateSubCommandValues(command, ["-f", "--goo", "gar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["-f", "--goo", "gar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "true" }, ["--goo", "gar"]);
     expect(result.invalidArgument).toBeUndefined();
   });
@@ -1037,11 +1101,19 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    let result = populateSubCommandValues(command, ["--goo", "gar", "--foo", "bar"], undefined);
+    let result = populateSubCommandValues(
+      command,
+      ["--goo", "gar", "--foo", "bar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "bar" }, ["--goo", "gar"]);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--goo=gar", "--foo=bar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--goo=gar", "--foo=bar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "bar" }, ["--goo=gar"]);
     expect(result.invalidArgument).toBeUndefined();
 
@@ -1058,7 +1130,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    result = populateSubCommandValues(command, ["--goo", "gar", "-f"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--goo", "gar", "-f"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "true" }, ["--goo", "gar"]);
     expect(result.invalidArgument).toBeUndefined();
   });
@@ -1087,7 +1163,10 @@ describe("subCommandValuePopulation tests", () => {
       ["--foo1", "bar", "foo2", "--goo", "gar"],
       undefined,
     );
-    expectExtractResult(result, { foo1: "bar", foo2: "foo2" }, ["--goo", "gar"]);
+    expectExtractResult(result, { foo1: "bar", foo2: "foo2" }, [
+      "--goo",
+      "gar",
+    ]);
     expect(result.invalidArgument).toBeUndefined();
   });
 
@@ -1121,7 +1200,10 @@ describe("subCommandValuePopulation tests", () => {
       ],
       undefined,
     );
-    expectExtractResult(result, { foo1: "bar", foo2: "--goo" }, ["gar", "foo2"]);
+    expectExtractResult(result, { foo1: "bar", foo2: "--goo" }, [
+      "gar",
+      "foo2",
+    ]);
     expect(result.invalidArgument).toBeUndefined();
   });
 
@@ -1156,7 +1238,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    let result = populateSubCommandValues(command, ["--foo", "bar", "goo"], undefined);
+    let result = populateSubCommandValues(
+      command,
+      ["--foo", "bar", "goo"],
+      undefined,
+    );
     expectExtractResult(result, { foo: "bar" }, ["goo"]);
     expect(result.invalidArgument).toBeUndefined();
 
@@ -1245,7 +1331,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    result = populateSubCommandValues(command, ["true", "--goo1", "--goo2", "g2", "f2"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["true", "--goo1", "--goo2", "g2", "f2"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -1363,7 +1453,11 @@ describe("subCommandValuePopulation tests", () => {
     );
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["f1", "--goo1", "f2", "--goo2"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["f1", "--goo1", "f2", "--goo2"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -1449,7 +1543,11 @@ describe("subCommandValuePopulation tests", () => {
     );
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo", "f1", "--foo", "f2"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo", "f1", "--foo", "f2"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -1627,9 +1725,13 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    const result = populateSubCommandValues(command, ["--foo", "bar1", "--foo", "bar2"], {
-      foo: ["bar"],
-    });
+    const result = populateSubCommandValues(
+      command,
+      ["--foo", "bar1", "--foo", "bar2"],
+      {
+        foo: ["bar"],
+      },
+    );
     expectExtractResult(result, { foo: ["bar1", "bar2"] }, []);
     expect(result.invalidArgument).toBeUndefined();
   });
@@ -1712,19 +1814,35 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    let result = populateSubCommandValues(command, ["--foo[0]", "bar"], undefined);
+    let result = populateSubCommandValues(
+      command,
+      ["--foo[0]", "bar"],
+      undefined,
+    );
     expectExtractResult(result, { foo: ["bar"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo[1]", "bar1", "--foo[0]", "bar0"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo[1]", "bar1", "--foo[0]", "bar0"],
+      undefined,
+    );
     expectExtractResult(result, { foo: ["bar0", "bar1"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo[0]=bar0", "--foo[1]", "bar1"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo[0]=bar0", "--foo[1]", "bar1"],
+      undefined,
+    );
     expectExtractResult(result, { foo: ["bar0", "bar1"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo[1]=bar1", "-f[0]", "bar0"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo[1]=bar1", "-f[0]", "bar0"],
+      undefined,
+    );
     expectExtractResult(result, { foo: ["bar0", "bar1"] }, []);
     expect(result.invalidArgument).toBeUndefined();
   });
@@ -1744,7 +1862,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    let result = populateSubCommandValues(command, ["--foo[1]", "bar"], undefined);
+    let result = populateSubCommandValues(
+      command,
+      ["--foo[1]", "bar"],
+      undefined,
+    );
     let expected = {
       foo: [] as Array<string>,
     };
@@ -1752,7 +1874,11 @@ describe("subCommandValuePopulation tests", () => {
     expectExtractResult(result, expected, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo[2]", "bar2", "--foo[0]", "bar0"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo[2]", "bar2", "--foo[0]", "bar0"],
+      undefined,
+    );
     expected = {
       foo: [] as Array<string>,
     };
@@ -1783,9 +1909,13 @@ describe("subCommandValuePopulation tests", () => {
     expectExtractResult(result, { foo: ["car", "bar"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo[2]", "bar1", "--foo[0]", "bar0"], {
-      foo: ["bar", "car"],
-    });
+    result = populateSubCommandValues(
+      command,
+      ["--foo[2]", "bar1", "--foo[0]", "bar0"],
+      {
+        foo: ["bar", "car"],
+      },
+    );
     expectExtractResult(result, { foo: ["bar0", "car", "bar1"] }, []);
     expect(result.invalidArgument).toBeUndefined();
   });
@@ -1856,7 +1986,11 @@ describe("subCommandValuePopulation tests", () => {
     );
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo[1]", "goo1", "--foo[0]"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo[1]", "goo1", "--foo[0]"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -1915,7 +2049,11 @@ describe("subCommandValuePopulation tests", () => {
     );
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["-a.b.g", "foo", "-a.b.d", "bar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["-a.b.g", "foo", "-a.b.d", "bar"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -1975,7 +2113,11 @@ describe("subCommandValuePopulation tests", () => {
     );
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["-a[0].b.d[0]", "bar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["-a[0].b.d[0]", "bar"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -2078,13 +2220,18 @@ describe("subCommandValuePopulation tests", () => {
       [],
     );
     expect(result.invalidArgument).toEqual({
-      argument: ((command.options[0] as ComplexOption).properties[0] as ComplexOption)
-        .properties[0],
+      argument: (
+        (command.options[0] as ComplexOption).properties[0] as ComplexOption
+      ).properties[0],
       name: "--alpha.beta.gamma",
       reason: InvalidArgumentReason.MISSING_VALUE,
     });
 
-    result = populateSubCommandValues(command, ["-a.b.g", "foo", "--alpha.beta.delta"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["-a.b.g", "foo", "--alpha.beta.delta"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -2093,8 +2240,9 @@ describe("subCommandValuePopulation tests", () => {
       [],
     );
     expect(result.invalidArgument).toEqual({
-      argument: ((command.options[0] as ComplexOption).properties[0] as ComplexOption)
-        .properties[1],
+      argument: (
+        (command.options[0] as ComplexOption).properties[0] as ComplexOption
+      ).properties[1],
       name: "--alpha.beta.delta",
       reason: InvalidArgumentReason.MISSING_VALUE,
     });
@@ -2159,9 +2307,13 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    let result = populateSubCommandValues(command, ["--alpha.beta.delta", "bar"], {
-      alpha: { beta: { gamma: "foo" } },
-    });
+    let result = populateSubCommandValues(
+      command,
+      ["--alpha.beta.delta", "bar"],
+      {
+        alpha: { beta: { gamma: "foo" } },
+      },
+    );
     expectExtractResult(
       result,
       {
@@ -2223,7 +2375,11 @@ describe("subCommandValuePopulation tests", () => {
       name: "foo",
     });
 
-    result = populateSubCommandValues(command, ["--foo[256]", "bar"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo[256]", "bar"],
+      undefined,
+    );
     expectExtractResult(result, {}, ["bar"]);
     expect(result.invalidArgument).toEqual({
       argument: command.options[0],
@@ -2263,7 +2419,11 @@ describe("subCommandValuePopulation tests", () => {
     expectExtractResult(result, { foo: ["bar0", "bar1", "bar2"] }, []);
     expect(result.invalidArgument).toBeUndefined();
 
-    result = populateSubCommandValues(command, ["--foo[2]", "bar2", "--foo", "bar3"], undefined);
+    result = populateSubCommandValues(
+      command,
+      ["--foo[2]", "bar2", "--foo", "bar3"],
+      undefined,
+    );
 
     const values = { foo: [] as Array<string | undefined> };
     values.foo[2] = "bar2";
@@ -2338,7 +2498,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    const result = populateSubCommandValues(command, ["--alpha.beta", "foo"], undefined);
+    const result = populateSubCommandValues(
+      command,
+      ["--alpha.beta", "foo"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -2391,7 +2555,10 @@ describe("subCommandValuePopulation tests", () => {
     );
     expectExtractResult(
       result,
-      { location: { file: { path: "/a" } }, properties: { file: { mode: "420" } } },
+      {
+        location: { file: { path: "/a" } },
+        properties: { file: { mode: "420" } },
+      },
       [],
     );
     expect(result.invalidArgument).toBeUndefined();
@@ -2425,7 +2592,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    const result = populateSubCommandValues(command, ["-a.b.a", "foo"], undefined);
+    const result = populateSubCommandValues(
+      command,
+      ["-a.b.a", "foo"],
+      undefined,
+    );
     expectExtractResult(
       result,
       {
@@ -2464,7 +2635,11 @@ describe("subCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    const result = populateSubCommandValues(command, ["-a.b.g.d.e.f.g.h.i.j.k", "foo"], undefined);
+    const result = populateSubCommandValues(
+      command,
+      ["-a.b.g.d.e.f.g.h.i.j.k", "foo"],
+      undefined,
+    );
     expectExtractResult(result, {}, ["foo"]);
     expect(result.invalidArgument).toEqual({
       reason: InvalidArgumentReason.NESTING_DEPTH_EXCEEDED,
@@ -2481,7 +2656,11 @@ describe("subCommandValuePopulation tests", () => {
           type: ComplexValueTypeName.COMPLEX,
           discriminator: "kind",
           properties: [
-            { name: "kind", type: ValueTypeName.STRING, allowableValues: ["circle", "rectangle"] },
+            {
+              name: "kind",
+              type: ValueTypeName.STRING,
+              allowableValues: ["circle", "rectangle"],
+            },
             { name: "circle", type: ValueTypeName.NUMBER },
             {
               name: "rectangle",
@@ -2499,14 +2678,28 @@ describe("subCommandValuePopulation tests", () => {
     };
 
     for (const args of [
-      ["--shape.kind=rectangle", "--shape.rectangle.width=3", "--shape.rectangle.height=4"],
-      ["--shape.rectangle.width=3", "--shape.rectangle.height=4", "--shape.kind=rectangle"],
-      ["--shape.rectangle.width=3", "--shape.kind=rectangle", "--shape.rectangle.height=4"],
+      [
+        "--shape.kind=rectangle",
+        "--shape.rectangle.width=3",
+        "--shape.rectangle.height=4",
+      ],
+      [
+        "--shape.rectangle.width=3",
+        "--shape.rectangle.height=4",
+        "--shape.kind=rectangle",
+      ],
+      [
+        "--shape.rectangle.width=3",
+        "--shape.kind=rectangle",
+        "--shape.rectangle.height=4",
+      ],
     ]) {
       const result = populateSubCommandValues(command, args, undefined);
       expectExtractResult(
         result,
-        { shape: { kind: "rectangle", rectangle: { width: "3", height: "4" } } },
+        {
+          shape: { kind: "rectangle", rectangle: { width: "3", height: "4" } },
+        },
         [],
       );
       expect(result.invalidArgument).toBeUndefined();
@@ -2517,7 +2710,11 @@ describe("subCommandValuePopulation tests", () => {
       ["--shape.circle=2", "--shape.kind=circle"],
     ]) {
       const result = populateSubCommandValues(command, args, undefined);
-      expectExtractResult(result, { shape: { kind: "circle", circle: "2" } }, []);
+      expectExtractResult(
+        result,
+        { shape: { kind: "circle", circle: "2" } },
+        [],
+      );
       expect(result.invalidArgument).toBeUndefined();
     }
   });

@@ -45,7 +45,11 @@ function plain(value: unknown): unknown {
  * result is not equivalent to it plus the empty tables (e.g. the parent is an inline table which
  * cannot be extended).
  */
-function addNewTableHeaders(text: string, existing: ConfigData, changes: ConfigData): string {
+function addNewTableHeaders(
+  text: string,
+  existing: ConfigData,
+  changes: ConfigData,
+): string {
   const newTables: Array<Array<string>> = [];
   collectNewTables(existing, changes, [], newTables);
   if (newTables.length === 0) {
@@ -59,10 +63,14 @@ function addNewTableHeaders(text: string, existing: ConfigData, changes: ConfigD
     }
     node[tablePath[tablePath.length - 1]!] ??= {};
   }
-  const headers = newTables.map((tablePath) => `[${tablePath.map(formatKey).join(".")}]`);
+  const headers = newTables.map(
+    (tablePath) => `[${tablePath.map(formatKey).join(".")}]`,
+  );
   const withHeaders = `${text.trimEnd()}\n\n${headers.join("\n\n")}\n`;
   try {
-    return isDeepStrictEqual(plain(parse(withHeaders)), plain(expected)) ? withHeaders : text;
+    return isDeepStrictEqual(plain(parse(withHeaders)), plain(expected))
+      ? withHeaders
+      : text;
   } catch {
     return text;
   }

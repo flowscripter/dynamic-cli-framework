@@ -57,12 +57,17 @@ export default class TtyStyler implements Styler {
 
     if (this.colorLevel === 2) {
       return (
-        Bun.color(colorValue, "ansi-256")!.replace("[38;", "[48;") + text + BACKGROUND_COLOR_END
+        Bun.color(colorValue, "ansi-256")!.replace("[38;", "[48;") +
+        text +
+        BACKGROUND_COLOR_END
       );
     }
 
     return (
-      Bun.color(colorValue, "ansi-16")!.replace(/\[(\d+)m/, (_, n) => `[${Number(n) + 10}m`) +
+      Bun.color(colorValue, "ansi-16")!.replace(
+        /\[(\d+)m/,
+        (_, n) => `[${Number(n) + 10}m`,
+      ) +
       text +
       BACKGROUND_COLOR_END
     );

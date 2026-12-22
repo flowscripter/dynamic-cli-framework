@@ -62,7 +62,11 @@ export function resolveInstalledPackage(
   if (!isInstalledPackageSpecifier(specifier)) {
     return undefined;
   }
-  if (importer !== undefined && importer.length > 0 && path.isAbsolute(importer)) {
+  if (
+    importer !== undefined &&
+    importer.length > 0 &&
+    path.isAbsolute(importer)
+  ) {
     const resolved = tryResolve(specifier, path.dirname(importer));
     if (resolved !== undefined) {
       return resolved;
@@ -97,7 +101,10 @@ export function isResolverSupported(version: string = Bun.version): boolean {
  * @param nodeModulesPath the absolute path of a `node_modules` folder.
  */
 export function registerInstallDirResolver(nodeModulesPath: string): void {
-  if (nodeModulesPath.length === 0 || nodeModulesPaths.includes(nodeModulesPath)) {
+  if (
+    nodeModulesPath.length === 0 ||
+    nodeModulesPaths.includes(nodeModulesPath)
+  ) {
     return;
   }
   nodeModulesPaths.push(nodeModulesPath);

@@ -1,5 +1,8 @@
 import process from "node:process";
-import type { PrinterService, SpawnService } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  PrinterService,
+  SpawnService,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { LinuxScriptLocation } from "../UpgradeLocationsConfig.ts";
 import { describeSpawnFailure, spawnQuoted } from "./shared.ts";
 

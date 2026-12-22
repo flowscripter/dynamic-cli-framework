@@ -43,8 +43,12 @@ export class PluginInfoSubCommand implements SubCommand {
   ];
 
   async execute(context: Context, argumentValues: Values): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
-    const pluginService = context.getServiceById(PLUGIN_SERVICE_ID) as PluginService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
+    const pluginService = context.getServiceById(
+      PLUGIN_SERVICE_ID,
+    ) as PluginService;
 
     const plugin = argumentValues["plugin"] as string;
     const installed: Readonly<VersionedPluginDescriptor>[] = [];
@@ -52,7 +56,9 @@ export class PluginInfoSubCommand implements SubCommand {
       installed.push(descriptor);
     }
 
-    let matches = installed.filter((d) => d.pluginId === plugin || getPluginId(d) === plugin);
+    let matches = installed.filter(
+      (d) => d.pluginId === plugin || getPluginId(d) === plugin,
+    );
     if (matches.length === 0) {
       matches = installed.filter((d) => d.name === plugin);
     }
@@ -70,7 +76,9 @@ export class PluginInfoSubCommand implements SubCommand {
     const descriptor = matches[0]!;
     const loaded =
       "getLoadedExtensions" in pluginService
-        ? (pluginService as DefaultPluginService).getLoadedExtensions(descriptor.pluginId)
+        ? (pluginService as DefaultPluginService).getLoadedExtensions(
+            descriptor.pluginId,
+          )
         : undefined;
     const lines = [
       `ID:       ${getPluginId(descriptor)}`,
@@ -84,7 +92,9 @@ export class PluginInfoSubCommand implements SubCommand {
       for (const ep of descriptor.extensionPoints) {
         if (ep === DYNAMIC_CLI_FRAMEWORK_COMMAND_FACTORY_EXTENSION_POINT) {
           lines.push(`  commands: ${formatNames(loaded?.commands)}`);
-        } else if (ep === DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT) {
+        } else if (
+          ep === DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT
+        ) {
           lines.push(`  services: ${formatNames(loaded?.services)}`);
         } else {
           lines.push(`  ${ep}`);
@@ -100,7 +110,10 @@ export class PluginInfoSubCommand implements SubCommand {
     if (descriptor.dependencies && descriptor.dependencies.length > 0) {
       lines.push(
         `Depends:  ${descriptor.dependencies
-          .map((dep) => `${dep.scope ? `@${dep.scope}/` : ""}${dep.name}@${dep.versionRange}`)
+          .map(
+            (dep) =>
+              `${dep.scope ? `@${dep.scope}/` : ""}${dep.name}@${dep.versionRange}`,
+          )
           .join(", ")}`,
       );
     }

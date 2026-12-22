@@ -2,7 +2,10 @@ import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import type { Values } from "@flowscripter/dynamic-cli-framework-api";
 import type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
-import { Icon, PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  Icon,
+  PRINTER_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import { PLUGIN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { PluginService } from "@flowscripter/dynamic-cli-framework-api";
 import { getPluginId } from "./getPluginId.ts";
@@ -15,8 +18,12 @@ export class PluginUpgradeSubCommand implements SubCommand {
   readonly positionals = [];
 
   async execute(context: Context, _argumentValues: Values): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
-    const pluginService = context.getServiceById(PLUGIN_SERVICE_ID) as PluginService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
+    const pluginService = context.getServiceById(
+      PLUGIN_SERVICE_ID,
+    ) as PluginService;
 
     let upgraded = 0;
     for await (const update of pluginService.checkForUpdates()) {
@@ -26,7 +33,10 @@ export class PluginUpgradeSubCommand implements SubCommand {
         Icon.INFORMATION,
       );
       await pluginService.install(update.descriptor);
-      await printerService.print(`Upgraded ${id} to ${update.availableVersion}.\n`, Icon.SUCCESS);
+      await printerService.print(
+        `Upgraded ${id} to ${update.availableVersion}.\n`,
+        Icon.SUCCESS,
+      );
       upgraded++;
     }
     if (upgraded === 0) {

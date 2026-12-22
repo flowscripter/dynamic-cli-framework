@@ -2,7 +2,10 @@ import { describe, expect, test } from "bun:test";
 import SpawnServiceProvider from "../../../src/service/spawn/SpawnServiceProvider.ts";
 import DefaultContext from "../../../src/runtime/DefaultContext.ts";
 import type { CLIConfig } from "@flowscripter/dynamic-cli-framework-api";
-import { PRINTER_SERVICE_ID, SHUTDOWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  PRINTER_SERVICE_ID,
+  SHUTDOWN_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { SpawnService } from "@flowscripter/dynamic-cli-framework-api";
 
 function getCLIConfig(): CLIConfig {
@@ -12,7 +15,9 @@ function getCLIConfig(): CLIConfig {
 describe("SpawnServiceProvider tests", () => {
   test("has correct serviceId", () => {
     const provider = new SpawnServiceProvider(58);
-    expect(provider.serviceId).toEqual("@flowscripter/dynamic-cli-framework/spawn-service");
+    expect(provider.serviceId).toEqual(
+      "@flowscripter/dynamic-cli-framework/spawn-service",
+    );
   });
 
   test("has correct servicePriority", () => {

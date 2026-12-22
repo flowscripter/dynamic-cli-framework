@@ -27,19 +27,27 @@ export default class NonTtyTerminal implements Terminal {
   }
 
   clearLine(): Promise<void> {
-    return Promise.reject(new Error("clearLine() is not supported on a non-TTY terminal"));
+    return Promise.reject(
+      new Error("clearLine() is not supported on a non-TTY terminal"),
+    );
   }
 
   clearUpLines(_count: number): Promise<void> {
-    return Promise.reject(new Error("clearUpLines() is not supported on a non-TTY terminal"));
+    return Promise.reject(
+      new Error("clearUpLines() is not supported on a non-TTY terminal"),
+    );
   }
 
   hideCursor(): Promise<void> {
-    return Promise.reject(new Error("hideCursor() is not supported on a non-TTY terminal"));
+    return Promise.reject(
+      new Error("hideCursor() is not supported on a non-TTY terminal"),
+    );
   }
 
   showCursor(): Promise<void> {
-    return Promise.reject(new Error("showCursor() is not supported on a non-TTY terminal"));
+    return Promise.reject(
+      new Error("showCursor() is not supported on a non-TTY terminal"),
+    );
   }
 
   isTty(): boolean {

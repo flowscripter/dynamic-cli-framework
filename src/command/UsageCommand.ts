@@ -18,7 +18,9 @@ export default class UsageCommand implements GlobalCommand {
   }
 
   public async execute(context: Context): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
 
     await printerService.print(
       `${printerService.secondary("Try running:")}\n\n  ${printerService.primary(

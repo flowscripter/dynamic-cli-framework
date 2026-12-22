@@ -9,7 +9,12 @@ import type { PluginService } from "@flowscripter/dynamic-cli-framework-api";
 
 function buildContext(): {
   context: DefaultContext;
-  messages: { print: string[]; spinner: string[]; spinnerHidden: number; order: string[] };
+  messages: {
+    print: string[];
+    spinner: string[];
+    spinnerHidden: number;
+    order: string[];
+  };
 } {
   const context = new DefaultContext(getCLIConfig());
   const messages = {
@@ -115,6 +120,8 @@ describe("PluginRemoveSubCommand", () => {
 
     expect(uninstallCalled).toBeFalse();
     expect(messages.spinner).toEqual([]);
-    expect(messages.print).toEqual(["Plugin @scope/plugin is not installed.\n"]);
+    expect(messages.print).toEqual([
+      "Plugin @scope/plugin is not installed.\n",
+    ]);
   });
 });

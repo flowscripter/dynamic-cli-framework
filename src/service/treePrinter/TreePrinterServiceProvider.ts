@@ -1,4 +1,7 @@
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultTreePrinterService from "./DefaultTreePrinterService.ts";
 import { TREE_PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
@@ -22,10 +25,13 @@ export default class TreePrinterServiceProvider implements ServiceProvider {
   }
 
   initService(context: Context): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
 
     this.#defaultTreePrinterService.colorEnabled = printerService.colorEnabled;
-    this.#defaultTreePrinterService.colorFunction = printerService.color.bind(printerService);
+    this.#defaultTreePrinterService.colorFunction =
+      printerService.color.bind(printerService);
 
     return Promise.resolve(undefined);
   }

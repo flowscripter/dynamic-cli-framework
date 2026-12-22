@@ -76,8 +76,11 @@ function redactDefinedValues(
   const redacted: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(values)) {
     const definition =
-      options.find((o) => o.name === name) ?? positionals.find((p) => p.name === name);
-    redacted[name] = definition ? redactValue(definition, value, values) : value;
+      options.find((o) => o.name === name) ??
+      positionals.find((p) => p.name === name);
+    redacted[name] = definition
+      ? redactValue(definition, value, values)
+      : value;
   }
   return redacted as PopulatedValues;
 }
@@ -92,7 +95,11 @@ export function redactSubCommandValues<T extends PopulatedValues | undefined>(
   if (values === undefined) {
     return values;
   }
-  return redactDefinedValues(subCommand.options, subCommand.positionals, values) as T;
+  return redactDefinedValues(
+    subCommand.options,
+    subCommand.positionals,
+    values,
+  ) as T;
 }
 
 /**
@@ -102,7 +109,10 @@ export function redactGlobalCommandValue(
   globalCommand: GlobalCommand,
   value: PopulatedSingleValueType,
 ): PopulatedSingleValueType {
-  if (value !== undefined && globalCommand.argument?.type === ValueTypeName.SECRET) {
+  if (
+    value !== undefined &&
+    globalCommand.argument?.type === ValueTypeName.SECRET
+  ) {
     return REDACTED;
   }
   return value;
@@ -112,7 +122,9 @@ export function redactGlobalCommandValue(
  * Copy of the provided {@link InvalidArgument} suitable for display or logging, with its value redacted if the
  * argument is a SECRET (or a complex option containing SECRET properties).
  */
-export function redactInvalidArgument(invalidArgument: InvalidArgument): InvalidArgument {
+export function redactInvalidArgument(
+  invalidArgument: InvalidArgument,
+): InvalidArgument {
   const { argument, value } = invalidArgument;
   if (argument === undefined || value === undefined) {
     return invalidArgument;

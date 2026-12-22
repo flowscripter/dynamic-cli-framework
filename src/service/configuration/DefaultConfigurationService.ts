@@ -88,7 +88,10 @@ export default class DefaultConfigurationService implements ConfigurationService
    * @param commandKey the key of the command under `defaults` the value belongs to: a sentinel
    * may only refer to a secret stored for this command.
    */
-  public async resolveDefaultSecrets<T>(value: T, commandKey: string): Promise<T> {
+  public async resolveDefaultSecrets<T>(
+    value: T,
+    commandKey: string,
+  ): Promise<T> {
     if (this.#defaultsSecretService === undefined) {
       return value;
     }
@@ -120,7 +123,9 @@ export default class DefaultConfigurationService implements ConfigurationService
     scopeKey: string,
   ): Map<string, ValueNode> {
     const keyValueData =
-      scopeType === "command" ? this.#commandKeyValueData : this.#serviceKeyValueData;
+      scopeType === "command"
+        ? this.#commandKeyValueData
+        : this.#serviceKeyValueData;
     if (!keyValueData.has(scopeKey)) {
       keyValueData.set(scopeKey, new Map());
     }
@@ -137,7 +142,9 @@ export default class DefaultConfigurationService implements ConfigurationService
       return;
     }
     if (this.configLocation === undefined) {
-      throw new Error("Attempt to write updated config with no configLocation set");
+      throw new Error(
+        "Attempt to write updated config with no configLocation set",
+      );
     }
     await this.#writeConfig(this.configLocation);
   }
@@ -207,7 +214,10 @@ export default class DefaultConfigurationService implements ConfigurationService
         const defaults = config.defaults;
         Object.keys(defaults).forEach((commandName) => {
           this.defaultsData.set(commandName, defaults[commandName] as Values);
-          logger.debug("Set default argument values for command name: %s", commandName);
+          logger.debug(
+            "Set default argument values for command name: %s",
+            commandName,
+          );
         });
       }
       if (config["key-values"] !== undefined) {
@@ -219,7 +229,10 @@ export default class DefaultConfigurationService implements ConfigurationService
               commandName,
               new Map(Object.entries(commandKeyValues[commandName])),
             );
-            logger.debug("Set default argument values for command name: %s", commandName);
+            logger.debug(
+              "Set default argument values for command name: %s",
+              commandName,
+            );
           });
         }
         if (keyValues.services !== undefined) {
@@ -229,14 +242,20 @@ export default class DefaultConfigurationService implements ConfigurationService
               serviceId,
               new Map(Object.entries(serviceKeyValues[serviceId])),
             );
-            logger.debug("Set default argument values for service ID: %s", serviceId);
+            logger.debug(
+              "Set default argument values for service ID: %s",
+              serviceId,
+            );
           });
         }
       }
     } catch (err) {
-      throw new Error(`Failed to read config at location: '${this.configLocation}': ${err}`, {
-        cause: err,
-      });
+      throw new Error(
+        `Failed to read config at location: '${this.configLocation}': ${err}`,
+        {
+          cause: err,
+        },
+      );
     }
   }
 
@@ -252,9 +271,12 @@ export default class DefaultConfigurationService implements ConfigurationService
       await writeFileAtomic(location, text);
       this.#configHandle = this.configFormat.parse(text).handle;
     } catch (err) {
-      throw new Error(`Failed to write config at location: '${this.configLocation}': ${err}`, {
-        cause: err,
-      });
+      throw new Error(
+        `Failed to write config at location: '${this.configLocation}': ${err}`,
+        {
+          cause: err,
+        },
+      );
     }
   }
 
@@ -302,7 +324,9 @@ export default class DefaultConfigurationService implements ConfigurationService
   public async commitDefault(
     commandKey: string,
     secrets: ReadonlyArray<{ key: ReadonlyArray<string>; value: string }>,
-    build: (sentinels: ReadonlyArray<string>) => Values | SingleValueType | undefined,
+    build: (
+      sentinels: ReadonlyArray<string>,
+    ) => Values | SingleValueType | undefined,
   ): Promise<void> {
     if (this.configLocation === undefined) {
       throw new Error(
@@ -310,7 +334,9 @@ export default class DefaultConfigurationService implements ConfigurationService
       );
     }
     if (secrets.length > 0 && this.#defaultsSecretService === undefined) {
-      throw new Error("Unable to store a SECRET value: the secret service is not enabled");
+      throw new Error(
+        "Unable to store a SECRET value: the secret service is not enabled",
+      );
     }
     const secretService = this.#defaultsSecretService;
     const previous = this.defaultsData.get(commandKey);
@@ -322,7 +348,9 @@ export default class DefaultConfigurationService implements ConfigurationService
         const old = await secretService!.getSecret(name);
         await secretService!.setSecret(key, value);
         restores.push(() =>
-          old === null ? secretService!.deleteSecret(name) : secretService!.setSecret(key, old),
+          old === null
+            ? secretService!.deleteSecret(name)
+            : secretService!.setSecret(key, old),
         );
         sentinels.push(`${SECRET_SENTINEL_PREFIX}${name}`);
       }
@@ -369,21 +397,32 @@ export default class DefaultConfigurationService implements ConfigurationService
     if (this.defaultsData.size > 0) {
       config.defaults = Object.fromEntries(this.defaultsData);
     }
-    if (this.#commandKeyValueData.size > 0 || this.#serviceKeyValueData.size > 0) {
+    if (
+      this.#commandKeyValueData.size > 0 ||
+      this.#serviceKeyValueData.size > 0
+    ) {
       config["key-values"] = {};
       if (this.#commandKeyValueData.size > 0) {
         config["key-values"].commands = {};
-        for (const [commandName, keyValueData] of this.#commandKeyValueData.entries()) {
+        for (const [
+          commandName,
+          keyValueData,
+        ] of this.#commandKeyValueData.entries()) {
           if (keyValueData.size > 0) {
-            config["key-values"].commands[commandName] = Object.fromEntries(keyValueData);
+            config["key-values"].commands[commandName] =
+              Object.fromEntries(keyValueData);
           }
         }
       }
       if (this.#serviceKeyValueData.size > 0) {
         config["key-values"].services = {};
-        for (const [serviceId, keyValueData] of this.#serviceKeyValueData.entries()) {
+        for (const [
+          serviceId,
+          keyValueData,
+        ] of this.#serviceKeyValueData.entries()) {
           if (keyValueData.size > 0) {
-            config["key-values"].services[serviceId] = Object.fromEntries(keyValueData);
+            config["key-values"].services[serviceId] =
+              Object.fromEntries(keyValueData);
           }
         }
       }

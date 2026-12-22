@@ -1,5 +1,8 @@
 import type { AsciiBannerGeneratorService } from "@flowscripter/dynamic-cli-framework-api";
-import type { BannerGenerateOptions, ColorEffect } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  BannerGenerateOptions,
+  ColorEffect,
+} from "@flowscripter/dynamic-cli-framework-api";
 import {
   BACKGROUND_COLOR_END,
   backgroundColorStart,
@@ -39,7 +42,11 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
     g = 0;
     b = x;
   }
-  return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  return [
+    Math.round((r + m) * 255),
+    Math.round((g + m) * 255),
+    Math.round((b + m) * 255),
+  ];
 }
 
 function parseHex(hex: string): [number, number, number] {
@@ -77,7 +84,8 @@ function rainbowColor(
   x: number,
   y: number,
 ): [number, number, number] {
-  const h = (((freq * (x / spread) + seed + (y * freq) / spread) % 1.0) + 1.0) % 1.0;
+  const h =
+    (((freq * (x / spread) + seed + (y * freq) / spread) % 1.0) + 1.0) % 1.0;
   return hslToRgb(h, 1.0, 0.5);
 }
 
@@ -101,7 +109,10 @@ export default class DefaultAsciiBannerGeneratorService implements AsciiBannerGe
     figlet.parseFont(fontName, fontDefinition);
   }
 
-  protected applyForegroundEffect(lines: string[], effect: ColorEffect): string[] {
+  protected applyForegroundEffect(
+    lines: string[],
+    effect: ColorEffect,
+  ): string[] {
     if (effect.type === "fixed") {
       const [r, g, b] = parseHex(effect.color);
       const code = foregroundColorStart(r, g, b);
@@ -116,7 +127,11 @@ export default class DefaultAsciiBannerGeneratorService implements AsciiBannerGe
       const colorStops = effect.colors.map(parseHex);
       return lines.map((line, yi) => {
         if (effect.direction === "vertical") {
-          const [r, g, b] = interpolateColors(colorStops, yi, Math.max(lines.length, 1));
+          const [r, g, b] = interpolateColors(
+            colorStops,
+            yi,
+            Math.max(lines.length, 1),
+          );
           const code = foregroundColorStart(r, g, b);
           return line
             .split("")
@@ -129,7 +144,11 @@ export default class DefaultAsciiBannerGeneratorService implements AsciiBannerGe
           .split("")
           .map((ch) => {
             if (ch === " ") return ch;
-            const [r, g, b] = interpolateColors(colorStops, charIdx, Math.max(nonSpaceCount, 1));
+            const [r, g, b] = interpolateColors(
+              colorStops,
+              charIdx,
+              Math.max(nonSpaceCount, 1),
+            );
             charIdx++;
             return foregroundColorStart(r, g, b) + ch + FOREGROUND_COLOR_END;
           })
@@ -161,7 +180,10 @@ export default class DefaultAsciiBannerGeneratorService implements AsciiBannerGe
     });
   }
 
-  protected applyBackgroundEffect(lines: string[], effect: ColorEffect): string[] {
+  protected applyBackgroundEffect(
+    lines: string[],
+    effect: ColorEffect,
+  ): string[] {
     if (effect.type === "fixed") {
       const [r, g, b] = parseHex(effect.color);
       const code = backgroundColorStart(r, g, b);
@@ -171,7 +193,11 @@ export default class DefaultAsciiBannerGeneratorService implements AsciiBannerGe
       const colorStops = effect.colors.map(parseHex);
       return lines.map((line, yi) => {
         if (effect.direction === "vertical") {
-          const [r, g, b] = interpolateColors(colorStops, yi, Math.max(lines.length, 1));
+          const [r, g, b] = interpolateColors(
+            colorStops,
+            yi,
+            Math.max(lines.length, 1),
+          );
           return backgroundColorStart(r, g, b) + line + BACKGROUND_COLOR_END;
         }
         const totalChars = Math.max(line.length, 1);
@@ -202,7 +228,10 @@ export default class DefaultAsciiBannerGeneratorService implements AsciiBannerGe
     });
   }
 
-  async generate(message: string, options?: BannerGenerateOptions): Promise<string> {
+  async generate(
+    message: string,
+    options?: BannerGenerateOptions,
+  ): Promise<string> {
     const fontName = (options?.fontName ?? "standard").toLowerCase();
     if (!this.getRegisteredFonts().includes(fontName)) {
       throw new Error(`Font name is not registered: ${fontName}`);
@@ -241,14 +270,20 @@ export default class DefaultAsciiBannerGeneratorService implements AsciiBannerGe
     const colorEffects = options?.colorEffects;
 
     if (colorEffects?.messageForeground) {
-      titleLines = this.applyForegroundEffect(titleLines, colorEffects.messageForeground);
+      titleLines = this.applyForegroundEffect(
+        titleLines,
+        colorEffects.messageForeground,
+      );
     }
 
     let subLines: string[] | undefined;
     if (subMessageLine !== undefined) {
       subLines = [subMessageLine];
       if (colorEffects?.subMessageForeground) {
-        subLines = this.applyForegroundEffect(subLines, colorEffects.subMessageForeground);
+        subLines = this.applyForegroundEffect(
+          subLines,
+          colorEffects.subMessageForeground,
+        );
       }
     }
 

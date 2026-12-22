@@ -1,7 +1,10 @@
 import { distance } from "fastest-levenshtein";
 import type { GlobalCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { GlobalCommandArgument } from "@flowscripter/dynamic-cli-framework-api";
-import { ValueTypeName, ComplexValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  ValueTypeName,
+  ComplexValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import type { UsageExample } from "@flowscripter/dynamic-cli-framework-api";
@@ -25,22 +28,33 @@ const MINIMUM_SYNTAX_COLUMN_WIDTH = 15;
 const HELP_SYNTAX_INDENT = " ".repeat(SYNTAX_INDENT_WIDTH);
 const USER_INPUT_START = "\uE000";
 const USER_INPUT_END = "\uE001";
-const USER_INPUT_PATTERN = new RegExp(`${USER_INPUT_START}(.*?)${USER_INPUT_END}`, "gs");
+const USER_INPUT_PATTERN = new RegExp(
+  `${USER_INPUT_START}(.*?)${USER_INPUT_END}`,
+  "gs",
+);
 
 function userInput(value: string): string {
   return `${USER_INPUT_START}${value}${USER_INPUT_END}`;
 }
 
-function userInputList(values: ReadonlyArray<unknown>, separator: string): string {
+function userInputList(
+  values: ReadonlyArray<unknown>,
+  separator: string,
+): string {
   return values.map((value) => userInput(`${value}`)).join(separator);
 }
 
-function renderDescription(printerService: PrinterService, description: string): string {
+function renderDescription(
+  printerService: PrinterService,
+  description: string,
+): string {
   let rendered = "";
   let last = 0;
   for (const match of description.matchAll(USER_INPUT_PATTERN)) {
     if (match.index > last) {
-      rendered += printerService.secondary(description.slice(last, match.index));
+      rendered += printerService.secondary(
+        description.slice(last, match.index),
+      );
     }
     rendered += printerService.primary(match[1]!);
     last = match.index + match[0].length;
@@ -100,7 +114,9 @@ function flattenHelpEntry(
 
   if (helpEntry.helpSubEntries !== undefined) {
     const nextIndent =
-      indentText + (isLastSibling ? "  " : "│ ") + " ".repeat(helpEntry.subEntryIndent || 0);
+      indentText +
+      (isLastSibling ? "  " : "│ ") +
+      " ".repeat(helpEntry.subEntryIndent || 0);
     for (let i = 0; i < helpEntry.helpSubEntries.length; i++) {
       const sub = helpEntry.helpSubEntries[i]!;
       flattenHelpEntry(
@@ -125,7 +141,9 @@ export async function printHelpSections(
   for (let i = 0; i < sections.length; i++) {
     const section = sections[i]!;
     if (section.title.length > 0) {
-      await printerService.print(`${printerService.emphasised(section.title)}\n\n`);
+      await printerService.print(
+        `${printerService.emphasised(section.title)}\n\n`,
+      );
     }
 
     if (section.helpEntries.length === 0) continue;
@@ -164,7 +182,9 @@ export async function printHelpSections(
   }
 }
 
-function getGlobalCommandArgumentForm(globalCommandArgument: GlobalCommandArgument): string {
+function getGlobalCommandArgumentForm(
+  globalCommandArgument: GlobalCommandArgument,
+): string {
   let argumentSyntax = "";
 
   switch (globalCommandArgument.type) {
@@ -182,7 +202,10 @@ function getGlobalCommandArgumentForm(globalCommandArgument: GlobalCommandArgume
       break;
   }
 
-  if (globalCommandArgument.isOptional || globalCommandArgument.type === ValueTypeName.BOOLEAN) {
+  if (
+    globalCommandArgument.isOptional ||
+    globalCommandArgument.type === ValueTypeName.BOOLEAN
+  ) {
     argumentSyntax = `[${argumentSyntax}]`;
   }
 
@@ -204,8 +227,13 @@ export function getGlobalArgumentHelpEntry(
   const syntax = getGlobalCommandArgumentForm(argument);
 
   const notesItems: Array<string> = [];
-  if (argument.allowableValues !== undefined && argument.allowableValues.length > 0) {
-    notesItems.push(`valid values: ${userInputList(argument.allowableValues, "|")}`);
+  if (
+    argument.allowableValues !== undefined &&
+    argument.allowableValues.length > 0
+  ) {
+    notesItems.push(
+      `valid values: ${userInputList(argument.allowableValues, "|")}`,
+    );
   } else {
     switch (argument.type) {
       case ValueTypeName.STRING:
@@ -218,7 +246,10 @@ export function getGlobalArgumentHelpEntry(
         notesItems.push("number value");
         break;
     }
-    if (argument.minValueInclusive !== undefined || argument.maxValueInclusive !== undefined) {
+    if (
+      argument.minValueInclusive !== undefined ||
+      argument.maxValueInclusive !== undefined
+    ) {
       let range = "..";
 
       if (argument.minValueInclusive !== undefined) {
@@ -333,8 +364,12 @@ function getOptionHelpEntry(
     subEntries = [];
     let groupNames: Array<string> = [];
     if (option.discriminator !== undefined) {
-      const discriminator = option.properties.find((p) => p.name === option.discriminator);
-      groupNames = ((discriminator as Option | undefined)?.allowableValues ?? []).map(String);
+      const discriminator = option.properties.find(
+        (p) => p.name === option.discriminator,
+      );
+      groupNames = (
+        (discriminator as Option | undefined)?.allowableValues ?? []
+      ).map(String);
       notesItems.push(
         groupNames.length > 0
           ? `one of: ${userInputList(groupNames, "|")} selected by ${option.discriminator}`
@@ -358,8 +393,13 @@ function getOptionHelpEntry(
       );
     });
   } else {
-    if (option.allowableValues !== undefined && option.allowableValues.length > 0) {
-      notesItems.push(`valid values: ${userInputList(option.allowableValues, "|")}`);
+    if (
+      option.allowableValues !== undefined &&
+      option.allowableValues.length > 0
+    ) {
+      notesItems.push(
+        `valid values: ${userInputList(option.allowableValues, "|")}`,
+      );
     } else {
       switch (option.type) {
         case ValueTypeName.STRING:
@@ -377,7 +417,10 @@ function getOptionHelpEntry(
       }
     }
   }
-  if (option.minValueInclusive !== undefined || option.maxValueInclusive !== undefined) {
+  if (
+    option.minValueInclusive !== undefined ||
+    option.maxValueInclusive !== undefined
+  ) {
     let range = "..";
 
     if (option.minValueInclusive !== undefined) {
@@ -410,7 +453,10 @@ function getOptionHelpEntry(
     const configurationKey = getSubCommandArgumentConfigurationKey(
       cliConfig,
       command,
-      [...(optionAncestry as Array<SubCommandArgument>), option as unknown as SubCommandArgument],
+      [
+        ...(optionAncestry as Array<SubCommandArgument>),
+        option as unknown as SubCommandArgument,
+      ],
       groupCommand,
     );
     if (configurationKey !== undefined) {
@@ -430,7 +476,9 @@ function getOptionHelpEntry(
 
   return {
     syntax: `${optionCharacters}${option.name}${
-      option.shortAlias !== undefined ? `, ${aliasCharacter}${option.shortAlias}` : ""
+      option.shortAlias !== undefined
+        ? `, ${aliasCharacter}${option.shortAlias}`
+        : ""
     }`,
     description,
     subEntryIndent: newSubEntryIndent,
@@ -446,8 +494,13 @@ function getPositionalHelpEntry(
   groupCommand?: GroupCommand,
 ): HelpEntry {
   const notesItems: Array<string> = [];
-  if (positional.allowableValues !== undefined && positional.allowableValues.length > 0) {
-    notesItems.push(`valid values: ${userInputList(positional.allowableValues, "|")}`);
+  if (
+    positional.allowableValues !== undefined &&
+    positional.allowableValues.length > 0
+  ) {
+    notesItems.push(
+      `valid values: ${userInputList(positional.allowableValues, "|")}`,
+    );
   } else {
     switch (positional.type) {
       case ValueTypeName.STRING:
@@ -464,7 +517,10 @@ function getPositionalHelpEntry(
         break;
     }
   }
-  if (positional.minValueInclusive !== undefined || positional.maxValueInclusive !== undefined) {
+  if (
+    positional.minValueInclusive !== undefined ||
+    positional.maxValueInclusive !== undefined
+  ) {
     let range = "..";
 
     if (positional.minValueInclusive !== undefined) {
@@ -538,7 +594,13 @@ export function getCommandArgsHelpSections(
     });
     subCommand.positionals.forEach((positional) => {
       argumentsSection.helpEntries.push(
-        getPositionalHelpEntry(cliConfig, includeEnvVars, subCommand, positional, groupCommand),
+        getPositionalHelpEntry(
+          cliConfig,
+          includeEnvVars,
+          subCommand,
+          positional,
+          groupCommand,
+        ),
       );
     });
     helpSections.push(argumentsSection);
@@ -551,14 +613,20 @@ export function getCommandExamplesHelpSections(
   subCommand: SubCommand,
 ): Array<HelpSection> {
   const helpSections: Array<HelpSection> = [];
-  if (subCommand.usageExamples !== undefined && subCommand.usageExamples.length > 0) {
+  if (
+    subCommand.usageExamples !== undefined &&
+    subCommand.usageExamples.length > 0
+  ) {
     const usageSection: HelpSection = {
       title: subCommand.usageExamples.length > 1 ? "Examples" : "Example",
       helpEntries: [],
     };
     helpSections.push(usageSection);
     subCommand.usageExamples.forEach((usageExample: UsageExample, index) => {
-      if (usageExample.description != null && usageExample.description.length > 0) {
+      if (
+        usageExample.description != null &&
+        usageExample.description.length > 0
+      ) {
         usageSection.helpEntries.push({
           syntax: `${printerService.italic(usageExample.description)}:\n`,
         });
@@ -590,12 +658,15 @@ export function getMultiCommandAppSyntax(
   groupCommands: ReadonlyArray<GroupCommand>,
   subCommands: ReadonlyArray<SubCommand>,
 ): string {
-  const globalPrefix = groupCommands.length > 0 || subCommands.length > 0 ? "global_" : "";
+  const globalPrefix =
+    groupCommands.length > 0 || subCommands.length > 0 ? "global_" : "";
   let syntax = context.cliConfig.name || "";
   if (globalModifierCommands.length > 0) {
     syntax += ` [<${globalPrefix}option>`;
     // dont render global_option arg if none defined
-    const noArg = globalModifierCommands.every((modifier) => modifier.argument === undefined);
+    const noArg = globalModifierCommands.every(
+      (modifier) => modifier.argument === undefined,
+    );
     if (!noArg) {
       // render global_option arg in [] if all modifiers have non-optional, non-boolean arg with no default
       const optionArgMandatory = globalModifierCommands.every(
@@ -619,12 +690,15 @@ export function getMultiCommandAppSyntax(
   const commandClauses: string[] = [];
   if (globalCommands.length > 0) {
     commandClauses.push(`<${globalPrefix}command>`);
-    arg = globalCommands.some((globalCommand) => globalCommand.argument !== undefined);
+    arg = globalCommands.some(
+      (globalCommand) => globalCommand.argument !== undefined,
+    );
     if (arg) {
       argOptional = globalCommands.some(
         (globalCommand) =>
           globalCommand.argument !== undefined &&
-          ((globalCommand.argument.isOptional !== undefined && globalCommand.argument.isOptional) ||
+          ((globalCommand.argument.isOptional !== undefined &&
+            globalCommand.argument.isOptional) ||
             globalCommand.argument.defaultValue !== undefined),
       );
       argValueOptional = globalCommands.some(
@@ -641,11 +715,13 @@ export function getMultiCommandAppSyntax(
       groupCommands.some((groupCommand) =>
         groupCommand.memberSubCommands.some(
           (memberCommand) =>
-            memberCommand.options.length > 0 || memberCommand.positionals.length > 0,
+            memberCommand.options.length > 0 ||
+            memberCommand.positionals.length > 0,
         ),
       ) ||
       subCommands.some(
-        (subCommand) => subCommand.options.length > 0 || subCommand.positionals.length > 0,
+        (subCommand) =>
+          subCommand.options.length > 0 || subCommand.positionals.length > 0,
       );
     if (arg) {
       argOptional =
@@ -660,7 +736,8 @@ export function getMultiCommandAppSyntax(
               ) ||
               memberCommand.positionals.some(
                 (positional) =>
-                  positional.isVarargOptional !== undefined && positional.isVarargOptional,
+                  positional.isVarargOptional !== undefined &&
+                  positional.isVarargOptional,
               ),
           ),
         ) ||
@@ -673,7 +750,8 @@ export function getMultiCommandAppSyntax(
             ) ||
             subCommand.positionals.some(
               (positional) =>
-                positional.isVarargOptional !== undefined && positional.isVarargOptional,
+                positional.isVarargOptional !== undefined &&
+                positional.isVarargOptional,
             ),
         );
       argValueOptional =
@@ -691,8 +769,12 @@ export function getMultiCommandAppSyntax(
         ) ||
         subCommands.some(
           (subCommand) =>
-            subCommand.options.some((option) => option.type === ValueTypeName.BOOLEAN) ||
-            subCommand.positionals.some((positional) => positional.type === ValueTypeName.BOOLEAN),
+            subCommand.options.some(
+              (option) => option.type === ValueTypeName.BOOLEAN,
+            ) ||
+            subCommand.positionals.some(
+              (positional) => positional.type === ValueTypeName.BOOLEAN,
+            ),
         );
       multipleArg =
         multipleArg ||
@@ -700,13 +782,17 @@ export function getMultiCommandAppSyntax(
           groupCommand.memberSubCommands.some(
             (memberCommand) =>
               memberCommand.options.some((option) => option.isArray) ||
-              memberCommand.positionals.some((positional) => positional.isVarargMultiple),
+              memberCommand.positionals.some(
+                (positional) => positional.isVarargMultiple,
+              ),
           ),
         ) ||
         subCommands.some(
           (subCommand) =>
             subCommand.options.some((option) => option.isArray) ||
-            subCommand.positionals.some((positional) => positional.isVarargMultiple),
+            subCommand.positionals.some(
+              (positional) => positional.isVarargMultiple,
+            ),
         );
     }
   }
@@ -740,7 +826,10 @@ export function findPossibleCommandNames(
 ): string[] {
   const levenCommandArray = new Array<[number, string]>();
   subCommands.forEach((subCommand) => {
-    levenCommandArray.push([distance(subCommand.name, commandName), subCommand.name]);
+    levenCommandArray.push([
+      distance(subCommand.name, commandName),
+      subCommand.name,
+    ]);
   });
   groupCommands.forEach((groupCommand) => {
     groupCommand.memberSubCommands

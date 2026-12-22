@@ -23,7 +23,10 @@ import type { Positional } from "@flowscripter/dynamic-cli-framework-api";
 import type { ComplexOption } from "@flowscripter/dynamic-cli-framework-api";
 import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { GlobalCommand } from "@flowscripter/dynamic-cli-framework-api";
-import { isGlobalCommand, isSubCommand } from "../../runtime/command/CommandTypeGuards.ts";
+import {
+  isGlobalCommand,
+  isSubCommand,
+} from "../../runtime/command/CommandTypeGuards.ts";
 
 /**
  * The command and values visible to {@link Argument.validate} functions while prompting.
@@ -46,7 +49,9 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
     this.#prompterService = prompterService;
   }
 
-  async promptForMissingArguments(parseResult: ParseResult): Promise<ParseResult> {
+  async promptForMissingArguments(
+    parseResult: ParseResult,
+  ): Promise<ParseResult> {
     if (!this.#prompterService.promptEnabled) {
       return parseResult;
     }
@@ -88,13 +93,20 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
     }
     const prompted: Record<string, Values[string]> = {};
     const merged: Record<string, Values[string]> = { ...existing };
-    const scope: PromptScope = { command: NO_COMMAND, values: merged as PopulatedValues };
+    const scope: PromptScope = {
+      command: NO_COMMAND,
+      values: merged as PopulatedValues,
+    };
 
     for (const arg of args) {
       if (arg.name in existing) {
         continue;
       }
-      const value = (await this.#promptForArgument(arg.name, arg, scope)) as Values[string];
+      const value = (await this.#promptForArgument(
+        arg.name,
+        arg,
+        scope,
+      )) as Values[string];
       prompted[arg.name] = value;
       merged[arg.name] = value;
     }
@@ -106,11 +118,22 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
     arg: Option | Positional | ComplexOption,
     scope: PromptScope,
   ): Promise<PopulatedValues[string]> {
-    if ("type" in arg && (arg as ComplexOption).type === ComplexValueTypeName.COMPLEX) {
-      return await this.#promptForComplexOption(name, arg as ComplexOption, scope);
+    if (
+      "type" in arg &&
+      (arg as ComplexOption).type === ComplexValueTypeName.COMPLEX
+    ) {
+      return await this.#promptForComplexOption(
+        name,
+        arg as ComplexOption,
+        scope,
+      );
     }
     if (DefaultArgumentPrompterService.#isArrayArgument(arg)) {
-      return await this.#promptForArrayArgument(name, arg as Option | Positional, scope);
+      return await this.#promptForArrayArgument(
+        name,
+        arg as Option | Positional,
+        scope,
+      );
     }
     const prompt = DefaultArgumentPrompterService.#argumentToPrompt(
       name,
@@ -126,7 +149,9 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
     );
   }
 
-  async #promptForGlobalCommand(parseResult: ParseResult): Promise<ParseResult> {
+  async #promptForGlobalCommand(
+    parseResult: ParseResult,
+  ): Promise<ParseResult> {
     const command = parseResult.command as GlobalCommand;
     if (!command.argument) {
       return parseResult;
@@ -156,26 +181,40 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
 
   async #promptForSubCommand(parseResult: ParseResult): Promise<ParseResult> {
     const command = parseResult.command as SubCommand;
-    const existingValues = (parseResult.populatedArgumentValues ?? {}) as PopulatedValues;
+    const existingValues = (parseResult.populatedArgumentValues ??
+      {}) as PopulatedValues;
     const newValues: Record<string, PopulatedValues[string]> = {
       ...existingValues,
     };
     const remainingInvalid: InvalidArgument[] = [];
-    const scope: PromptScope = { command, values: newValues as PopulatedValues };
+    const scope: PromptScope = {
+      command,
+      values: newValues as PopulatedValues,
+    };
 
     for (const invalid of parseResult.invalidArguments) {
-      if (invalid.reason !== InvalidArgumentReason.MISSING_VALUE || !invalid.name) {
+      if (
+        invalid.reason !== InvalidArgumentReason.MISSING_VALUE ||
+        !invalid.name
+      ) {
         remainingInvalid.push(invalid);
         continue;
       }
 
-      const arg = DefaultArgumentPrompterService.#findArgument(command, invalid.name);
+      const arg = DefaultArgumentPrompterService.#findArgument(
+        command,
+        invalid.name,
+      );
       if (!arg) {
         remainingInvalid.push(invalid);
         continue;
       }
 
-      newValues[invalid.name] = await this.#promptForArgument(invalid.name, arg, scope);
+      newValues[invalid.name] = await this.#promptForArgument(
+        invalid.name,
+        arg,
+        scope,
+      );
     }
 
     return {
@@ -205,17 +244,34 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
       if (groupNames.length === 0) {
         return values as PopulatedValues;
       }
-      const selected = await this.#promptForProperty(name, discriminator, false, scope);
+      const selected = await this.#promptForProperty(
+        name,
+        discriminator,
+        false,
+        scope,
+      );
       values[discriminator.name] = selected;
-      const group = complexOption.properties.find((p) => p.name === String(selected))!;
-      values[group.name] = await this.#promptForProperty(name, group, false, scope);
+      const group = complexOption.properties.find(
+        (p) => p.name === String(selected),
+      )!;
+      values[group.name] = await this.#promptForProperty(
+        name,
+        group,
+        false,
+        scope,
+      );
       properties = complexOption.properties.filter(
         (p) => p !== discriminator && !groupNames.includes(p.name),
       );
     }
 
     for (const prop of properties) {
-      const value = await this.#promptForProperty(name, prop, prop.isOptional === true, scope);
+      const value = await this.#promptForProperty(
+        name,
+        prop,
+        prop.isOptional === true,
+        scope,
+      );
       if (value !== undefined) {
         values[prop.name] = value;
       }
@@ -235,7 +291,10 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
     scope: PromptScope,
   ): Promise<PopulatedValues[string] | undefined> {
     const propName = `${name}.${prop.name}`;
-    if ("type" in prop && (prop as ComplexOption).type === ComplexValueTypeName.COMPLEX) {
+    if (
+      "type" in prop &&
+      (prop as ComplexOption).type === ComplexValueTypeName.COMPLEX
+    ) {
       const nested = prop as ComplexOption;
       if (isOptional) {
         const include = await this.#prompterService.prompt({
@@ -268,7 +327,10 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
       const defaultValue = option.defaultValue as SingleValueType;
       prompt = {
         ...prompt,
-        defaultOption: { displayValue: String(defaultValue), returnedValue: defaultValue },
+        defaultOption: {
+          displayValue: String(defaultValue),
+          returnedValue: defaultValue,
+        },
       };
     } else if (isOptional) {
       prompt = DefaultArgumentPrompterService.#toSkippablePrompt(prompt);
@@ -357,7 +419,10 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
       max: arg.maxValueInclusive,
       validate: arg.validate
         ? (v) => {
-            const value = DefaultArgumentPrompterService.#coerceValue(v, arg.type);
+            const value = DefaultArgumentPrompterService.#coerceValue(
+              v,
+              arg.type,
+            );
             return arg.validate!(value, {
               argument: arg,
               path,
@@ -390,13 +455,20 @@ export default class DefaultArgumentPrompterService implements ArgumentPrompterS
           defaultOption: { ...skip, displayValue: "" },
         };
       case PromptType.SINGLE_SELECT:
-        return { ...prompt, defaultOption: skip, options: [skip, ...prompt.options] };
+        return {
+          ...prompt,
+          defaultOption: skip,
+          options: [skip, ...prompt.options],
+        };
       default:
         return prompt;
     }
   }
 
-  static #coerceValue(value: SingleValueType, type: ValueTypeName): SingleValueType {
+  static #coerceValue(
+    value: SingleValueType,
+    type: ValueTypeName,
+  ): SingleValueType {
     if (typeof value === "string") {
       switch (type) {
         case ValueTypeName.INTEGER:

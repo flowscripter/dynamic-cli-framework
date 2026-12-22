@@ -8,7 +8,10 @@ import {
 } from "@flowscripter/dynamic-cli-framework-api";
 import type { ParseResult } from "../../../src/runtime/parser.ts";
 import { InvalidArgumentReason } from "@flowscripter/dynamic-cli-framework-api";
-import { ValueTypeName, ComplexValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  ValueTypeName,
+  ComplexValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { GlobalCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { ComplexOption } from "@flowscripter/dynamic-cli-framework-api";
@@ -26,12 +29,16 @@ class MockPrompterService implements PrompterService {
     this.prompts.push(promptDef);
     const result = this.#responses.get(promptDef.name);
     if (!result) {
-      return Promise.reject(new Error(`No mock response for prompt: ${promptDef.name}`));
+      return Promise.reject(
+        new Error(`No mock response for prompt: ${promptDef.name}`),
+      );
     }
     return Promise.resolve(result);
   }
 
-  async promptAll(prompts: ReadonlyArray<Prompt>): Promise<ReadonlyArray<PromptResult>> {
+  async promptAll(
+    prompts: ReadonlyArray<Prompt>,
+  ): Promise<ReadonlyArray<PromptResult>> {
     const results: PromptResult[] = [];
     for (const p of prompts) {
       results.push(await this.prompt(p));
@@ -164,7 +171,9 @@ describe("DefaultArgumentPrompterService tests", () => {
 
     const result = await service.promptForMissingArguments(parseResult);
     expect(result.invalidArguments.length).toEqual(0);
-    expect((result.populatedArgumentValues as Record<string, unknown>)["foo"]).toEqual("bar");
+    expect(
+      (result.populatedArgumentValues as Record<string, unknown>)["foo"],
+    ).toEqual("bar");
   });
 
   test("missing BOOLEAN option prompts TOGGLE", async () => {
@@ -195,7 +204,9 @@ describe("DefaultArgumentPrompterService tests", () => {
 
     const result = await service.promptForMissingArguments(parseResult);
     expect(result.invalidArguments.length).toEqual(0);
-    expect((result.populatedArgumentValues as Record<string, unknown>)["flag"]).toEqual(true);
+    expect(
+      (result.populatedArgumentValues as Record<string, unknown>)["flag"],
+    ).toEqual(true);
   });
 
   test("missing option with allowableValues prompts SINGLE_SELECT", async () => {
@@ -227,7 +238,9 @@ describe("DefaultArgumentPrompterService tests", () => {
 
     const result = await service.promptForMissingArguments(parseResult);
     expect(result.invalidArguments.length).toEqual(0);
-    expect((result.populatedArgumentValues as Record<string, unknown>)["color"]).toEqual("blue");
+    expect(
+      (result.populatedArgumentValues as Record<string, unknown>)["color"],
+    ).toEqual("blue");
   });
 
   test("missing INTEGER option coerces string to number", async () => {
@@ -258,7 +271,9 @@ describe("DefaultArgumentPrompterService tests", () => {
 
     const result = await service.promptForMissingArguments(parseResult);
     expect(result.invalidArguments.length).toEqual(0);
-    expect((result.populatedArgumentValues as Record<string, unknown>)["count"]).toEqual(42);
+    expect(
+      (result.populatedArgumentValues as Record<string, unknown>)["count"],
+    ).toEqual(42);
   });
 
   test("SubCommand with multiple missing values prompts for each", async () => {
@@ -479,15 +494,25 @@ describe("DefaultArgumentPrompterService tests", () => {
     expect(addr["street"]).toEqual("123 Main St");
     expect(addr["zip"]).toEqual("00000");
     const zipPrompt = prompter.prompts.find((p) => p.name === "addr.zip")!;
-    expect(zipPrompt.defaultOption).toEqual({ displayValue: "00000", returnedValue: "00000" });
+    expect(zipPrompt.defaultOption).toEqual({
+      displayValue: "00000",
+      returnedValue: "00000",
+    });
     expect(zipPrompt.description).toBeUndefined();
   });
 
   function locationParseResult(complexOption: ComplexOption): ParseResult {
     return {
-      command: makeSubCommand("test", [complexOption as unknown as SubCommand["options"][number]]),
+      command: makeSubCommand("test", [
+        complexOption as unknown as SubCommand["options"][number],
+      ]),
       populatedArgumentValues: {},
-      invalidArguments: [{ reason: InvalidArgumentReason.MISSING_VALUE, name: complexOption.name }],
+      invalidArguments: [
+        {
+          reason: InvalidArgumentReason.MISSING_VALUE,
+          name: complexOption.name,
+        },
+      ],
       unusedArgs: [],
     };
   }
@@ -516,7 +541,12 @@ describe("DefaultArgumentPrompterService tests", () => {
             type: ValueTypeName.STRING,
             isOptional: true,
           },
-          { name: "pattern", description: "pattern", type: ValueTypeName.STRING, isOptional: true },
+          {
+            name: "pattern",
+            description: "pattern",
+            type: ValueTypeName.STRING,
+            isOptional: true,
+          },
           {
             name: "mode",
             description: "mode",
@@ -524,7 +554,12 @@ describe("DefaultArgumentPrompterService tests", () => {
             isOptional: true,
             allowableValues: ["a", "b"],
           },
-          { name: "depth", description: "depth", type: ValueTypeName.INTEGER, isOptional: true },
+          {
+            name: "depth",
+            description: "depth",
+            type: ValueTypeName.INTEGER,
+            isOptional: true,
+          },
         ],
       },
     ],
@@ -541,9 +576,13 @@ describe("DefaultArgumentPrompterService tests", () => {
     prompter.addResponse("location.file.depth", "");
     const service = new DefaultArgumentPrompterService(prompter);
 
-    const result = await service.promptForMissingArguments(locationParseResult(fileLocation));
+    const result = await service.promptForMissingArguments(
+      locationParseResult(fileLocation),
+    );
     expect(result.invalidArguments.length).toEqual(0);
-    expect((result.populatedArgumentValues as Record<string, unknown>)["location"]).toEqual({
+    expect(
+      (result.populatedArgumentValues as Record<string, unknown>)["location"],
+    ).toEqual({
       protocol: "file",
       file: { path: "/data", filename: "a.txt" },
     });
@@ -560,16 +599,24 @@ describe("DefaultArgumentPrompterService tests", () => {
     prompter.addResponse("location.file.depth", "2");
     const service = new DefaultArgumentPrompterService(prompter);
 
-    const result = await service.promptForMissingArguments(locationParseResult(fileLocation));
-    expect((result.populatedArgumentValues as Record<string, unknown>)["location"]).toEqual({
+    const result = await service.promptForMissingArguments(
+      locationParseResult(fileLocation),
+    );
+    expect(
+      (result.populatedArgumentValues as Record<string, unknown>)["location"],
+    ).toEqual({
       protocol: "file",
       file: { path: "/data", pattern: "*.txt", mode: "b", depth: 2 },
     });
 
     const byName = new Map(prompter.prompts.map((p) => [p.name, p]));
-    expect(byName.get("location.file_specify")!.type).toEqual(PromptType.ACKNOWLEDGE);
+    expect(byName.get("location.file_specify")!.type).toEqual(
+      PromptType.ACKNOWLEDGE,
+    );
     expect(byName.get("location.file.path")!.defaultOption).toBeUndefined();
-    expect(byName.get("location.file.filename")!.defaultOption?.returnedValue).toEqual("");
+    expect(
+      byName.get("location.file.filename")!.defaultOption?.returnedValue,
+    ).toEqual("");
     const mode = byName.get("location.file.mode")!;
     expect(mode.defaultOption?.returnedValue).toEqual("");
     expect(mode.options.map((o) => o.returnedValue)).toEqual(["", "a", "b"]);
@@ -581,8 +628,12 @@ describe("DefaultArgumentPrompterService tests", () => {
     prompter.addResponse("location.file_specify", false);
     const service = new DefaultArgumentPrompterService(prompter);
 
-    const result = await service.promptForMissingArguments(locationParseResult(fileLocation));
-    expect((result.populatedArgumentValues as Record<string, unknown>)["location"]).toEqual({
+    const result = await service.promptForMissingArguments(
+      locationParseResult(fileLocation),
+    );
+    expect(
+      (result.populatedArgumentValues as Record<string, unknown>)["location"],
+    ).toEqual({
       protocol: "file",
     });
     expect(prompter.prompts.map((p) => p.name)).toEqual([
@@ -880,7 +931,9 @@ describe("DefaultArgumentPrompterService tests", () => {
     prompter.promptEnabled = false;
     const service = new DefaultArgumentPrompterService(prompter);
     expect(
-      await service.promptForArguments([{ name: "count", type: ValueTypeName.INTEGER }]),
+      await service.promptForArguments([
+        { name: "count", type: ValueTypeName.INTEGER },
+      ]),
     ).toBeUndefined();
   });
 
@@ -907,7 +960,10 @@ describe("DefaultArgumentPrompterService tests", () => {
           name: "second",
           type: ValueTypeName.STRING,
           validate: (_value, ctx) => {
-            contexts.push({ path: ctx.path, values: { ...(ctx.values as object) } });
+            contexts.push({
+              path: ctx.path,
+              values: { ...(ctx.values as object) },
+            });
             return undefined;
           },
         },
@@ -915,7 +971,9 @@ describe("DefaultArgumentPrompterService tests", () => {
       { existing: "e" },
     );
     expect(prompts.map((p) => p.name)).toEqual(["first", "second"]);
-    expect(contexts).toEqual([{ path: "second", values: { existing: "e", first: "one" } }]);
+    expect(contexts).toEqual([
+      { path: "second", values: { existing: "e", first: "one" } },
+    ]);
   });
 
   const shape: ComplexOption = {
@@ -924,8 +982,18 @@ describe("DefaultArgumentPrompterService tests", () => {
     type: ComplexValueTypeName.COMPLEX,
     discriminator: "kind",
     properties: [
-      { name: "colour", description: "colour", type: ValueTypeName.STRING, isOptional: true },
-      { name: "circle", description: "radius", type: ValueTypeName.NUMBER, isOptional: true },
+      {
+        name: "colour",
+        description: "colour",
+        type: ValueTypeName.STRING,
+        isOptional: true,
+      },
+      {
+        name: "circle",
+        description: "radius",
+        type: ValueTypeName.NUMBER,
+        isOptional: true,
+      },
       {
         name: "rectangle",
         description: "rectangle",
@@ -959,9 +1027,13 @@ describe("DefaultArgumentPrompterService tests", () => {
     prompter.addResponse("shape.colour", "");
     const service = new DefaultArgumentPrompterService(prompter);
 
-    const result = await service.promptForMissingArguments(locationParseResult(shape));
+    const result = await service.promptForMissingArguments(
+      locationParseResult(shape),
+    );
     expect(result.invalidArguments.length).toEqual(0);
-    expect((result.populatedArgumentValues as Record<string, unknown>)["shape"]).toEqual({
+    expect(
+      (result.populatedArgumentValues as Record<string, unknown>)["shape"],
+    ).toEqual({
       kind: "circle",
       circle: 2.5,
     });
@@ -983,8 +1055,12 @@ describe("DefaultArgumentPrompterService tests", () => {
     prompter.addResponse("shape.colour", "red");
     const service = new DefaultArgumentPrompterService(prompter);
 
-    const result = await service.promptForMissingArguments(locationParseResult(shape));
-    expect((result.populatedArgumentValues as Record<string, unknown>)["shape"]).toEqual({
+    const result = await service.promptForMissingArguments(
+      locationParseResult(shape),
+    );
+    expect(
+      (result.populatedArgumentValues as Record<string, unknown>)["shape"],
+    ).toEqual({
       kind: "rectangle",
       rectangle: { width: 3, height: 4, label: "box" },
       colour: "red",
@@ -996,7 +1072,9 @@ describe("DefaultArgumentPrompterService tests", () => {
       "shape.rectangle.label",
       "shape.colour",
     ]);
-    expect(prompter.prompts.some((p) => p.promptText.startsWith("Specify"))).toBe(false);
+    expect(
+      prompter.prompts.some((p) => p.promptText.startsWith("Specify")),
+    ).toBe(false);
     expect(prompter.prompts[3]!.defaultOption).toEqual({
       displayValue: "box",
       returnedValue: "box",
@@ -1018,7 +1096,9 @@ describe("DefaultArgumentPrompterService tests", () => {
 
     await service.promptForMissingArguments(locationParseResult(single));
     expect(prompter.prompts[0]!.name).toEqual("shape.kind");
-    expect(prompter.prompts[0]!.options.map((o) => o.returnedValue)).toEqual(["circle"]);
+    expect(prompter.prompts[0]!.options.map((o) => o.returnedValue)).toEqual([
+      "circle",
+    ]);
   });
 
   test("Discriminated option with no allowable values asks nothing", async () => {
@@ -1031,8 +1111,12 @@ describe("DefaultArgumentPrompterService tests", () => {
       ),
     };
 
-    const result = await service.promptForMissingArguments(locationParseResult(empty));
+    const result = await service.promptForMissingArguments(
+      locationParseResult(empty),
+    );
     expect(prompter.prompts.length).toEqual(0);
-    expect((result.populatedArgumentValues as Record<string, unknown>)["shape"]).toEqual({});
+    expect(
+      (result.populatedArgumentValues as Record<string, unknown>)["shape"],
+    ).toEqual({});
   });
 });

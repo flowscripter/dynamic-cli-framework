@@ -32,7 +32,11 @@ export default class ImageRenderer {
         return this.#renderKitty(imageBuffer, widthPercentage);
       }
     }
-    return this.#renderAnsiBlocks(imageBuffer, widthPercentage, hexFormattedBackgroundColor);
+    return this.#renderAnsiBlocks(
+      imageBuffer,
+      widthPercentage,
+      hexFormattedBackgroundColor,
+    );
   }
 
   #isMultiplexer(): boolean {
@@ -47,9 +51,14 @@ export default class ImageRenderer {
   }
 
   // https://sw.kovidgoyal.net/kitty/graphics-protocol/
-  async #renderKitty(imageBuffer: Uint8Array, widthPercentage: number): Promise<string> {
+  async #renderKitty(
+    imageBuffer: Uint8Array,
+    widthPercentage: number,
+  ): Promise<string> {
     const pngBytes = await new Bun.Image(imageBuffer).png().bytes();
-    const columns = Math.floor((this.#terminal.columns() * widthPercentage) / 100);
+    const columns = Math.floor(
+      (this.#terminal.columns() * widthPercentage) / 100,
+    );
     const base64 = Buffer.from(pngBytes).toString("base64");
     const chunks: string[] = [];
     for (let i = 0; i < base64.length; i += 4096) {
@@ -68,13 +77,18 @@ export default class ImageRenderer {
   }
 
   // https://iterm2.com/documentation-images.html
-  async #renderITerm2(imageBuffer: Uint8Array, widthPercentage: number): Promise<string> {
+  async #renderITerm2(
+    imageBuffer: Uint8Array,
+    widthPercentage: number,
+  ): Promise<string> {
     const pngBytes = await new Bun.Image(imageBuffer).png().bytes();
     const base64 = Buffer.from(pngBytes).toString("base64");
     return `\x1b]1337;File=inline=1;width=${widthPercentage}%:${base64}\x07`;
   }
 
-  static #parseHexColor(hex: string): { r: number; g: number; b: number } | undefined {
+  static #parseHexColor(
+    hex: string,
+  ): { r: number; g: number; b: number } | undefined {
     const match = hex.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
     if (!match) return undefined;
     return {
@@ -129,7 +143,10 @@ export default class ImageRenderer {
 
           if (a === 0 && a2 === 0) {
             if (bg) {
-              line += backgroundColorStart(bg.r, bg.g, bg.b) + " " + BACKGROUND_COLOR_END;
+              line +=
+                backgroundColorStart(bg.r, bg.g, bg.b) +
+                " " +
+                BACKGROUND_COLOR_END;
             } else {
               line += " ";
             }
@@ -142,7 +159,8 @@ export default class ImageRenderer {
                 FOREGROUND_COLOR_END +
                 BACKGROUND_COLOR_END;
             } else {
-              line += foregroundColorStart(r2, g2, b2) + "▄" + FOREGROUND_COLOR_END;
+              line +=
+                foregroundColorStart(r2, g2, b2) + "▄" + FOREGROUND_COLOR_END;
             }
           } else if (a2 === 0) {
             if (bg) {
@@ -153,7 +171,8 @@ export default class ImageRenderer {
                 FOREGROUND_COLOR_END +
                 BACKGROUND_COLOR_END;
             } else {
-              line += foregroundColorStart(r, g, b) + "▀" + FOREGROUND_COLOR_END;
+              line +=
+                foregroundColorStart(r, g, b) + "▀" + FOREGROUND_COLOR_END;
             }
           } else {
             line +=
@@ -166,7 +185,10 @@ export default class ImageRenderer {
         } else {
           if (a === 0) {
             if (bg) {
-              line += backgroundColorStart(bg.r, bg.g, bg.b) + " " + BACKGROUND_COLOR_END;
+              line +=
+                backgroundColorStart(bg.r, bg.g, bg.b) +
+                " " +
+                BACKGROUND_COLOR_END;
             } else {
               line += " ";
             }

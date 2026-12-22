@@ -107,7 +107,9 @@ abstract class SingleCommandCliAbstractHelpCommand {
         });
       });
     }
-    helpSection.helpEntries.sort((a: HelpEntry, b: HelpEntry) => a.syntax.localeCompare(b.syntax));
+    helpSection.helpEntries.sort((a: HelpEntry, b: HelpEntry) =>
+      a.syntax.localeCompare(b.syntax),
+    );
     return helpSection;
   }
 
@@ -133,7 +135,8 @@ abstract class SingleCommandCliAbstractHelpCommand {
       ),
     );
 
-    const globalModifierCommands = this.#commandRegistry.getGlobalModifierCommands();
+    const globalModifierCommands =
+      this.#commandRegistry.getGlobalModifierCommands();
     const globalCommands = this.#commandRegistry.getGlobalCommands();
     helpSections.push(
       this.#getAmalgamatedGenericHelpSection(
@@ -145,16 +148,26 @@ abstract class SingleCommandCliAbstractHelpCommand {
       ),
     );
 
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
     const tableGeneratorService = context.getServiceById(
       TABLE_GENERATOR_SERVICE_ID,
     ) as TableGeneratorService;
 
     helpSections.push(
-      ...getCommandExamplesHelpSections(printerService, context, this.#defaultCommand),
+      ...getCommandExamplesHelpSections(
+        printerService,
+        context,
+        this.#defaultCommand,
+      ),
     );
 
-    await printHelpSections(printerService, tableGeneratorService, helpSections);
+    await printHelpSections(
+      printerService,
+      tableGeneratorService,
+      helpSections,
+    );
   }
 }
 

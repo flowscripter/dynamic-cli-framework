@@ -608,7 +608,10 @@ or the launcher functions:
 ```ts
 import { tomlFormat } from "@flowscripter/dynamic-cli-framework/toml";
 
-new DefaultRuntimeCLI(cliConfig, { configFileSupportEnabled: true, configFormat: tomlFormat });
+new DefaultRuntimeCLI(cliConfig, {
+  configFileSupportEnabled: true,
+  configFormat: tomlFormat,
+});
 ```
 
 - `@flowscripter/dynamic-cli-framework/yaml` exports `yamlFormat` and requires

@@ -13,7 +13,10 @@ export default class FetchInterfaceAdapter implements FetchInterface {
   readonly #fetchService: FetchService;
   readonly #timeoutMs: number | undefined;
 
-  public constructor(fetchService: FetchService, options: FetchInterfaceAdapterOptions = {}) {
+  public constructor(
+    fetchService: FetchService,
+    options: FetchInterfaceAdapterOptions = {},
+  ) {
     this.#fetchService = fetchService;
     this.#timeoutMs = options.timeoutMs;
   }
