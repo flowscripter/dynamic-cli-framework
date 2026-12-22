@@ -48,8 +48,11 @@ export default class PluginServiceProvider implements ServiceProvider {
   readonly #serviceProviderRegistry: DefaultServiceProviderRegistry;
   readonly #spawnInterfaceAdapterOptions: SpawnInterfaceAdapterOptions;
   readonly #fetchInterfaceAdapterOptions: FetchInterfaceAdapterOptions;
+  readonly #pluginCommandsFactory: () => ReadonlyArray<Command>;
+  readonly #loadedExtensionHandles = new Set<string>();
   #pluginService: DefaultPluginService | undefined;
   #cliConfig: CLIConfig | undefined;
+  #context: Context | undefined;
 
   constructor(
     servicePriority: number,
@@ -59,6 +62,7 @@ export default class PluginServiceProvider implements ServiceProvider {
     serviceProviderRegistry: DefaultServiceProviderRegistry,
     spawnInterfaceAdapterOptions: SpawnInterfaceAdapterOptions = {},
     fetchInterfaceAdapterOptions: FetchInterfaceAdapterOptions = {},
+    pluginCommandsFactory: () => ReadonlyArray<Command> = () => [new PluginGroupCommand()],
   ) {
     this.servicePriority = servicePriority;
     this.#remoteConfig = remoteConfig;
@@ -67,14 +71,17 @@ export default class PluginServiceProvider implements ServiceProvider {
     this.#serviceProviderRegistry = serviceProviderRegistry;
     this.#spawnInterfaceAdapterOptions = spawnInterfaceAdapterOptions;
     this.#fetchInterfaceAdapterOptions = fetchInterfaceAdapterOptions;
+    this.#pluginCommandsFactory = pluginCommandsFactory;
   }
 
   async getServiceInfo(cliConfig: CLIConfig): Promise<ServiceInfo> {
     this.#cliConfig = cliConfig;
-    this.#pluginService = new DefaultPluginService(this.#remoteConfig, this.#localConfig);
+    this.#pluginService = new DefaultPluginService(this.#remoteConfig, this.#localConfig, () =>
+      this.#refresh(),
+    );
     return {
       service: this.#pluginService,
-      commands: [new PluginGroupCommand()],
+      commands: this.#pluginCommandsFactory(),
     };
   }
 
@@ -116,16 +123,51 @@ export default class PluginServiceProvider implements ServiceProvider {
       DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT,
     );
 
+    this.#context = context;
+    await this.#loadNewExtensions();
+  }
+
+  /**
+   * Rescan the local plugin store and register the commands and service providers of extensions not
+   * loaded yet. Throws one error naming each plugin that failed, after registering the others.
+   */
+  async #refresh(): Promise<void> {
+    if (this.#context === undefined) {
+      throw new Error("Plugin service has not been initialised");
+    }
+    await this.#pluginService!.pluginManager.refresh();
+    const failedPluginIds = await this.#loadNewExtensions();
+    if (failedPluginIds.length > 0) {
+      throw new Error(`Failed to load plugins: ${failedPluginIds.join(", ")}`);
+    }
+  }
+
+  /**
+   * Instantiate the registered command factory and service provider factory extensions not loaded
+   * yet, register their commands and service providers, and return the IDs of the plugins with an
+   * extension that failed.
+   */
+  async #loadNewExtensions(): Promise<string[]> {
+    const context = this.#context!;
+    const pluginService = this.#pluginService!;
+    const pluginManager = pluginService.pluginManager;
+    const failedPluginIds = new Set<string>();
+
     const commandFactoryExtensions = await pluginManager.getRegisteredExtensions(
       DYNAMIC_CLI_FRAMEWORK_COMMAND_FACTORY_EXTENSION_POINT,
     );
     for (const ext of commandFactoryExtensions) {
+      if (this.#loadedExtensionHandles.has(ext.extensionHandle)) {
+        continue;
+      }
+      this.#loadedExtensionHandles.add(ext.extensionHandle);
       const pluginId = getPluginIdFromExtensionHandle(ext.extensionHandle);
       let commands: ReadonlyArray<Command>;
       try {
         const factory = (await pluginManager.instantiate(ext.extensionHandle)) as CommandFactory;
         commands = factory.getCommands();
       } catch (err) {
+        failedPluginIds.add(pluginId);
         await this.#recordFailure(context, pluginId, err);
         continue;
       }
@@ -143,6 +185,10 @@ export default class PluginServiceProvider implements ServiceProvider {
       DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT,
     );
     for (const ext of spFactoryExtensions) {
+      if (this.#loadedExtensionHandles.has(ext.extensionHandle)) {
+        continue;
+      }
+      this.#loadedExtensionHandles.add(ext.extensionHandle);
       const pluginId = getPluginIdFromExtensionHandle(ext.extensionHandle);
       const loaded: { sp: ServiceProvider; info: ServiceInfo }[] = [];
       try {
@@ -153,6 +199,7 @@ export default class PluginServiceProvider implements ServiceProvider {
           loaded.push({ sp, info: await sp.getServiceInfo(this.#cliConfig!) });
         }
       } catch (err) {
+        failedPluginIds.add(pluginId);
         await this.#recordFailure(context, pluginId, err);
         continue;
       }
@@ -169,6 +216,8 @@ export default class PluginServiceProvider implements ServiceProvider {
         loaded.map(({ sp }) => sp.serviceId),
       );
     }
+
+    return [...failedPluginIds];
   }
 
   async #recordFailure(context: Context, pluginId: string, err: unknown): Promise<void> {

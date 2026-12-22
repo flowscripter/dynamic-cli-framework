@@ -208,7 +208,13 @@ export { DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT } from "
 export { PLUGIN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 export type { PluginService } from "@flowscripter/dynamic-cli-framework-api";
 export { default as PluginServiceProvider } from "./src/service/plugin/PluginServiceProvider.ts";
+export { PluginGroupCommand } from "./src/service/plugin/command/PluginGroupCommand.ts";
+export { PluginAddSubCommand } from "./src/service/plugin/command/PluginAddSubCommand.ts";
+export { PluginListSubCommand } from "./src/service/plugin/command/PluginListSubCommand.ts";
 export { PluginInfoSubCommand } from "./src/service/plugin/command/PluginInfoSubCommand.ts";
+export { PluginSearchSubCommand } from "./src/service/plugin/command/PluginSearchSubCommand.ts";
+export { PluginUpgradeSubCommand } from "./src/service/plugin/command/PluginUpgradeSubCommand.ts";
+export { PluginRemoveSubCommand } from "./src/service/plugin/command/PluginRemoveSubCommand.ts";
 
 // REPL and script
 export { default as ReplSubCommand } from "./src/service/script/ReplSubCommand.ts";

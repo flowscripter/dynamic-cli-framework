@@ -763,6 +763,70 @@ describe("BaseCLI tests", () => {
     expect(spawnServiceExists).toBeTrue();
   });
 
+  function getPluginCLI(pluginCommandsFactory?: BaseCLIFeatureOptions["pluginCommandsFactory"]): {
+    baseCLI: BaseCLI;
+    dummyStderr: StreamString;
+  } {
+    const dummyStdout = new StreamString();
+    const dummyStderr = new StreamString();
+    const baseCLI = new BaseCLI(
+      getCLIConfig(),
+      dummyStdout.writableStream,
+      dummyStderr.writableStream,
+      false,
+      false,
+      new TtyTerminal(dummyStdout.writeStream),
+      new TtyTerminal(dummyStderr.writeStream),
+      new TtyStyler(3),
+      mockKeyReader,
+      {
+        pluginServiceEnabled: true,
+        pluginServiceRemoteConfig: {
+          name: "test-remote",
+          registryUrl: "https://registry.npmjs.org",
+          packageJsonNamespace: "test-ns",
+        },
+        pluginServiceLocalConfig: {
+          nodeModulesPath: "/tmp/nonexistent-plugin-commands-factory-test/node_modules",
+          packageJsonNamespace: "test-ns",
+        },
+        ...(pluginCommandsFactory ? { pluginCommandsFactory } : {}),
+      },
+    );
+    baseCLI.addCommand(getSubCommand("command", [], []));
+    return { baseCLI, dummyStderr };
+  }
+
+  test("BaseCLI with pluginCommandsFactory registers its commands in place of the plugin group", async () => {
+    const command = getSubCommand("my-plugins", [], []);
+    let executed = false;
+    command.execute = (): Promise<void> => {
+      executed = true;
+      return Promise.resolve();
+    };
+
+    const custom = getPluginCLI(() => [command]);
+    const result = await custom.baseCLI.run(["my-plugins"]);
+    expect(result.runState).toEqual(RunState.SUCCESS);
+    expect(executed).toBeTrue();
+    expect(custom.dummyStderr.getString()).not.toContain("Unused arg");
+
+    const replaced = getPluginCLI(() => [command]);
+    await replaced.baseCLI.run(["plugin", "list"]);
+    expectStringIncludes(replaced.dummyStderr.getString(), "Unused args: plugin list");
+  });
+
+  test("BaseCLI without pluginCommandsFactory registers the default plugin group", async () => {
+    const defaultCLI = getPluginCLI();
+    const result = await defaultCLI.baseCLI.run(["plugin", "list"]);
+    expect(result.runState).toEqual(RunState.SUCCESS);
+    expect(defaultCLI.dummyStderr.getString()).not.toContain("Unused arg");
+
+    const unknown = getPluginCLI();
+    await unknown.baseCLI.run(["my-plugins"]);
+    expectStringIncludes(unknown.dummyStderr.getString(), "Unused arg: my-plugins");
+  });
+
   test("BaseCLI without pluginServiceEnabled or spawnServiceEnabled does not register SpawnServiceProvider", async () => {
     const config = getCLIConfig();
     const dummyStdout = new StreamString();

@@ -34,8 +34,18 @@ export default class DefaultPluginService implements PluginService {
   readonly #defaultLocalConfig: NpmPluginRepositoryConfig;
   #pluginManager: MarketplacePluginManager;
   readonly #loadedExtensions = new Map<string, LoadedPluginExtensions>();
+  readonly #refresh: () => Promise<void>;
 
-  constructor(remoteConfig: NpmjsPluginRepositoryConfig, localConfig: NpmPluginRepositoryConfig) {
+  /**
+   * @param refresh registers the extensions of newly installed plugins, supplied by the
+   * `PluginServiceProvider` that creates this service.
+   */
+  constructor(
+    remoteConfig: NpmjsPluginRepositoryConfig,
+    localConfig: NpmPluginRepositoryConfig,
+    refresh: () => Promise<void> = () => Promise.resolve(),
+  ) {
+    this.#refresh = refresh;
     this.#defaultRemoteConfig = remoteConfig;
     this.#defaultLocalConfig = localConfig;
     this.#pluginManager = new NpmPluginManager(
@@ -129,5 +139,9 @@ export default class DefaultPluginService implements PluginService {
     availableVersion: string;
   }> {
     return this.#pluginManager.checkForUpdates();
+  }
+
+  refresh(): Promise<void> {
+    return this.#refresh();
   }
 }

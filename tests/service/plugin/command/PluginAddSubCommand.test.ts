@@ -71,6 +71,7 @@ describe("PluginAddSubCommand", () => {
       uninstall: async () => {},
       listInstalled: async function* () {},
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -98,6 +99,7 @@ describe("PluginAddSubCommand", () => {
       uninstall: async () => {},
       listInstalled: async function* () {},
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -131,6 +133,7 @@ describe("PluginAddSubCommand", () => {
         yield installedDescriptor;
       },
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -159,6 +162,7 @@ describe("PluginAddSubCommand", () => {
       uninstall: async () => {},
       listInstalled: async function* () {},
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -188,6 +192,7 @@ describe("PluginAddSubCommand", () => {
       uninstall: async () => {},
       listInstalled: async function* () {},
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -214,6 +219,7 @@ describe("PluginAddSubCommand", () => {
       uninstall: async () => {},
       listInstalled: async function* () {},
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -253,6 +259,7 @@ describe("PluginAddSubCommand", () => {
       uninstall: async () => {},
       listInstalled: async function* () {},
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -279,6 +286,7 @@ describe("PluginAddSubCommand", () => {
       uninstall: async () => {},
       listInstalled: async function* () {},
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -308,6 +316,7 @@ describe("PluginAddSubCommand", () => {
       uninstall: async () => {},
       listInstalled: async function* () {},
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -338,6 +347,7 @@ describe("PluginAddSubCommand", () => {
         }
       },
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -364,6 +374,7 @@ describe("PluginAddSubCommand", () => {
         yield resolvedDescriptor;
       },
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 

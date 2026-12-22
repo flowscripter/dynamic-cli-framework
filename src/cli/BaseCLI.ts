@@ -64,6 +64,7 @@ import UpgradeServiceProvider, {
   createUpgradeCheckStartupTask,
 } from "../service/upgrade/UpgradeServiceProvider.ts";
 import PluginServiceProvider from "../service/plugin/PluginServiceProvider.ts";
+import { PluginGroupCommand } from "../service/plugin/command/PluginGroupCommand.ts";
 import ReplSubCommand from "../service/script/ReplSubCommand.ts";
 import ScriptSubCommand from "../service/script/ScriptSubCommand.ts";
 import { registerInstallDirResolver } from "../service/script/installDirResolver.ts";
@@ -186,6 +187,7 @@ export default class BaseCLI implements CLI {
       pluginServiceEnabled: false,
       pluginServiceRemoteConfig: { name: "", registryUrl: "", packageJsonNamespace: "" },
       pluginServiceLocalConfig: { nodeModulesPath: "", packageJsonNamespace: "" },
+      pluginCommandsFactory: () => [new PluginGroupCommand()],
       replCommandEnabled: false,
       scriptCommandEnabled: false,
       validateAllCommands: false,
@@ -399,6 +401,9 @@ export default class BaseCLI implements CLI {
           this.#options.pluginServiceLocalConfig,
           this.#commandRegistry,
           this.#serviceProviderRegistry,
+          {},
+          {},
+          this.#options.pluginCommandsFactory,
         ),
       );
     }

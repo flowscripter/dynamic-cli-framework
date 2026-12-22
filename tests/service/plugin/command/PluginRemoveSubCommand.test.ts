@@ -57,6 +57,7 @@ describe("PluginRemoveSubCommand", () => {
         yield descriptor;
       },
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -82,6 +83,7 @@ describe("PluginRemoveSubCommand", () => {
         yield descriptor;
       },
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 
@@ -104,6 +106,7 @@ describe("PluginRemoveSubCommand", () => {
       },
       listInstalled: async function* () {},
       checkForUpdates: async function* () {},
+      refresh: async () => {},
     };
     context.addServiceInstance(PLUGIN_SERVICE_ID, fakePluginService);
 

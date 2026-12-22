@@ -158,7 +158,7 @@ Provides:
 
 - [`PluginService`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/PluginService.html) allowing a [`Command`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/Command.html) to search for, install, remove and list plugins, and
   check for available plugin updates.
-- `PluginGroupCommand` (`plugin`) with sub-commands:
+- [`PluginGroupCommand`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginGroupCommand.html) (`plugin`) with sub-commands:
   - `plugin:list` lists locally installed plugins.
   - `plugin:info <plugin>` shows details of one installed plugin (by ID or name), including the
     names of the commands and IDs of the services loaded from it.
@@ -169,6 +169,18 @@ Provides:
 - On initialisation, discovers and registers commands and service providers contributed by
   locally installed CLI plugins. A plugin extension that fails to load is skipped with a warning,
   and the rest of the CLI still starts.
+- `PluginService.refresh()` rescans the local plugin store and registers the commands and service
+  providers of plugins installed since startup, so a long-running session such as the REPL can use
+  a plugin straight after installing it. It only adds: an upgraded or removed plugin takes effect
+  after a restart. A second refresh with nothing new registers nothing. If a new plugin fails to
+  load, the others are still registered and one error naming the failed plugins is thrown.
+
+The `pluginCommandsFactory` option replaces the default `plugin` group with the commands it
+returns. [`PluginGroupCommand`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginGroupCommand.html) and the sub-commands
+[`PluginAddSubCommand`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginAddSubCommand.html), [`PluginListSubCommand`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginListSubCommand.html),
+[`PluginInfoSubCommand`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginInfoSubCommand.html), [`PluginSearchSubCommand`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginSearchSubCommand.html),
+[`PluginUpgradeSubCommand`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginUpgradeSubCommand.html) and [`PluginRemoveSubCommand`](https://flowscripter.github.io/dynamic-cli-framework/classes/PluginRemoveSubCommand.html) are exported to
+reuse or extend.
 
 NOTE: This service is opt-in. Enable via `pluginServiceEnabled` flag (with
 `pluginServiceRemoteConfig` and `pluginServiceLocalConfig` supplying the default remote and
