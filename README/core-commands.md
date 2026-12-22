@@ -42,6 +42,13 @@ An interactive JavaScript session (`myCli repl`), added when
 - An error is printed and the session continues. `.exit` or Ctrl-D ends it
   with exit code 0.
 - There is no history file yet.
+- The session gives access to services, not to the CLI's commands: there is
+  no dot-command that runs a command such as `plugin add`. Run commands from
+  the shell instead. A REPL is for scripting against services, and a way to run
+  commands from it will be added only if a real need comes up. A plugin added
+  from another shell during the session can be used after
+  `await cli.getServiceById("plugin").refresh()`, which registers its service
+  providers; an upgraded or removed plugin needs a new session.
 
 ## `ScriptSubCommand`
 
