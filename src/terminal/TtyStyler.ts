@@ -77,7 +77,7 @@ export default class TtyStyler implements Styler {
 
   hyperlink(text: string, url: string): string {
     if (!this.hyperlinksEnabled) {
-      return `${text}: ${url}`;
+      return text === url ? url : `${text}: ${url}`;
     }
     return hyperlinkStart(url) + text + HYPERLINK_END;
   }
