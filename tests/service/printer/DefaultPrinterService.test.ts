@@ -539,7 +539,10 @@ describe("DefaultPrinterService tests", () => {
       new TtyStyler(3),
     );
     printerService.hyperlinksEnabled = false;
-    const result = printerService.hyperlink("https://example.com", "https://example.com");
+    const result = printerService.hyperlink(
+      "https://example.com",
+      "https://example.com",
+    );
     expect(result).toEqual("https://example.com");
   });
 
