@@ -206,7 +206,8 @@ Provides:
   progress bars. Background colors include theme-based variants (primary,
   secondary, emphasised, selected) and named colors (yellow, orange, red,
   magenta, violet, blue, cyan, green) as well as arbitrary hex colors. Printing
-  hyperlinks is supported.
+  hyperlinks is supported. When hyperlinks are disabled, `hyperlink(text, url)`
+  returns `text: url`, or just the URL when `text` and `url` are the same.
 - `ThemeCommand` which allows the output theme to be set to `auto`, `dark` or
   `light` via the argument `--theme` or the env var `THEME` (default `auto`).
   With `auto` the terminal background is detected using an OSC 11 terminal

@@ -526,6 +526,23 @@ describe("DefaultPrinterService tests", () => {
     expect(result).toEqual("click here: https://example.com");
   });
 
+  test("hyperlink with hyperlinksEnabled false and text equal to url returns url once", () => {
+    const dummyStdout = new StreamString();
+    const dummyStderr = new StreamString();
+    const printerService = new DefaultPrinterService(
+      dummyStdout.writableStream,
+      dummyStderr.writableStream,
+      true,
+      true,
+      new TtyTerminal(dummyStdout.writeStream),
+      new TtyTerminal(dummyStderr.writeStream),
+      new TtyStyler(3),
+    );
+    printerService.hyperlinksEnabled = false;
+    const result = printerService.hyperlink("https://example.com", "https://example.com");
+    expect(result).toEqual("https://example.com");
+  });
+
   test("all background methods return plain text when colorEnabled is false", () => {
     const dummyStdout = new StreamString();
     const dummyStderr = new StreamString();
