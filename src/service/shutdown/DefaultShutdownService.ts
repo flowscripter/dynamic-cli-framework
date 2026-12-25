@@ -1,4 +1,7 @@
-import type { ShutdownService, ShutdownTask } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ShutdownService,
+  ShutdownTask,
+} from "@flowscripter/dynamic-cli-framework-api";
 import PriorityTaskList from "../../runtime/lifecycle/PriorityTaskList.ts";
 import { shutdownState } from "./ShutdownState.ts";
 

@@ -46,7 +46,8 @@ const connect: SubCommand = {
       name: "token",
       type: ValueTypeName.SECRET,
       isOptional: true,
-      validate: (v) => ((v as string).length < 100 ? "token too short" : undefined),
+      validate: (v) =>
+        (v as string).length < 100 ? "token too short" : undefined,
     },
   ],
   positionals: [],
@@ -65,7 +66,13 @@ async function setup(initial: unknown = {}) {
     registry,
     secrets,
   );
-  const kvProvider = new KeyValueServiceProvider(99, configProvider, true, true, secrets);
+  const kvProvider = new KeyValueServiceProvider(
+    99,
+    configProvider,
+    true,
+    true,
+    secrets,
+  );
   const cliConfig = getCLIConfig();
   const context = new DefaultContext(cliConfig);
   context.addServiceInstance(SHUTDOWN_SERVICE_ID, {
@@ -103,7 +110,10 @@ describe("registered configuration service", () => {
       defaults: { connect: { host: "h" } },
       "key-values": { commands: { other: { k: "v" } } },
     });
-    const service = context.getServiceById(CONFIGURATION_SERVICE_ID) as Record<string, unknown>;
+    const service = context.getServiceById(CONFIGURATION_SERVICE_ID) as Record<
+      string,
+      unknown
+    >;
     const members = new Set<string>();
     for (
       let o: object | null = service;
@@ -113,7 +123,10 @@ describe("registered configuration service", () => {
       Object.getOwnPropertyNames(o).forEach((n) => members.add(n));
     }
     members.delete("constructor");
-    expect([...members].sort()).toEqual(["configLocation", "setConfigLocation"]);
+    expect([...members].sort()).toEqual([
+      "configLocation",
+      "setConfigLocation",
+    ]);
     expect(service["configLocation"]).toBe(location);
     for (const name of [
       "getKeyValueData",
@@ -187,7 +200,11 @@ describe("secret leakage", () => {
     const { configProvider, context } = await setup();
     const set = new ConfigSetSubCommand(configProvider.configurationService);
     const err = await set
-      .execute(context, { command: "connect", option: "token", value: "hunter2-secret" })
+      .execute(context, {
+        command: "connect",
+        option: "token",
+        value: "hunter2-secret",
+      })
       .catch((e: Error) => e);
     expect(String(err)).toContain("token too short");
     expect(String(err)).not.toContain("hunter2-secret");
@@ -195,11 +212,16 @@ describe("secret leakage", () => {
 
   test("get never prints a stored secret or its sentinel", async () => {
     const { configProvider, context, secrets, printed } = await setup({
-      defaults: { connect: { host: "h", token: "__SECRET__:defaults_Zconnect_Ztoken" } },
+      defaults: {
+        connect: { host: "h", token: "__SECRET__:defaults_Zconnect_Ztoken" },
+      },
     });
     secrets.store.set("defaults_Zconnect_Ztoken", "hunter2-secret");
     await configProvider.initService(context);
-    await new ConfigGetSubCommand(configProvider.configurationService).execute(context, {});
+    await new ConfigGetSubCommand(configProvider.configurationService).execute(
+      context,
+      {},
+    );
     const output = printed.join("");
     expect(output).toContain("********");
     expect(output).not.toContain("hunter2-secret");

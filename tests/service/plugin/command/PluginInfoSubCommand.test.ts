@@ -73,7 +73,9 @@ const minimalPlugin: VersionedPluginDescriptor = {
 describe("PluginInfoSubCommand", () => {
   test("is a member of the plugin group and exported from index.ts", () => {
     const group = new PluginGroupCommand();
-    expect(group.memberSubCommands.some((c) => c instanceof PluginInfoSubCommand)).toBeTrue();
+    expect(
+      group.memberSubCommands.some((c) => c instanceof PluginInfoSubCommand),
+    ).toBeTrue();
     expect(ExportedPluginInfoSubCommand).toBe(PluginInfoSubCommand);
     expect(new PluginInfoSubCommand().name).toEqual("info");
   });
@@ -82,11 +84,20 @@ describe("PluginInfoSubCommand", () => {
     const { context, printed } = buildContext(
       [minimalPlugin, fullPlugin],
       new Map([
-        ["@scope/full", { commands: ["build", "deploy"], services: ["FULL_SERVICE"], errors: [] }],
+        [
+          "@scope/full",
+          {
+            commands: ["build", "deploy"],
+            services: ["FULL_SERVICE"],
+            errors: [],
+          },
+        ],
       ]),
     );
 
-    await new PluginInfoSubCommand().execute(context, { plugin: "@scope/full" });
+    await new PluginInfoSubCommand().execute(context, {
+      plugin: "@scope/full",
+    });
 
     expect(printed).toEqual([
       "ID:       @scope/full\n" +
@@ -105,10 +116,17 @@ describe("PluginInfoSubCommand", () => {
   test("prints the errors of extensions that failed to load and still succeeds", async () => {
     const { context, printed } = buildContext(
       [fullPlugin],
-      new Map([["@scope/full", { commands: ["build"], services: [], errors: ["boom"] }]]),
+      new Map([
+        [
+          "@scope/full",
+          { commands: ["build"], services: [], errors: ["boom"] },
+        ],
+      ]),
     );
 
-    await new PluginInfoSubCommand().execute(context, { plugin: "@scope/full" });
+    await new PluginInfoSubCommand().execute(context, {
+      plugin: "@scope/full",
+    });
 
     expect(printed[0]).toContain(
       "Provides:\n  commands: build\n  services: none\n  other-extension-point\nErrors:\n  boom\n",
@@ -116,10 +134,15 @@ describe("PluginInfoSubCommand", () => {
   });
 
   test("shows extensions as not loaded when nothing was loaded from the plugin", async () => {
-    for (const loaded of [new Map<string, LoadedPluginExtensions>(), undefined]) {
+    for (const loaded of [
+      new Map<string, LoadedPluginExtensions>(),
+      undefined,
+    ]) {
       const { context, printed } = buildContext([fullPlugin], loaded);
 
-      await new PluginInfoSubCommand().execute(context, { plugin: "@scope/full" });
+      await new PluginInfoSubCommand().execute(context, {
+        plugin: "@scope/full",
+      });
 
       expect(printed[0]).toContain(
         "Provides:\n  commands: not loaded\n  services: not loaded\n  other-extension-point\n",
@@ -163,7 +186,9 @@ describe("PluginInfoSubCommand", () => {
     };
     const { context } = buildContext([fullPlugin, other]);
 
-    await expect(new PluginInfoSubCommand().execute(context, { plugin: "full" })).rejects.toThrow(
+    await expect(
+      new PluginInfoSubCommand().execute(context, { plugin: "full" }),
+    ).rejects.toThrow(
       "Plugin name full matches more than one installed plugin, use the plugin ID: @scope/full, @other/full",
     );
   });

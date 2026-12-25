@@ -30,8 +30,16 @@ import {
 } from "../../../src/service/configuration/configTargets.ts";
 import { getCLIConfig } from "../../fixtures/CLIConfig.ts";
 
-const tokenOption: Option = { name: "token", type: ValueTypeName.SECRET, isOptional: true };
-const portOption: Option = { name: "port", type: ValueTypeName.INTEGER, isOptional: true };
+const tokenOption: Option = {
+  name: "token",
+  type: ValueTypeName.SECRET,
+  isOptional: true,
+};
+const portOption: Option = {
+  name: "port",
+  type: ValueTypeName.INTEGER,
+  isOptional: true,
+};
 const proxy: ComplexOption = {
   name: "proxy",
   type: ComplexValueTypeName.COMPLEX,
@@ -74,7 +82,11 @@ const connect: SubCommand = {
   execute: () => Promise.resolve(),
 };
 
-const target: ConfigTarget = { key: "connect", command: connect, options: connect.options };
+const target: ConfigTarget = {
+  key: "connect",
+  command: connect,
+  options: connect.options,
+};
 
 describe("getConfigTargets", () => {
   test("collects global, global modifier, sub and group member commands", () => {
@@ -104,7 +116,11 @@ describe("getConfigTargets", () => {
       positionals: [],
       execute: () => Promise.resolve(),
     };
-    const plainMember: SubCommand = { ...member, name: "plain", enableConfiguration: false };
+    const plainMember: SubCommand = {
+      ...member,
+      name: "plain",
+      enableConfiguration: false,
+    };
     const group: GroupCommand = {
       name: "grp",
       memberSubCommands: [member, plainMember],
@@ -120,7 +136,12 @@ describe("getConfigTargets", () => {
       group,
     ] as Array<Command>);
     const targets = getConfigTargets(registry);
-    expect([...targets.keys()].sort()).toEqual(["connect", "grp:add", "level", "theme"]);
+    expect([...targets.keys()].sort()).toEqual([
+      "connect",
+      "grp:add",
+      "level",
+      "theme",
+    ]);
     expect(targets.get("grp:add")!.group).toBe(group);
     expect(targets.get("theme")!.argument).toBeDefined();
   });
@@ -128,19 +149,30 @@ describe("getConfigTargets", () => {
 
 describe("parseOptionPath and resolveOptionPath", () => {
   test("parse errors", () => {
-    expect(parseOptionPath("a.b.c.d.e.f.g.h.i.j.k.l")).toContain("maximum nesting depth");
+    expect(parseOptionPath("a.b.c.d.e.f.g.h.i.j.k.l")).toContain(
+      "maximum nesting depth",
+    );
     expect(parseOptionPath("a[x]")).toContain("invalid option path");
     expect(parseOptionPath("a..b")).toContain("invalid option path");
-    expect(parseOptionPath("a[1].b")).toEqual([{ name: "a", index: 1 }, { name: "b" }]);
+    expect(parseOptionPath("a[1].b")).toEqual([
+      { name: "a", index: 1 },
+      { name: "b" },
+    ]);
   });
 
   test("resolve errors and success", () => {
     expect(resolveOptionPath(target, "a[x]")).toContain("invalid option path");
-    expect(resolveOptionPath(target, "nope")).toContain("unknown option 'nope'");
+    expect(resolveOptionPath(target, "nope")).toContain(
+      "unknown option 'nope'",
+    );
     expect(resolveOptionPath(target, "host[0]")).toContain("is not an array");
     expect(resolveOptionPath(target, "host.x")).toContain("has no properties");
-    expect(resolveOptionPath(target, "servers.host")).toContain("requires an index");
-    expect(resolveOptionPath(target, "proxy.nope")).toContain("unknown option 'nope'");
+    expect(resolveOptionPath(target, "servers.host")).toContain(
+      "requires an index",
+    );
+    expect(resolveOptionPath(target, "proxy.nope")).toContain(
+      "unknown option 'nope'",
+    );
     const ok = resolveOptionPath(target, "servers[1].port");
     expect(typeof ok).toBe("object");
     expect((ok as { leaf: Option }).leaf.name).toBe("port");
@@ -159,7 +191,9 @@ describe("containsSecret", () => {
 describe("getAtPath, setAtPath and removeAtPath", () => {
   test("getAtPath handles missing and non-object parents and arrays", () => {
     const root = { a: { b: [{ c: 1 }] }, s: "str", n: null };
-    expect(getAtPath(root, [{ name: "a" }, { name: "b", index: 0 }, { name: "c" }])).toBe(1);
+    expect(
+      getAtPath(root, [{ name: "a" }, { name: "b", index: 0 }, { name: "c" }]),
+    ).toBe(1);
     expect(getAtPath(root, [{ name: "s" }, { name: "x" }])).toBeUndefined();
     expect(getAtPath(root, [{ name: "n" }, { name: "x" }])).toBeUndefined();
     expect(getAtPath(root, [{ name: "a", index: 0 }])).toBeUndefined();
@@ -167,7 +201,11 @@ describe("getAtPath, setAtPath and removeAtPath", () => {
   });
 
   test("setAtPath creates parents, replaces non-objects and rejects sparse arrays", () => {
-    const root: Record<string, unknown> = { s: "str", arr: "notarray", el: [1] };
+    const root: Record<string, unknown> = {
+      s: "str",
+      arr: "notarray",
+      el: [1],
+    };
     setAtPath(root, [{ name: "s" }, { name: "x" }], 1);
     expect(root["s"]).toEqual({ x: 1 });
     setAtPath(root, [{ name: "arr", index: 0 }, { name: "x" }], 2);
@@ -179,7 +217,9 @@ describe("getAtPath, setAtPath and removeAtPath", () => {
     expect(root["el"]).toEqual([{ x: 5 }]);
     setAtPath(root, [{ name: "el", index: 1 }], 6);
     expect(root["el"]).toEqual([{ x: 5 }, 6]);
-    expect(() => setAtPath(root, [{ name: "el", index: 9 }], 1)).toThrow("sparse");
+    expect(() => setAtPath(root, [{ name: "el", index: 9 }], 1)).toThrow(
+      "sparse",
+    );
   });
 
   test("removeAtPath prunes empty parents, stops at arrays and rejects element removal", () => {
@@ -189,13 +229,21 @@ describe("getAtPath, setAtPath and removeAtPath", () => {
       list: [{ k: 1 }],
     };
     expect(removeAtPath(root, [{ name: "nope" }])).toBe(false);
-    expect(removeAtPath(root, [{ name: "a" }, { name: "b" }, { name: "c" }])).toBe(true);
+    expect(
+      removeAtPath(root, [{ name: "a" }, { name: "b" }, { name: "c" }]),
+    ).toBe(true);
     expect(root["a"]).toBeUndefined();
-    expect(removeAtPath(root, [{ name: "keep" }, { name: "y" }, { name: "z" }])).toBe(true);
+    expect(
+      removeAtPath(root, [{ name: "keep" }, { name: "y" }, { name: "z" }]),
+    ).toBe(true);
     expect(root["keep"]).toEqual({ x: 1 });
-    expect(removeAtPath(root, [{ name: "list", index: 0 }, { name: "k" }])).toBe(true);
+    expect(
+      removeAtPath(root, [{ name: "list", index: 0 }, { name: "k" }]),
+    ).toBe(true);
     expect(root["list"]).toEqual([{}]);
-    expect(() => removeAtPath(root, [{ name: "list", index: 0 }])).toThrow("not supported");
+    expect(() => removeAtPath(root, [{ name: "list", index: 0 }])).toThrow(
+      "not supported",
+    );
   });
 });
 
@@ -221,7 +269,10 @@ describe("collectSentinels and maskDefault", () => {
     };
     expect(maskDefault(secretGlobal, "abc")).toBe(MASK);
     expect(maskDefault(secretGlobal, undefined)).toBeUndefined();
-    const plainGlobal = { ...secretGlobal, argument: { type: ValueTypeName.STRING } };
+    const plainGlobal = {
+      ...secretGlobal,
+      argument: { type: ValueTypeName.STRING },
+    };
     expect(maskDefault(plainGlobal, "abc")).toBe("abc");
     expect(maskDefault(plainGlobal, "__SECRET__:x")).toBe(MASK);
 
@@ -248,23 +299,43 @@ describe("collectSentinels and maskDefault", () => {
     expect(maskDefault(target, "scalar")).toBe("scalar");
     expect(maskDefault(target, [1])).toEqual([1]);
     expect(maskDefault(undefined, { a: "__SECRET__:x" })).toEqual({ a: MASK });
-    expect((maskDefault(target, { proxy: null }) as Record<string, unknown>)["proxy"]).toBeNull();
+    expect(
+      (maskDefault(target, { proxy: null }) as Record<string, unknown>)[
+        "proxy"
+      ],
+    ).toBeNull();
   });
 });
 
 describe("prepareChange", () => {
   test("whole-value errors", () => {
     expect(prepareChange(target, "nope", "1", [])).toContain("unknown option");
-    expect(prepareChange(target, "tags", "a", [])).toContain("requires a JSON array");
-    expect(prepareChange(target, "servers[0]", "a", [])).toContain("requires a JSON object");
-    expect(prepareChange(target, "proxy", '{"host":"h"}', [])).toContain("SECRET");
+    expect(prepareChange(target, "tags", "a", [])).toContain(
+      "requires a JSON array",
+    );
+    expect(prepareChange(target, "servers[0]", "a", [])).toContain(
+      "requires a JSON object",
+    );
+    expect(prepareChange(target, "proxy", '{"host":"h"}', [])).toContain(
+      "SECRET",
+    );
     expect(prepareChange(target, "tags", "[1,", [])).toContain("invalid JSON");
-    expect(prepareChange(target, "servers", '[{"host":"h","port":"x"}]', [])).toContain("servers");
+    expect(
+      prepareChange(target, "servers", '[{"host":"h","port":"x"}]', []),
+    ).toContain("servers");
   });
 
   test("successful conversions", () => {
-    const whole = prepareChange(target, "servers", '[{"host":"h","port":1}]', []);
-    expect(whole).toMatchObject({ value: [{ host: "h", port: 1 }], isSecret: false });
+    const whole = prepareChange(
+      target,
+      "servers",
+      '[{"host":"h","port":1}]',
+      [],
+    );
+    expect(whole).toMatchObject({
+      value: [{ host: "h", port: 1 }],
+      isSecret: false,
+    });
     const element = prepareChange(target, "tags[0]", "x", []);
     expect(element).toMatchObject({ value: "x", isSecret: false });
     const secret = prepareChange(target, "proxy.token", "s", []);
@@ -287,10 +358,19 @@ describe("prepareGlobalValue", () => {
   };
 
   test("valid, invalid and secret values", () => {
-    expect(prepareGlobalValue(gTarget, "dark", [])).toEqual({ value: "dark", isSecret: false });
+    expect(prepareGlobalValue(gTarget, "dark", [])).toEqual({
+      value: "dark",
+      isSecret: false,
+    });
     expect(typeof prepareGlobalValue(gTarget, "pink", [])).toBe("string");
-    const secretTarget = { ...gTarget, argument: { type: ValueTypeName.SECRET } };
-    expect(prepareGlobalValue(secretTarget, "s", [])).toEqual({ value: "s", isSecret: true });
+    const secretTarget = {
+      ...gTarget,
+      argument: { type: ValueTypeName.SECRET },
+    };
+    expect(prepareGlobalValue(secretTarget, "s", [])).toEqual({
+      value: "s",
+      isSecret: true,
+    });
   });
 });
 
@@ -298,12 +378,21 @@ describe("applyChanges", () => {
   test("applies changes without mutating existing, and reports sparse errors", () => {
     const existing = { host: "h", tags: ["a"] };
     const change = prepareChange(target, "tags[1]", "b", [])!;
-    const result = applyChanges(target, existing as never, [change as never], []);
+    const result = applyChanges(
+      target,
+      existing as never,
+      [change as never],
+      [],
+    );
     expect(result).toEqual({ host: "h", tags: ["a", "b"] });
     expect(existing.tags).toEqual(["a"]);
     const bad = prepareChange(target, "tags[7]", "b", [])!;
-    expect(applyChanges(target, existing as never, [bad as never], [])).toContain("sparse");
-    expect(applyChanges(target, undefined, [change as never], [])).toBeDefined();
+    expect(
+      applyChanges(target, existing as never, [bad as never], []),
+    ).toContain("sparse");
+    expect(
+      applyChanges(target, undefined, [change as never], []),
+    ).toBeDefined();
   });
 
   test("reports custom validation failures", () => {
@@ -314,11 +403,16 @@ describe("applyChanges", () => {
           name: "port",
           type: ValueTypeName.INTEGER,
           isOptional: true,
-          validate: (v) => ((v as number) % 2 === 0 ? undefined : "must be even"),
+          validate: (v) =>
+            (v as number) % 2 === 0 ? undefined : "must be even",
         },
       ],
     };
-    const t: ConfigTarget = { key: "v", command: validated, options: validated.options };
+    const t: ConfigTarget = {
+      key: "v",
+      command: validated,
+      options: validated.options,
+    };
     const deferred: Array<never> = [];
     const change = prepareChange(t, "port", "3", deferred);
     expect(typeof change).toBe("object");
@@ -331,7 +425,9 @@ describe("isOverriddenByEnvVar", () => {
   const cliConfig = getCLIConfig();
 
   test("false when env vars are disabled", () => {
-    expect(isOverriddenByEnvVar({ envVarsEnabled: false }, cliConfig, target, [])).toBe(false);
+    expect(
+      isOverriddenByEnvVar({ envVarsEnabled: false }, cliConfig, target, []),
+    ).toBe(false);
   });
 
   test("sub command option and global command env vars", () => {
@@ -339,8 +435,12 @@ describe("isOverriddenByEnvVar", () => {
     process.env["FOO_THEME"] = "dark";
     try {
       const provider = { envVarsEnabled: true };
-      expect(isOverriddenByEnvVar(provider, cliConfig, target, [{ name: "host" }])).toBe(true);
-      expect(isOverriddenByEnvVar(provider, cliConfig, target, [{ name: "port" }])).toBe(false);
+      expect(
+        isOverriddenByEnvVar(provider, cliConfig, target, [{ name: "host" }]),
+      ).toBe(true);
+      expect(
+        isOverriddenByEnvVar(provider, cliConfig, target, [{ name: "port" }]),
+      ).toBe(false);
       const global: GlobalCommand = {
         name: "theme",
         enableConfiguration: true,

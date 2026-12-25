@@ -60,6 +60,9 @@ describe("PluginUpgradeSubCommand", () => {
     const command = new PluginUpgradeSubCommand();
     await command.execute(context, {});
 
-    expectStringEquals(dummyStderr.getString(), "ℹ Upgrading @scope/plugin to 2.0.0...\n");
+    expectStringEquals(
+      dummyStderr.getString(),
+      "ℹ Upgrading @scope/plugin to 2.0.0...\n",
+    );
   });
 });

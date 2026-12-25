@@ -79,7 +79,12 @@ function validateSubCommandValues(
     });
     if (invalidArguments.length === 0) {
       // custom validators run once all built-in validation has passed and see all values
-      runCustomValidation(deferred, command, populatedArgumentValues, invalidArguments);
+      runCustomValidation(
+        deferred,
+        command,
+        populatedArgumentValues,
+        invalidArguments,
+      );
     }
     logger.debug(
       "Command arguments after positionals validated: %O with invalid args: %O",
@@ -96,13 +101,19 @@ function validateSubCommandValues(
  * @param parseResult the {@link ParseResult} to validate.
  * @returns a {@link ParseResult} with the validated and converted values and any invalid arguments found.
  */
-export function validateParseResultValues(parseResult: ParseResult): ParseResult {
+export function validateParseResultValues(
+  parseResult: ParseResult,
+): ParseResult {
   const invalidArguments: Array<InvalidArgument> = [];
   if (isSubCommand(parseResult.command)) {
     const populatedArgumentValues = {
       ...((parseResult.populatedArgumentValues ?? {}) as PopulatedValues),
     };
-    validateSubCommandValues(parseResult.command, populatedArgumentValues, invalidArguments);
+    validateSubCommandValues(
+      parseResult.command,
+      populatedArgumentValues,
+      invalidArguments,
+    );
     return { ...parseResult, populatedArgumentValues, invalidArguments };
   }
   const command = parseResult.command as GlobalCommand;
@@ -110,7 +121,8 @@ export function validateParseResultValues(parseResult: ParseResult): ParseResult
     return parseResult;
   }
   const deferred: Array<DeferredCustomValidation> = [];
-  let populatedArgumentValue = parseResult.populatedArgumentValues as PopulatedSingleValueType;
+  let populatedArgumentValue =
+    parseResult.populatedArgumentValues as PopulatedSingleValueType;
   const validatedValue = validateGlobalCommandArgumentValue(
     command,
     populatedArgumentValue,
@@ -121,9 +133,18 @@ export function validateParseResultValues(parseResult: ParseResult): ParseResult
     populatedArgumentValue = validatedValue;
   }
   if (invalidArguments.length === 0) {
-    runCustomValidation(deferred, command, populatedArgumentValue, invalidArguments);
+    runCustomValidation(
+      deferred,
+      command,
+      populatedArgumentValue,
+      invalidArguments,
+    );
   }
-  return { ...parseResult, populatedArgumentValues: populatedArgumentValue, invalidArguments };
+  return {
+    ...parseResult,
+    populatedArgumentValues: populatedArgumentValue,
+    invalidArguments,
+  };
 }
 
 /**
@@ -153,15 +174,23 @@ export function parseSubCommandClause(
     };
   }
 
-  const { populatedArgumentValues, unusedArgs, invalidArgument, secretArgumentNames } =
-    populateSubCommandValues(command, potentialArgs, defaultValues);
+  const {
+    populatedArgumentValues,
+    unusedArgs,
+    invalidArgument,
+    secretArgumentNames,
+  } = populateSubCommandValues(command, potentialArgs, defaultValues);
 
   if (invalidArgument) {
     invalidArguments.push(invalidArgument);
   }
 
   if (invalidArguments.length === 0) {
-    validateSubCommandValues(command, populatedArgumentValues, invalidArguments);
+    validateSubCommandValues(
+      command,
+      populatedArgumentValues,
+      invalidArguments,
+    );
   }
   const secrets = secretArgumentNames ? { secretArgumentNames } : {};
   if (groupCommand) {
@@ -207,9 +236,14 @@ export function parseGlobalCommandClause(
     };
   }
 
-  const globalCommandValue = populateGlobalCommandValue(command, potentialArgs, defaultValue);
+  const globalCommandValue = populateGlobalCommandValue(
+    command,
+    potentialArgs,
+    defaultValue,
+  );
   let { populatedArgumentValue } = globalCommandValue;
-  const { unusedArgs, invalidArgument, secretArgumentNames } = globalCommandValue;
+  const { unusedArgs, invalidArgument, secretArgumentNames } =
+    globalCommandValue;
 
   if (invalidArgument) {
     invalidArguments.push(invalidArgument);
@@ -236,7 +270,12 @@ export function parseGlobalCommandClause(
       populatedArgumentValue = validatedValue;
     }
     if (invalidArguments.length === 0) {
-      runCustomValidation(deferred, command, populatedArgumentValue, invalidArguments);
+      runCustomValidation(
+        deferred,
+        command,
+        populatedArgumentValue,
+        invalidArguments,
+      );
     }
   }
 

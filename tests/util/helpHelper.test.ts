@@ -49,7 +49,9 @@ describe("helpHelper tests", () => {
         defaultValue: "INFO",
       },
     ]);
-    const out = await render(getCommandArgsHelpSections(cliConfig, false, subCommand, false));
+    const out = await render(
+      getCommandArgsHelpSections(cliConfig, false, subCommand, false),
+    );
     expect(out).toContain(
       "<s>(valid values: </s><p>DEBUG</p><s>|</s><p>INFO</p><s>, default: </s><p>INFO</p><s>)</s>",
     );
@@ -57,9 +59,16 @@ describe("helpHelper tests", () => {
 
   test("array default value of an option is rendered as user input", async () => {
     const subCommand = getSubCommand("sub", [
-      { name: "tags", type: ValueTypeName.STRING, isArray: true, defaultValue: ["a", "b"] },
+      {
+        name: "tags",
+        type: ValueTypeName.STRING,
+        isArray: true,
+        defaultValue: ["a", "b"],
+      },
     ]);
-    const out = await render(getCommandArgsHelpSections(cliConfig, false, subCommand, false));
+    const out = await render(
+      getCommandArgsHelpSections(cliConfig, false, subCommand, false),
+    );
     expect(out).toContain("default: </s><p>a</p><s>, </s><p>b</p><s>, array)");
   });
 
@@ -67,10 +76,20 @@ describe("helpHelper tests", () => {
     const subCommand = getSubCommand(
       "sub",
       [],
-      [{ name: "mode", type: ValueTypeName.STRING, allowableValues: ["x", "y"] }],
+      [
+        {
+          name: "mode",
+          type: ValueTypeName.STRING,
+          allowableValues: ["x", "y"],
+        },
+      ],
     );
-    const out = await render(getCommandArgsHelpSections(cliConfig, false, subCommand, false));
-    expect(out).toContain("<s>(valid values: </s><p>x</p><s>|</s><p>y</p><s>)</s>");
+    const out = await render(
+      getCommandArgsHelpSections(cliConfig, false, subCommand, false),
+    );
+    expect(out).toContain(
+      "<s>(valid values: </s><p>x</p><s>|</s><p>y</p><s>)</s>",
+    );
   });
 
   test("valid values and default value of a global argument are rendered as user input", async () => {
@@ -82,6 +101,8 @@ describe("helpHelper tests", () => {
     } as unknown as GlobalCommand;
     const entry = getGlobalArgumentHelpEntry(cliConfig, false, globalCommand);
     const out = await render([{ title: "", helpEntries: [entry] }]);
-    expect(out).toContain("<s>Disable output of banner (default: </s><p>true</p><s>)</s>");
+    expect(out).toContain(
+      "<s>Disable output of banner (default: </s><p>true</p><s>)</s>",
+    );
   });
 });

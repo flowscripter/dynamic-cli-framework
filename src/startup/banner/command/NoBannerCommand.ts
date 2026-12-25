@@ -1,5 +1,8 @@
 import type { GlobalModifierCommand } from "@flowscripter/dynamic-cli-framework-api";
-import { type SingleValueType, ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  type SingleValueType,
+  ValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import type { GlobalCommandArgument } from "@flowscripter/dynamic-cli-framework-api";
 
@@ -32,7 +35,10 @@ export default class NoBannerCommand implements GlobalModifierCommand {
     this.executePriority = executePriority;
   }
 
-  public execute(_context: Context, argumentValue: SingleValueType): Promise<void> {
+  public execute(
+    _context: Context,
+    argumentValue: SingleValueType,
+  ): Promise<void> {
     this.#state.printBanner = !(argumentValue as boolean);
 
     return Promise.resolve();

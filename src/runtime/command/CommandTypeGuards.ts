@@ -12,10 +12,16 @@ export function isSubCommand(command: Command): command is SubCommand {
   return (command as SubCommand).options !== undefined;
 }
 
-export function isGlobalModifierCommand(command: Command): command is GlobalModifierCommand {
+export function isGlobalModifierCommand(
+  command: Command,
+): command is GlobalModifierCommand {
   return (command as GlobalModifierCommand).executePriority !== undefined;
 }
 
 export function isGlobalCommand(command: Command): command is GlobalCommand {
-  return !isGroupCommand(command) && !isSubCommand(command) && !isGlobalModifierCommand(command);
+  return (
+    !isGroupCommand(command) &&
+    !isSubCommand(command) &&
+    !isGlobalModifierCommand(command)
+  );
 }

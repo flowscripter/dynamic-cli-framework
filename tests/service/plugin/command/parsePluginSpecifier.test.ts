@@ -3,7 +3,9 @@ import { parsePluginSpecifier } from "../../../../src/service/plugin/command/par
 
 describe("parsePluginSpecifier", () => {
   test("returns pluginId with no version when no @ version separator is present", () => {
-    expect(parsePluginSpecifier("@scope/plugin")).toEqual({ pluginId: "@scope/plugin" });
+    expect(parsePluginSpecifier("@scope/plugin")).toEqual({
+      pluginId: "@scope/plugin",
+    });
   });
 
   test("returns pluginId with no version for an unscoped name", () => {
@@ -11,7 +13,9 @@ describe("parsePluginSpecifier", () => {
   });
 
   test("does not treat a colon as a version separator", () => {
-    expect(parsePluginSpecifier("plugin:3.0.0")).toEqual({ pluginId: "plugin:3.0.0" });
+    expect(parsePluginSpecifier("plugin:3.0.0")).toEqual({
+      pluginId: "plugin:3.0.0",
+    });
   });
 
   test("splits a scoped plugin specifier on the npm-style @ separator", () => {
@@ -36,6 +40,8 @@ describe("parsePluginSpecifier", () => {
   });
 
   test("does not treat the leading scope @ as a version separator when no version is given", () => {
-    expect(parsePluginSpecifier("@scope/plugin")).toEqual({ pluginId: "@scope/plugin" });
+    expect(parsePluginSpecifier("@scope/plugin")).toEqual({
+      pluginId: "@scope/plugin",
+    });
   });
 });

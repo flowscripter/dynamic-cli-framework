@@ -4,8 +4,14 @@ import type { GlobalCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { Argument } from "@flowscripter/dynamic-cli-framework-api";
 import type { GroupCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
-import type { PopulatedValues, SingleValueType } from "@flowscripter/dynamic-cli-framework-api";
-import { ValueTypeName, ComplexValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  PopulatedValues,
+  SingleValueType,
+} from "@flowscripter/dynamic-cli-framework-api";
+import {
+  ValueTypeName,
+  ComplexValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { Option } from "@flowscripter/dynamic-cli-framework-api";
 import type { ComplexOption } from "@flowscripter/dynamic-cli-framework-api";
 import { isComplexOption } from "../argument/ArgumentTypeGuards.ts";
@@ -88,7 +94,9 @@ function isUppercaseAlphaNumericOrUnderscore(value: string): boolean {
 }
 
 function isNameLegal(name: string): boolean {
-  return name.length > 0 && isAlphaNumericOrDashOrUnderscore(name) && name[0] !== "-";
+  return (
+    name.length > 0 && isAlphaNumericOrDashOrUnderscore(name) && name[0] !== "-"
+  );
 }
 
 function isConfigurationKeyLegal(configurationKey: string): boolean {
@@ -119,7 +127,10 @@ function validateArgument(argument: Argument, name: string): void {
     });
   }
   if (argument.isCaseInsensitive !== undefined) {
-    if (argument.type === ValueTypeName.BOOLEAN && argument.isCaseInsensitive === false) {
+    if (
+      argument.type === ValueTypeName.BOOLEAN &&
+      argument.isCaseInsensitive === false
+    ) {
       throw new Error(
         `Illegal type: '${argument.type}' for argument: '${name}' must always be case insensitive`,
       );
@@ -130,7 +141,10 @@ function validateArgument(argument: Argument, name: string): void {
     }
   }
   if (argument.minValueInclusive !== undefined) {
-    if (argument.type !== ValueTypeName.NUMBER && argument.type !== ValueTypeName.INTEGER) {
+    if (
+      argument.type !== ValueTypeName.NUMBER &&
+      argument.type !== ValueTypeName.INTEGER
+    ) {
       throw new Error(
         `Illegal type: '${argument.type}' for argument: '${name}' with min value specified`,
       );
@@ -140,10 +154,19 @@ function validateArgument(argument: Argument, name: string): void {
         `Illegal combination of allowable values and min value for argument: '${name}'`,
       );
     }
-    validateValueType(argument.type, argument.minValueInclusive, name, false, true);
+    validateValueType(
+      argument.type,
+      argument.minValueInclusive,
+      name,
+      false,
+      true,
+    );
   }
   if (argument.maxValueInclusive !== undefined) {
-    if (argument.type !== ValueTypeName.NUMBER && argument.type !== ValueTypeName.INTEGER) {
+    if (
+      argument.type !== ValueTypeName.NUMBER &&
+      argument.type !== ValueTypeName.INTEGER
+    ) {
       throw new Error(
         `Illegal type: '${argument.type}' for argument: '${name}' with max value specified`,
       );
@@ -153,13 +176,21 @@ function validateArgument(argument: Argument, name: string): void {
         `Illegal combination of allowable values and max value for argument: '${name}'`,
       );
     }
-    validateValueType(argument.type, argument.maxValueInclusive, name, false, true);
+    validateValueType(
+      argument.type,
+      argument.maxValueInclusive,
+      name,
+      false,
+      true,
+    );
   }
 }
 
 function validateDiscriminator(complexOption: ComplexOption): void {
   const discriminatorName = complexOption.discriminator!;
-  const discriminator = complexOption.properties.find((p) => p.name === discriminatorName);
+  const discriminator = complexOption.properties.find(
+    (p) => p.name === discriminatorName,
+  );
   if (discriminator === undefined) {
     throw new Error(
       `Discriminator: '${discriminatorName}' for complex option: '${complexOption.name}' is not a property of the option`,
@@ -189,7 +220,9 @@ function validateDiscriminator(complexOption: ComplexOption): void {
   });
 }
 
-function validateSubCommandArgument(subCommandArgument: SubCommandArgument): void {
+function validateSubCommandArgument(
+  subCommandArgument: SubCommandArgument,
+): void {
   if (!isNameLegal(subCommandArgument.name)) {
     throw new Error(`Illegal argument name: '${subCommandArgument.name}'`);
   }
@@ -242,7 +275,8 @@ export default class CommandValidator {
     }
     if (
       globalCommand.shortAlias &&
-      (globalCommand.shortAlias.length !== 1 || !isAlphaNumeric(globalCommand.shortAlias))
+      (globalCommand.shortAlias.length !== 1 ||
+        !isAlphaNumeric(globalCommand.shortAlias))
     ) {
       throw new Error(
         `Illegal short alias: '${globalCommand.shortAlias}' for global command: '${globalCommand.name}'`,
@@ -261,17 +295,27 @@ export default class CommandValidator {
           deferred,
         );
         if (invalidArguments.length === 0) {
-          runCustomValidation(deferred, globalCommand, argument.defaultValue, invalidArguments);
+          runCustomValidation(
+            deferred,
+            globalCommand,
+            argument.defaultValue,
+            invalidArguments,
+          );
         }
         if (invalidArguments.length > 0) {
           throw new Error(
             `Illegal default value for global command: '${globalCommand.name}' => ${invalidArguments
-              .map((invalidArgument) => getInvalidArgumentString(invalidArgument, true))
+              .map((invalidArgument) =>
+                getInvalidArgumentString(invalidArgument, true),
+              )
               .join(", ")}`,
           );
         }
       }
-      this.#validateGlobalCommandArgumentConfigurationKey(globalCommand, argument);
+      this.#validateGlobalCommandArgumentConfigurationKey(
+        globalCommand,
+        argument,
+      );
     }
   }
 
@@ -294,7 +338,9 @@ export default class CommandValidator {
       throw new Error(`Illegal group command name: '${groupCommand.name}'`);
     }
     if (groupCommand.memberSubCommands.length === 0) {
-      throw new Error(`Group command: '${groupCommand.name}' has no member sub-commands`);
+      throw new Error(
+        `Group command: '${groupCommand.name}' has no member sub-commands`,
+      );
     }
     const subCommandNames: Array<string> = [];
     groupCommand.memberSubCommands.forEach((subCommand) => {
@@ -393,7 +439,9 @@ export default class CommandValidator {
             `Positional: '${positional.name}' for the command: '${subCommand.name}' is defined as a vararg but it is not the last positional argument`,
           );
         }
-        this.#validateSubCommandArgumentConfigurationKey(subCommand, [positional]);
+        this.#validateSubCommandArgumentConfigurationKey(subCommand, [
+          positional,
+        ]);
       }
     }
   }
@@ -408,7 +456,9 @@ export default class CommandValidator {
         argument.configurationKey !== undefined &&
         !isConfigurationKeyLegal(argument.configurationKey)
       ) {
-        throw new Error(`Illegal configuration key: '${argument.configurationKey}'`);
+        throw new Error(
+          `Illegal configuration key: '${argument.configurationKey}'`,
+        );
       }
       const configurationKey = getSubCommandArgumentConfigurationKey(
         this.#cliConfig,
@@ -441,7 +491,9 @@ export default class CommandValidator {
         globalCommandArgument.configurationKey !== undefined &&
         !isConfigurationKeyLegal(globalCommandArgument.configurationKey)
       ) {
-        throw new Error(`Illegal configuration key: '${globalCommandArgument.configurationKey}'`);
+        throw new Error(
+          `Illegal configuration key: '${globalCommandArgument.configurationKey}'`,
+        );
       }
       const configurationKey = getGlobalCommandArgumentConfigurationKey(
         this.#cliConfig,
@@ -475,16 +527,29 @@ export default class CommandValidator {
       option.shortAlias &&
       (option.shortAlias.length !== 1 || !isAlphaNumeric(option.shortAlias))
     ) {
-      throw new Error(`Illegal short alias: '${option.shortAlias}' for option: '${option.name}'`);
+      throw new Error(
+        `Illegal short alias: '${option.shortAlias}' for option: '${option.name}'`,
+      );
     }
     if (isComplexOption(option)) {
-      this.#validateComplexOption(subCommand, option, currentOptionPaths, allOptionPaths, [
-        ...argumentAncestry,
-        option as unknown as SubCommandArgument,
-      ]);
+      this.#validateComplexOption(
+        subCommand,
+        option,
+        currentOptionPaths,
+        allOptionPaths,
+        [...argumentAncestry, option as unknown as SubCommandArgument],
+      );
     } else {
-      this.#validateOption(subCommand, option, currentOptionPaths, allOptionPaths);
-      this.#validateSubCommandArgumentConfigurationKey(subCommand, [...argumentAncestry, option]);
+      this.#validateOption(
+        subCommand,
+        option,
+        currentOptionPaths,
+        allOptionPaths,
+      );
+      this.#validateSubCommandArgumentConfigurationKey(subCommand, [
+        ...argumentAncestry,
+        option,
+      ]);
     }
   }
 
@@ -505,7 +570,12 @@ export default class CommandValidator {
     if (option.defaultValue) {
       const invalidArguments: Array<InvalidArgument> = [];
       const deferred: Array<DeferredCustomValidation> = [];
-      validateOptionValue(option, option.defaultValue, invalidArguments, deferred);
+      validateOptionValue(
+        option,
+        option.defaultValue,
+        invalidArguments,
+        deferred,
+      );
       if (invalidArguments.length === 0) {
         runCustomValidation(
           deferred,
@@ -517,7 +587,9 @@ export default class CommandValidator {
       if (invalidArguments.length > 0) {
         throw new Error(
           `Illegal default value for option: '${option.name}' => ${invalidArguments
-            .map((invalidArgument) => getInvalidArgumentString(invalidArgument, true))
+            .map((invalidArgument) =>
+              getInvalidArgumentString(invalidArgument, true),
+            )
             .join(", ")}`,
         );
       }
@@ -569,25 +641,36 @@ export default class CommandValidator {
     if (complexOption.defaultValue) {
       const invalidArguments: Array<InvalidArgument> = [];
       const deferred: Array<DeferredCustomValidation> = [];
-      validateOptionValue(complexOption, complexOption.defaultValue, invalidArguments, deferred);
+      validateOptionValue(
+        complexOption,
+        complexOption.defaultValue,
+        invalidArguments,
+        deferred,
+      );
       if (invalidArguments.length === 0) {
         runCustomValidation(
           deferred,
           subCommand,
-          { [complexOption.name]: complexOption.defaultValue } as PopulatedValues,
+          {
+            [complexOption.name]: complexOption.defaultValue,
+          } as PopulatedValues,
           invalidArguments,
         );
       }
       if (invalidArguments.length > 0) {
         throw new Error(
           `Illegal default value for option: '${complexOption.name}' => ${invalidArguments
-            .map((invalidArgument) => getInvalidArgumentString(invalidArgument, true))
+            .map((invalidArgument) =>
+              getInvalidArgumentString(invalidArgument, true),
+            )
             .join(", ")}`,
         );
       }
     }
     if (complexOption.properties.length === 0) {
-      throw new Error(`Complex option: '${complexOption.name}' has no properties`);
+      throw new Error(
+        `Complex option: '${complexOption.name}' has no properties`,
+      );
     }
     if (complexOption.discriminator !== undefined) {
       validateDiscriminator(complexOption);
@@ -599,7 +682,9 @@ export default class CommandValidator {
       });
       if (property.shortAlias) {
         currentOptionPaths.forEach((currentOptionPath) => {
-          newCurrentOptionPaths.push(`${currentOptionPath}.${property.shortAlias}`);
+          newCurrentOptionPaths.push(
+            `${currentOptionPath}.${property.shortAlias}`,
+          );
         });
       }
       this.#validateOptionOrComplexOption(

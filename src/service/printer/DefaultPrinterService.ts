@@ -84,14 +84,24 @@ export default class DefaultPrinterService implements PrinterService {
     this.#progress = new Progress(this.#stderrTerminal, this.#styler);
     this.#quote = new Quote(this.#styler);
     this.darkMode = false;
-    this.#iconDefinitions = [this.green("✔"), this.red("✖"), this.yellow("‼"), this.blue("ℹ")];
+    this.#iconDefinitions = [
+      this.green("✔"),
+      this.red("✖"),
+      this.yellow("‼"),
+      this.blue("ℹ"),
+    ];
   }
 
   set colorEnabled(enabled: boolean) {
     this.#styler.colorEnabled = enabled;
     this.#stdoutIsColor = enabled;
     if (enabled) {
-      this.#iconDefinitions = [this.green("✔"), this.red("✖"), this.yellow("‼"), this.blue("ℹ")];
+      this.#iconDefinitions = [
+        this.green("✔"),
+        this.red("✖"),
+        this.yellow("‼"),
+        this.blue("ℹ"),
+      ];
     } else {
       this.#iconDefinitions = ["✔", "✖", "‼", "ℹ"];
     }
@@ -193,7 +203,10 @@ export default class DefaultPrinterService implements PrinterService {
   }
 
   #parseHexColor(hexFormattedColor: string): number {
-    if (hexFormattedColor.length !== 7 || !hexFormattedColor.toLowerCase().startsWith("#")) {
+    if (
+      hexFormattedColor.length !== 7 ||
+      !hexFormattedColor.toLowerCase().startsWith("#")
+    ) {
       throw new Error(`Invalid color: ${hexFormattedColor}`);
     }
     const colorValue = parseInt(hexFormattedColor.slice(1), 16);
@@ -204,31 +217,52 @@ export default class DefaultPrinterService implements PrinterService {
   }
 
   public color(message: string, hexFormattedColor: string): string {
-    return this.#styler.colorText(message, this.#parseHexColor(hexFormattedColor));
+    return this.#styler.colorText(
+      message,
+      this.#parseHexColor(hexFormattedColor),
+    );
   }
 
   public backgroundPrimary(message: string): string {
-    return this.#styler.backgroundColorText(message, this.#theme[Color.PRIMARY]!);
+    return this.#styler.backgroundColorText(
+      message,
+      this.#theme[Color.PRIMARY]!,
+    );
   }
 
   public backgroundSecondary(message: string): string {
-    return this.#styler.backgroundColorText(message, this.#theme[Color.SECONDARY]!);
+    return this.#styler.backgroundColorText(
+      message,
+      this.#theme[Color.SECONDARY]!,
+    );
   }
 
   public backgroundEmphasised(message: string): string {
-    return this.#styler.backgroundColorText(message, this.#theme[Color.EMPHASISED]!);
+    return this.#styler.backgroundColorText(
+      message,
+      this.#theme[Color.EMPHASISED]!,
+    );
   }
 
   public backgroundSelected(message: string): string {
-    return this.#styler.backgroundColorText(message, this.#theme[Color.SELECTED]!);
+    return this.#styler.backgroundColorText(
+      message,
+      this.#theme[Color.SELECTED]!,
+    );
   }
 
   public backgroundYellow(message: string): string {
-    return this.#styler.backgroundColorText(message, this.#theme[Color.YELLOW]!);
+    return this.#styler.backgroundColorText(
+      message,
+      this.#theme[Color.YELLOW]!,
+    );
   }
 
   public backgroundOrange(message: string): string {
-    return this.#styler.backgroundColorText(message, this.#theme[Color.ORANGE]!);
+    return this.#styler.backgroundColorText(
+      message,
+      this.#theme[Color.ORANGE]!,
+    );
   }
 
   public backgroundRed(message: string): string {
@@ -236,11 +270,17 @@ export default class DefaultPrinterService implements PrinterService {
   }
 
   public backgroundMagenta(message: string): string {
-    return this.#styler.backgroundColorText(message, this.#theme[Color.MAGENTA]!);
+    return this.#styler.backgroundColorText(
+      message,
+      this.#theme[Color.MAGENTA]!,
+    );
   }
 
   public backgroundViolet(message: string): string {
-    return this.#styler.backgroundColorText(message, this.#theme[Color.VIOLET]!);
+    return this.#styler.backgroundColorText(
+      message,
+      this.#theme[Color.VIOLET]!,
+    );
   }
 
   public backgroundBlue(message: string): string {
@@ -256,7 +296,10 @@ export default class DefaultPrinterService implements PrinterService {
   }
 
   public backgroundColor(message: string, hexFormattedColor: string): string {
-    return this.#styler.backgroundColorText(message, this.#parseHexColor(hexFormattedColor));
+    return this.#styler.backgroundColorText(
+      message,
+      this.#parseHexColor(hexFormattedColor),
+    );
   }
 
   public async debug(message: string, icon?: Icon): Promise<void> {
@@ -334,7 +377,10 @@ export default class DefaultPrinterService implements PrinterService {
   }
 
   public async clearMarked(minimumDisplayTimeMs = 0): Promise<void> {
-    if (this.#markedLineCount === undefined || this.#markEndedAt === undefined) {
+    if (
+      this.#markedLineCount === undefined ||
+      this.#markEndedAt === undefined
+    ) {
       throw new Error("clearMarked() called without a preceding endMark()");
     }
     if (!this.#stderrTerminal.isTty()) {
@@ -367,7 +413,10 @@ export default class DefaultPrinterService implements PrinterService {
     return this.#threshold;
   }
 
-  public async showSpinner(message?: string, style?: SpinnerStyle): Promise<void> {
+  public async showSpinner(
+    message?: string,
+    style?: SpinnerStyle,
+  ): Promise<void> {
     if (!this.#stderrTerminal.isTty()) {
       return;
     }
@@ -385,7 +434,9 @@ export default class DefaultPrinterService implements PrinterService {
     await this.#spinner.hide();
   }
 
-  public async showProgressBar(options: ProgressBarOptions = {}): Promise<number> {
+  public async showProgressBar(
+    options: ProgressBarOptions = {},
+  ): Promise<number> {
     if (!this.#stderrTerminal.isTty()) {
       return -1;
     }
@@ -398,7 +449,8 @@ export default class DefaultPrinterService implements PrinterService {
     }
 
     const format = options.format ?? ((value: number) => String(value));
-    const formatRate = options.formatRate ?? ((rate: number) => `${format(rate)}/s`);
+    const formatRate =
+      options.formatRate ?? ((rate: number) => `${format(rate)}/s`);
 
     return this.#progress.add(
       options.message ?? "",
@@ -417,7 +469,11 @@ export default class DefaultPrinterService implements PrinterService {
     await this.#progress.hideAll();
   }
 
-  public updateProgressBar(handle: number, current: number, message?: string): void {
+  public updateProgressBar(
+    handle: number,
+    current: number,
+    message?: string,
+  ): void {
     if (this.#threshold > Level.INFO) {
       return;
     }

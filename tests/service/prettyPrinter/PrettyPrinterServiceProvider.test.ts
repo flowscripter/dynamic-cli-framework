@@ -29,7 +29,8 @@ describe("PrettyPrinterServiceProvider tests", () => {
       ),
     );
 
-    const serviceInfo = await prettyPrinterServiceProvider.getServiceInfo(cliConfig);
+    const serviceInfo =
+      await prettyPrinterServiceProvider.getServiceInfo(cliConfig);
     expect(serviceInfo.commands.length).toEqual(0);
 
     await prettyPrinterServiceProvider.initService(context);

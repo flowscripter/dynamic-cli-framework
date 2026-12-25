@@ -23,7 +23,10 @@ export async function getLatestGithubReleaseVersion(
   location: GithubReleaseLocation | undefined,
 ): Promise<VersionLookupResult> {
   if (!location) {
-    return { ok: false, error: new Error("No githubRelease location configured") };
+    return {
+      ok: false,
+      error: new Error("No githubRelease location configured"),
+    };
   }
   if (!fetchService) {
     return { ok: false, error: new Error("FetchService is not available") };
@@ -38,7 +41,9 @@ export async function getLatestGithubReleaseVersion(
       { redirect: "manual" },
     );
     const redirect = response.headers.get("location");
-    const version = redirect ? /\/releases\/tag\/v?([^/]+)$/.exec(redirect)?.[1] : undefined;
+    const version = redirect
+      ? /\/releases\/tag\/v?([^/]+)$/.exec(redirect)?.[1]
+      : undefined;
     if (!version) {
       return {
         ok: false,
@@ -51,7 +56,9 @@ export async function getLatestGithubReleaseVersion(
   } catch (error) {
     return {
       ok: false,
-      error: new Error(`Failed to fetch latest GitHub release for ${owner}/${repo}: ${error}`),
+      error: new Error(
+        `Failed to fetch latest GitHub release for ${owner}/${repo}: ${error}`,
+      ),
     };
   }
 }
@@ -68,15 +75,23 @@ export async function upgradeViaGithubRelease(
   const { owner, repo, assetPattern } = location;
   // macOS arm64 release assets use "aarch64" rather than "arm64".
   const archLabel =
-    arch === SupportedArch.X64 ? "x64" : os === SupportedOs.MACOS ? "aarch64" : "arm64";
-  const assetName = assetPattern.replace("{os}", OS_LABELS[os]).replace("{arch}", archLabel);
+    arch === SupportedArch.X64
+      ? "x64"
+      : os === SupportedOs.MACOS
+        ? "aarch64"
+        : "arm64";
+  const assetName = assetPattern
+    .replace("{os}", OS_LABELS[os])
+    .replace("{arch}", archLabel);
   const url = `https://github.com/${owner}/${repo}/releases/latest/download/${assetName}`;
 
   // longRunning: true gets cooperative Ctrl-C handling during what can be the slowest step of
   // the upgrade.
   const response = await fetchService.fetch(url, { longRunning: true });
   if (!response.ok) {
-    throw new Error(`Failed to download release asset '${assetName}': HTTP ${response.status}`);
+    throw new Error(
+      `Failed to download release asset '${assetName}': HTTP ${response.status}`,
+    );
   }
   const archiveData = await response.arrayBuffer();
 
@@ -149,11 +164,15 @@ export async function upgradeViaGithubRelease(
     // mapped as a running process's text segment, but rename() only swaps the directory entry
     // to point at a different inode - the running process keeps executing from its original,
     // now-unlinked-but-still-open inode until it next execs/restarts.
-    const stagingDir = await mkdtemp(join(dirname(currentExecutable), ".upgrade-"));
+    const stagingDir = await mkdtemp(
+      join(dirname(currentExecutable), ".upgrade-"),
+    );
     try {
       const stagingBinary = join(stagingDir, cliName);
       await Bun.write(stagingBinary, Bun.file(extractedBinary));
-      await spawnService.spawn(["chmod", "+x", stagingBinary], { mode: "ignore" });
+      await spawnService.spawn(["chmod", "+x", stagingBinary], {
+        mode: "ignore",
+      });
       await rename(stagingBinary, currentExecutable);
     } finally {
       await rm(stagingDir, { recursive: true, force: true });

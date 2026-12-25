@@ -10,10 +10,15 @@ export interface PriorityTask {
  * Stably sort tasks by descending priority (default `0`). Tasks with the same priority keep
  * their relative order in the input array.
  */
-export function sortByPriority<T extends PriorityTask>(tasks: ReadonlyArray<T>): Array<T> {
+export function sortByPriority<T extends PriorityTask>(
+  tasks: ReadonlyArray<T>,
+): Array<T> {
   return tasks
     .map((task, index) => ({ task, index }))
-    .sort((a, b) => (b.task.priority ?? 0) - (a.task.priority ?? 0) || a.index - b.index)
+    .sort(
+      (a, b) =>
+        (b.task.priority ?? 0) - (a.task.priority ?? 0) || a.index - b.index,
+    )
     .map((entry) => entry.task);
 }
 

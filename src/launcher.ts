@@ -39,7 +39,9 @@ export async function launchSingleCommandCLI(
 
   cli.addCommand(command);
 
-  serviceProviders?.forEach((serviceProvider) => cli.addServiceProvider(serviceProvider));
+  serviceProviders?.forEach((serviceProvider) =>
+    cli.addServiceProvider(serviceProvider),
+  );
   startupTasks?.forEach((startupTask) => cli.addStartupTask(startupTask));
 
   return await cli.run();
@@ -73,7 +75,9 @@ export async function launchMultiCommandCLI(
 
   commands.forEach((command) => cli.addCommand(command));
 
-  serviceProviders?.forEach((serviceProvider) => cli.addServiceProvider(serviceProvider));
+  serviceProviders?.forEach((serviceProvider) =>
+    cli.addServiceProvider(serviceProvider),
+  );
   startupTasks?.forEach((startupTask) => cli.addStartupTask(startupTask));
 
   return await cli.run();

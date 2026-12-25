@@ -1,9 +1,16 @@
 import os from "node:os";
 import path from "node:path";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import type { Context, SubCommand, Values } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  Context,
+  SubCommand,
+  Values,
+} from "@flowscripter/dynamic-cli-framework-api";
 import { ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
-import { DefaultScriptSourceReader, type ScriptSourceReader } from "./ScriptSourceReader.ts";
+import {
+  DefaultScriptSourceReader,
+  type ScriptSourceReader,
+} from "./ScriptSourceReader.ts";
 import { exposeContext } from "./scriptGlobals.ts";
 
 /**

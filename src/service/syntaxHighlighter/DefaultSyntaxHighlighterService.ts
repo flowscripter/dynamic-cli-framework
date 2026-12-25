@@ -19,7 +19,8 @@ interface Emphasize {
  */
 export default class DefaultSyntaxHighlighterService implements SyntaxHighlighterService {
   colorEnabled = true;
-  colorFunction: (text: string, hexFormattedColor: string) => string = (text) => text;
+  colorFunction: (text: string, hexFormattedColor: string) => string = (text) =>
+    text;
 
   #emphasize: Emphasize;
 
@@ -32,7 +33,11 @@ export default class DefaultSyntaxHighlighterService implements SyntaxHighlighte
     return this.#emphasize.listLanguages();
   }
 
-  highlight(text: string, syntaxName: string, colorScheme?: ColorScheme): string {
+  highlight(
+    text: string,
+    syntaxName: string,
+    colorScheme?: ColorScheme,
+  ): string {
     const name = syntaxName.toLowerCase();
     if (!this.#emphasize.registered(name)) {
       throw new Error(`Syntax name is not registered: ${name}`);

@@ -8,15 +8,24 @@ import { getSpawnService } from "../../../fixtures/SpawnService.ts";
 
 describe("describeSpawnFailure", () => {
   test("describes a timeout, an error and an exit code", () => {
-    expect(describeSpawnFailure({ ok: false, timedOut: true })).toEqual("timed out");
-    expect(describeSpawnFailure({ ok: false, error: new Error("ENOENT") })).toEqual("ENOENT");
-    expect(describeSpawnFailure({ ok: false, exitCode: 3 })).toEqual("exit code 3");
+    expect(describeSpawnFailure({ ok: false, timedOut: true })).toEqual(
+      "timed out",
+    );
+    expect(
+      describeSpawnFailure({ ok: false, error: new Error("ENOENT") }),
+    ).toEqual("ENOENT");
+    expect(describeSpawnFailure({ ok: false, exitCode: 3 })).toEqual(
+      "exit code 3",
+    );
   });
 });
 
 describe("spawnQuoted", () => {
   test("ignores output when there is no PrinterService", async () => {
-    const { spawnService, calls } = getSpawnService(() => ({ ok: true, exitCode: 0 }));
+    const { spawnService, calls } = getSpawnService(() => ({
+      ok: true,
+      exitCode: 0,
+    }));
     const result = await spawnQuoted(spawnService, undefined, ["echo", "hi"]);
     expect(result.ok).toBe(true);
     expect(calls[0]?.options?.mode).toEqual("ignore");
@@ -29,7 +38,10 @@ describe("spawnQuoted", () => {
     );
     const { printerService, state } = getFakePrinterService();
 
-    const result = await spawnQuoted(spawnService, printerService, ["echo", "hi"]);
+    const result = await spawnQuoted(spawnService, printerService, [
+      "echo",
+      "hi",
+    ]);
 
     expect(result.ok).toBe(true);
     expect(calls[0]?.options?.mode).toEqual("wrapped");
@@ -52,7 +64,10 @@ describe("spawnQuoted", () => {
     );
     const { printerService, state } = getFakePrinterService();
 
-    const result = await spawnQuoted(spawnService, printerService, ["brew", "upgrade"]);
+    const result = await spawnQuoted(spawnService, printerService, [
+      "brew",
+      "upgrade",
+    ]);
 
     expect(result.ok).toBe(false);
     expect(state.calls).toContain("discardMark");

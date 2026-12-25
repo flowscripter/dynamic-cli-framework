@@ -4,7 +4,10 @@ import NoColorCommand from "../../../../src/service/printer/command/NoColorComma
 import { getCLIConfig } from "../../../fixtures/CLIConfig.ts";
 import PrinterServiceProvider from "../../../../src/service/printer/PrinterServiceProvider.ts";
 import ShutdownServiceProvider from "../../../../src/service/shutdown/ShutdownServiceProvider.ts";
-import { PRINTER_SERVICE_ID, SHUTDOWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  PRINTER_SERVICE_ID,
+  SHUTDOWN_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import TtyTerminal from "../../../../src/terminal/TtyTerminal.ts";
 import StreamString from "../../../fixtures/StreamString.ts";
 import DefaultPrinterService from "../../../../src/service/printer/DefaultPrinterService.ts";
@@ -22,12 +25,17 @@ describe("NoColorCommand tests", () => {
       new TtyTerminal(streamString.writeStream),
       new TtyStyler(3),
     );
-    const printerServiceProvider = new PrinterServiceProvider(100, printerService);
+    const printerServiceProvider = new PrinterServiceProvider(
+      100,
+      printerService,
+    );
     const cliConfig = getCLIConfig();
     const context = new DefaultContext(cliConfig);
 
     const shutdownServiceProvider = new ShutdownServiceProvider(1);
-    const shutdownService = (await shutdownServiceProvider.getServiceInfo(cliConfig)).service!;
+    const shutdownService = (
+      await shutdownServiceProvider.getServiceInfo(cliConfig)
+    ).service!;
     context.addServiceInstance(SHUTDOWN_SERVICE_ID, shutdownService);
     context.addServiceInstance(PRINTER_SERVICE_ID, printerService);
 
@@ -55,12 +63,17 @@ describe("NoColorCommand tests", () => {
       new TtyTerminal(streamString.writeStream),
       new TtyStyler(3),
     );
-    const printerServiceProvider = new PrinterServiceProvider(100, printerService);
+    const printerServiceProvider = new PrinterServiceProvider(
+      100,
+      printerService,
+    );
     const cliConfig = getCLIConfig();
     const context = new DefaultContext(cliConfig);
 
     const shutdownServiceProvider = new ShutdownServiceProvider(1);
-    const shutdownService = (await shutdownServiceProvider.getServiceInfo(cliConfig)).service!;
+    const shutdownService = (
+      await shutdownServiceProvider.getServiceInfo(cliConfig)
+    ).service!;
     context.addServiceInstance(SHUTDOWN_SERVICE_ID, shutdownService);
     context.addServiceInstance(PRINTER_SERVICE_ID, printerService);
 

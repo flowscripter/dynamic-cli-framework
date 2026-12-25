@@ -12,23 +12,16 @@
 
 - `bun install` - install dependencies
 - `bun test` - run all tests
-- `deno fmt` / `deno lint index.ts src/ tests/` - still work if Deno is
-  installed, but the repo migrated to oxc tooling (see commit "move to
-  oxfmt and oxlint"); prefer:
-  - `npx oxfmt --check index.ts src/ tests/` (drop `--check` to auto-fix)
-  - `npx oxlint index.ts src/ tests/`
-  - No `.oxfmtrc.json`/`.oxlintrc.json` config file exists - both run with
-    defaults. `deno fmt`'s default line width (80) reformats files far more
-    aggressively than the style already committed in the repo (~100-120
-    col lines, single-line imports) - do not run `deno fmt` on the whole
-    tree, it produces large, unrelated-looking diffs. `oxfmt --check`
-    matches the existing committed style with no diff.
+- `bun fmt` - format (auto-fixes in place)
+- `bun fmt --check` - format check
+- `bun lint --max-warnings=0 index.ts src/ tests/` - lint (warnings fail the check)
+  - Both use Bun's built-in default style and rules; there is no config file.
 
 ## API Doc Links
 
 Exported symbol names in `README.md` and `README/*.md` link to the hosted API docs. After changing
 either, run `bunx typedoc index.ts`, then the `--fix` command in the "API Doc Links" section of the
-`flowscripter/.github` README, then `bunx oxfmt` (longer links change table padding).
+`flowscripter/.github` README, then `bun fmt` (longer links change table padding).
 
 ## API Package Split
 
@@ -676,7 +669,7 @@ repository scan skips (invalid entry module) has no record, so it shows `not loa
 - Never call `registerInstallDirResolver` inside the `bun test` process: the hook stays registered
   for every later test file and the full suite hangs (on 1.4.5 and 1.5.0) once a file that imports
   `index.ts` runs after it. Unit tests pass the folders to `resolveInstalledPackage(spec, importer,
-  installDirs)`; the hook itself is checked in a child process (`tests/fixtures/script/resolverHook.ts`).
+installDirs)`; the hook itself is checked in a child process (`tests/fixtures/script/resolverHook.ts`).
 - `dynamic-plugin-framework` 2.4.0 doesn't export `isSharedModuleRegistered`; the hook doesn't
   need it because shared modules are virtual modules, served before onResolve hooks.
 - Bun's `node:repl` default eval does not call its callback when the line throws (it prints

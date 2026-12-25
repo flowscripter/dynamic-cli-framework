@@ -58,8 +58,12 @@ export default class DefaultPluginService implements PluginService {
     return this.#pluginManager;
   }
 
-  async applyKeyValueOverrides(keyValueService: KeyValueService): Promise<void> {
-    let remotesConfig: NpmjsPluginRepositoryConfig[] = [this.#defaultRemoteConfig];
+  async applyKeyValueOverrides(
+    keyValueService: KeyValueService,
+  ): Promise<void> {
+    let remotesConfig: NpmjsPluginRepositoryConfig[] = [
+      this.#defaultRemoteConfig,
+    ];
     if (await keyValueService.has("remotes-config")) {
       remotesConfig = (await keyValueService.get(
         "remotes-config",
@@ -96,7 +100,11 @@ export default class DefaultPluginService implements PluginService {
     return loaded;
   }
 
-  recordLoadedExtensions(pluginId: string, commands: string[], services: string[]): void {
+  recordLoadedExtensions(
+    pluginId: string,
+    commands: string[],
+    services: string[],
+  ): void {
     const loaded = this.#getLoaded(pluginId);
     loaded.commands.push(...commands);
     loaded.services.push(...services);
@@ -110,7 +118,9 @@ export default class DefaultPluginService implements PluginService {
    * Return what was loaded at startup from the extensions of the specified installed plugin, or
    * `undefined` when none of its extensions were loaded.
    */
-  getLoadedExtensions(pluginId: string): Readonly<LoadedPluginExtensions> | undefined {
+  getLoadedExtensions(
+    pluginId: string,
+  ): Readonly<LoadedPluginExtensions> | undefined {
     return this.#loadedExtensions.get(pluginId);
   }
 
@@ -118,11 +128,15 @@ export default class DefaultPluginService implements PluginService {
     return this.#pluginManager.checkAvailable(pluginId, version);
   }
 
-  search(query: Readonly<SearchQuery>): AsyncIterable<Readonly<VersionedPluginDescriptor>> {
+  search(
+    query: Readonly<SearchQuery>,
+  ): AsyncIterable<Readonly<VersionedPluginDescriptor>> {
     return this.#pluginManager.search(query);
   }
 
-  async install(descriptor: Readonly<VersionedPluginDescriptor>): Promise<void> {
+  async install(
+    descriptor: Readonly<VersionedPluginDescriptor>,
+  ): Promise<void> {
     await this.#pluginManager.install(descriptor);
   }
 

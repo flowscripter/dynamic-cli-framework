@@ -6,7 +6,10 @@ import type {
   PopulatedValues,
   PopulatedValueType,
 } from "@flowscripter/dynamic-cli-framework-api";
-import { ValueTypeName, ComplexValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  ValueTypeName,
+  ComplexValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { Positional } from "@flowscripter/dynamic-cli-framework-api";
 import type { Option } from "@flowscripter/dynamic-cli-framework-api";
 import type { ComplexOption } from "@flowscripter/dynamic-cli-framework-api";
@@ -38,7 +41,10 @@ interface ObjectValueValidationResult extends ValidationResult {
 /**
  * Returns a copy of the provided {@link InvalidArgument} with the provided prefix prepended to its name.
  */
-function withPrefix(invalidArgument: InvalidArgument, prefix: string): InvalidArgument {
+function withPrefix(
+  invalidArgument: InvalidArgument,
+  prefix: string,
+): InvalidArgument {
   return { ...invalidArgument, name: `${prefix}${invalidArgument.name ?? ""}` };
 }
 
@@ -81,12 +87,15 @@ export function runCustomValidation(
   invalidArguments: Array<InvalidArgument>,
 ): void {
   for (const { argument, path, value } of deferred) {
-    const message = argument.validate!(value as ValueType | Values | Array<Values>, {
-      argument: argument as Argument,
-      path,
-      values,
-      command,
-    });
+    const message = argument.validate!(
+      value as ValueType | Values | Array<Values>,
+      {
+        argument: argument as Argument,
+        path,
+        values,
+        command,
+      },
+    );
     if (message !== undefined) {
       invalidArguments.push({
         argument,
@@ -182,7 +191,9 @@ function validatePrimitiveValue(
 
     if (argument.type === ValueTypeName.STRING && argument.isCaseInsensitive) {
       searchValue = (convertedValue as string).toLowerCase();
-      allowableValues = argument.allowableValues.map((v) => (v as string).toLowerCase());
+      allowableValues = argument.allowableValues.map((v) =>
+        (v as string).toLowerCase(),
+      );
     }
     if (!allowableValues.includes(searchValue)) {
       return {
@@ -243,7 +254,8 @@ function validateArrayValue(
       };
     }
 
-    let validationResult: SingleValueValidationResult | ObjectValueValidationResult;
+    let validationResult:
+      SingleValueValidationResult | ObjectValueValidationResult;
 
     if (Array.isArray(singleValue)) {
       throw new Error(
@@ -314,8 +326,11 @@ function validateObjectValue(
   let selectedGroupName: string | undefined;
 
   if (argument.discriminator !== undefined) {
-    const discriminatorArg = argument.properties.find((p) => p.name === argument.discriminator)!;
-    const allowableValues = (discriminatorArg as Argument).allowableValues ?? [];
+    const discriminatorArg = argument.properties.find(
+      (p) => p.name === argument.discriminator,
+    )!;
+    const allowableValues =
+      (discriminatorArg as Argument).allowableValues ?? [];
     if (allowableValues.length === 0) {
       return {
         validValue: convertedObjectValue,
@@ -328,7 +343,10 @@ function validateObjectValue(
     }
     groupNames = allowableValues.map(String);
     // the discriminator is validated first, so the group it selects is known before the other properties
-    properties = [discriminatorArg, ...argument.properties.filter((p) => p !== discriminatorArg)];
+    properties = [
+      discriminatorArg,
+      ...argument.properties.filter((p) => p !== discriminatorArg),
+    ];
   }
 
   for (let i = 0; i < properties.length; i++) {
@@ -352,10 +370,15 @@ function validateObjectValue(
       continue;
     }
     if (propertyValue === undefined && propertyArg.defaultValue !== undefined) {
-      propertyValue = propertyArg.defaultValue as PopulatedValueType | PopulatedValues;
+      propertyValue = propertyArg.defaultValue as
+        PopulatedValueType | PopulatedValues;
     }
     if (propertyValue === undefined) {
-      if (propertyArg.isOptional && !isGroup && propertyArg.name !== argument.discriminator) {
+      if (
+        propertyArg.isOptional &&
+        !isGroup &&
+        propertyArg.name !== argument.discriminator
+      ) {
         continue;
       }
       return {
@@ -422,19 +445,23 @@ function validateObjectValue(
           },
         };
       }
-      validationResult = validatePrimitiveValue(propertyArg as SubCommandArgument, propertyValue);
+      validationResult = validatePrimitiveValue(
+        propertyArg as SubCommandArgument,
+        propertyValue,
+      );
     }
     if (validationResult.validValue !== undefined) {
       convertedObjectValue[propertyArg.name] = validationResult.validValue as
-        | ValueType
-        | Values
-        | Array<Values>;
+        ValueType | Values | Array<Values>;
     }
     // fast fail
     if (validationResult.invalidArgument !== undefined) {
       return {
         validValue: convertedObjectValue,
-        invalidArgument: withPrefix(validationResult.invalidArgument, `.${propertyArg.name}`),
+        invalidArgument: withPrefix(
+          validationResult.invalidArgument,
+          `.${propertyArg.name}`,
+        ),
       };
     }
     if (propertyArg.name === argument.discriminator) {
@@ -442,11 +469,18 @@ function validateObjectValue(
       const value = String(validationResult.validValue);
       selectedGroupName =
         discriminatorArg.isCaseInsensitive === true
-          ? groupNames.find((name) => name.toLowerCase() === value.toLowerCase())
+          ? groupNames.find(
+              (name) => name.toLowerCase() === value.toLowerCase(),
+            )
           : value;
     }
     // custom validation is deferred until all built-in validation has passed
-    deferCustomValidation(deferred, propertyArg, propertyPath, validationResult.validValue!);
+    deferCustomValidation(
+      deferred,
+      propertyArg,
+      propertyPath,
+      validationResult.validValue!,
+    );
   }
   return {
     validValue: convertedObjectValue,
@@ -455,7 +489,8 @@ function validateObjectValue(
 
 function doSubCommandArgumentValidation(
   argument: SubCommandArgument | ComplexOption,
-  value: PopulatedValueType | PopulatedValues | Array<PopulatedValues | undefined>,
+  value:
+    PopulatedValueType | PopulatedValues | Array<PopulatedValues | undefined>,
   isArray: boolean,
   isOptional: boolean,
   invalidArguments: Array<InvalidArgument>,
@@ -475,7 +510,12 @@ function doSubCommandArgumentValidation(
         });
         return undefined;
       }
-      validationResult = validateArrayValue(argument, value, argument.name, deferred);
+      validationResult = validateArrayValue(
+        argument,
+        value,
+        argument.name,
+        deferred,
+      );
     } else if (typeof value === "object") {
       if (!isComplexOption(argument)) {
         invalidArguments.push({
@@ -486,7 +526,12 @@ function doSubCommandArgumentValidation(
         });
         return undefined;
       }
-      validationResult = validateObjectValue(argument, value, argument.name, deferred);
+      validationResult = validateObjectValue(
+        argument,
+        value,
+        argument.name,
+        deferred,
+      );
     } else {
       if (isComplexOption(argument)) {
         invalidArguments.push({
@@ -497,15 +542,26 @@ function doSubCommandArgumentValidation(
         });
         return undefined;
       }
-      validationResult = validatePrimitiveValue(argument as SubCommandArgument, value);
+      validationResult = validatePrimitiveValue(
+        argument as SubCommandArgument,
+        value,
+      );
     }
 
     if (validationResult.invalidArgument !== undefined) {
-      invalidArguments.push(withPrefix(validationResult.invalidArgument, argument.name));
+      invalidArguments.push(
+        withPrefix(validationResult.invalidArgument, argument.name),
+      );
       return undefined;
     }
-    deferCustomValidation(deferred, argument, argument.name, validationResult.validValue!);
-    return validationResult.validValue as PopulatedValueType | PopulatedValues | undefined;
+    deferCustomValidation(
+      deferred,
+      argument,
+      argument.name,
+      validationResult.validValue!,
+    );
+    return validationResult.validValue as
+      PopulatedValueType | PopulatedValues | undefined;
   }
 
   // if there is no value, check if it was optional
@@ -529,7 +585,8 @@ function doSubCommandArgumentValidation(
  */
 export function validateOptionValue(
   option: Option | ComplexOption,
-  value: PopulatedValueType | PopulatedValues | Array<PopulatedValues | undefined>,
+  value:
+    PopulatedValueType | PopulatedValues | Array<PopulatedValues | undefined>,
   invalidArguments: Array<InvalidArgument>,
   deferred?: Array<DeferredCustomValidation>,
 ): PopulatedValueType | PopulatedValues | Array<PopulatedValues> {
@@ -587,7 +644,10 @@ export function validateGlobalCommandArgumentValue(
 
   // if there is a value, check if it is valid
   if (value !== undefined) {
-    const validationResult = validatePrimitiveValue(globalCommandArgument, value);
+    const validationResult = validatePrimitiveValue(
+      globalCommandArgument,
+      value,
+    );
 
     if (validationResult.invalidArgument) {
       if (validationResult.invalidArgument.value !== undefined) {

@@ -1,4 +1,7 @@
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultTableGeneratorService from "./DefaultTableGeneratorService.ts";
 import { TABLE_GENERATOR_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
@@ -22,10 +25,14 @@ export default class TableGeneratorServiceProvider implements ServiceProvider {
   }
 
   initService(context: Context): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
 
-    this.#defaultTableGeneratorService.colorEnabled = printerService.colorEnabled;
-    this.#defaultTableGeneratorService.colorFunction = printerService.color.bind(printerService);
+    this.#defaultTableGeneratorService.colorEnabled =
+      printerService.colorEnabled;
+    this.#defaultTableGeneratorService.colorFunction =
+      printerService.color.bind(printerService);
     this.#defaultTableGeneratorService.backgroundColorFunction =
       printerService.backgroundColor.bind(printerService);
 

@@ -25,7 +25,10 @@ import {
 } from "@flowscripter/dynamic-cli-framework-api";
 import semver from "semver";
 import type { UpgradeLocationsConfig } from "./UpgradeLocationsConfig.ts";
-import { getLatestGithubReleaseVersion, upgradeViaGithubRelease } from "./method/githubRelease.ts";
+import {
+  getLatestGithubReleaseVersion,
+  upgradeViaGithubRelease,
+} from "./method/githubRelease.ts";
 import {
   getLatestHomebrewVersion,
   isHomebrewInstalled,
@@ -33,9 +36,16 @@ import {
   resolveHomebrewOptExecutable,
   upgradeViaHomebrew,
 } from "./method/homebrew.ts";
-import { isLinuxScriptInstall, upgradeViaLinuxScript } from "./method/linuxScript.ts";
+import {
+  isLinuxScriptInstall,
+  upgradeViaLinuxScript,
+} from "./method/linuxScript.ts";
 import type { VersionLookupResult } from "./method/shared.ts";
-import { getLatestWingetVersion, isWingetInstalled, upgradeViaWinget } from "./method/winget.ts";
+import {
+  getLatestWingetVersion,
+  isWingetInstalled,
+  upgradeViaWinget,
+} from "./method/winget.ts";
 import getLogger from "../../util/logger.ts";
 
 const logger = getLogger("DefaultUpgradeService");
@@ -91,7 +101,9 @@ const RESTARTED_FROM_VERSION_ENV_VAR = "DYNAMIC_CLI_FRAMEWORK_REEXEC_FROM";
 const SIGNAL_EXIT_CODE_BASE = 128;
 
 const RUN_STATE_VALUES = new Set<number>(
-  Object.values(RunState).filter((value): value is number => typeof value === "number"),
+  Object.values(RunState).filter(
+    (value): value is number => typeof value === "number",
+  ),
 );
 
 /**
@@ -135,7 +147,8 @@ export default class DefaultUpgradeService implements UpgradeService {
   public constructor(config: UpgradeLocationsConfig, cliConfig: CLIConfig) {
     this.#config = config;
     this.#cliConfig = cliConfig;
-    this.restartedFromVersion = process.env[RESTARTED_FROM_VERSION_ENV_VAR] || undefined;
+    this.restartedFromVersion =
+      process.env[RESTARTED_FROM_VERSION_ENV_VAR] || undefined;
   }
 
   /**
@@ -206,10 +219,16 @@ export default class DefaultUpgradeService implements UpgradeService {
    */
   public async refreshUpgradeCheckCache(): Promise<UpgradeCheckResult> {
     const result = await this.getUpgradeCheckResult();
-    if (this.#keyValueService && (result.status === "checked" || result.status === "unsupported")) {
+    if (
+      this.#keyValueService &&
+      (result.status === "checked" || result.status === "unsupported")
+    ) {
       const keyValueService = this.#keyValueService;
       await this.#safeKeyValueCall(() =>
-        keyValueService.set(UPGRADE_CHECK_CACHE_KEY, result as unknown as SettableValueNode),
+        keyValueService.set(
+          UPGRADE_CHECK_CACHE_KEY,
+          result as unknown as SettableValueNode,
+        ),
       );
     }
     return result;
@@ -219,16 +238,22 @@ export default class DefaultUpgradeService implements UpgradeService {
    * Return the result last persisted by {@link refreshUpgradeCheckCache}, without running a check.
    * Returns `undefined` if nothing has been persisted yet or no KeyValueService is available.
    */
-  public async getCachedUpgradeCheckResult(): Promise<UpgradeCheckResult | undefined> {
+  public async getCachedUpgradeCheckResult(): Promise<
+    UpgradeCheckResult | undefined
+  > {
     const keyValueService = this.#keyValueService;
     if (!keyValueService) {
       return undefined;
     }
-    const has = await this.#safeKeyValueCall(() => keyValueService.has(UPGRADE_CHECK_CACHE_KEY));
+    const has = await this.#safeKeyValueCall(() =>
+      keyValueService.has(UPGRADE_CHECK_CACHE_KEY),
+    );
     if (!has) {
       return undefined;
     }
-    const cached = await this.#safeKeyValueCall(() => keyValueService.get(UPGRADE_CHECK_CACHE_KEY));
+    const cached = await this.#safeKeyValueCall(() =>
+      keyValueService.get(UPGRADE_CHECK_CACHE_KEY),
+    );
     return cached as unknown as UpgradeCheckResult | undefined;
   }
 
@@ -238,7 +263,9 @@ export default class DefaultUpgradeService implements UpgradeService {
    * @return the executable path, or `undefined` if it cannot be resolved (e.g. for winget, or a
    * homebrew install whose `opt` link is missing).
    */
-  public resolveUpgradedExecutable(installMethod: InstallMethod): string | undefined {
+  public resolveUpgradedExecutable(
+    installMethod: InstallMethod,
+  ): string | undefined {
     switch (installMethod) {
       case InstallMethod.GITHUB_RELEASE:
       case InstallMethod.LINUX_SCRIPT:
@@ -298,7 +325,9 @@ export default class DefaultUpgradeService implements UpgradeService {
     return undefined;
   }
 
-  public async detectInstallMethod(os: SupportedOs): Promise<InstallMethod | undefined> {
+  public async detectInstallMethod(
+    os: SupportedOs,
+  ): Promise<InstallMethod | undefined> {
     // Cheap, no-spawn signals are checked first and always win over the cache below, so a fresh
     // install is picked up immediately rather than waiting on a stale cached method.
     // Each platform-specific branch also compares process.platform directly, so a compiled
@@ -361,7 +390,9 @@ export default class DefaultUpgradeService implements UpgradeService {
     try {
       return await op();
     } catch (error) {
-      logger.debug(() => `KeyValueService access failed, skipping cache: ${error}`);
+      logger.debug(
+        () => `KeyValueService access failed, skipping cache: ${error}`,
+      );
       return undefined;
     }
   }
@@ -371,7 +402,9 @@ export default class DefaultUpgradeService implements UpgradeService {
       return undefined;
     }
     const keyValueService = this.#keyValueService;
-    const has = await this.#safeKeyValueCall(() => keyValueService.has(INSTALL_METHOD_CACHE_KEY));
+    const has = await this.#safeKeyValueCall(() =>
+      keyValueService.has(INSTALL_METHOD_CACHE_KEY),
+    );
     if (!has) {
       return undefined;
     }
@@ -388,19 +421,25 @@ export default class DefaultUpgradeService implements UpgradeService {
     if (this.#keyValueService) {
       const keyValueService = this.#keyValueService;
       await this.#safeKeyValueCall(() =>
-        keyValueService.set(INSTALL_METHOD_CACHE_KEY, { method, checkedAt: Date.now() }),
+        keyValueService.set(INSTALL_METHOD_CACHE_KEY, {
+          method,
+          checkedAt: Date.now(),
+        }),
       );
     }
   }
 
-  public async checkForUpgrade(installMethodOverride?: InstallMethod): Promise<UpgradeCheckResult> {
+  public async checkForUpgrade(
+    installMethodOverride?: InstallMethod,
+  ): Promise<UpgradeCheckResult> {
     const os = this.detectOs();
     const arch = this.detectArch();
     if (!os || !arch || !this.#isPlatformSupported(os, arch)) {
       return { status: "unsupported" };
     }
 
-    const installMethod = installMethodOverride ?? (await this.detectInstallMethod(os));
+    const installMethod =
+      installMethodOverride ?? (await this.detectInstallMethod(os));
     if (!installMethod) {
       return { status: "unsupported" };
     }
@@ -433,7 +472,9 @@ export default class DefaultUpgradeService implements UpgradeService {
     };
   }
 
-  public async upgrade(installMethodOverride?: InstallMethod): Promise<UpgradeResult> {
+  public async upgrade(
+    installMethodOverride?: InstallMethod,
+  ): Promise<UpgradeResult> {
     // this process keeps running the old version after an upgrade, so a later check still sees the
     // update as available; installing it again would fail (e.g. winget has no applicable upgrade)
     if (this.#completedUpgrade) {
@@ -448,21 +489,36 @@ export default class DefaultUpgradeService implements UpgradeService {
       return {
         ok: false,
         oldVersion,
-        error: new Error("No upgrade location configured for the detected platform"),
+        error: new Error(
+          "No upgrade location configured for the detected platform",
+        ),
       };
     }
     if (checkResult.status === "failed") {
       return { ok: false, oldVersion, error: checkResult.error };
     }
     if (!this.#spawnService) {
-      return { ok: false, oldVersion, error: new Error("SpawnService is not available") };
+      return {
+        ok: false,
+        oldVersion,
+        error: new Error("SpawnService is not available"),
+      };
     }
-    if (checkResult.installMethod === InstallMethod.GITHUB_RELEASE && !this.#fetchService) {
-      return { ok: false, oldVersion, error: new Error("FetchService is not available") };
+    if (
+      checkResult.installMethod === InstallMethod.GITHUB_RELEASE &&
+      !this.#fetchService
+    ) {
+      return {
+        ok: false,
+        oldVersion,
+        error: new Error("FetchService is not available"),
+      };
     }
 
     if (this.#printerService) {
-      await this.#printerService.showSpinner(`Installing version ${checkResult.latestVersion}...`);
+      await this.#printerService.showSpinner(
+        `Installing version ${checkResult.latestVersion}...`,
+      );
     }
 
     try {
@@ -473,7 +529,11 @@ export default class DefaultUpgradeService implements UpgradeService {
       const printerService = this.#printerService;
       switch (checkResult.installMethod) {
         case InstallMethod.LINUX_SCRIPT:
-          await upgradeViaLinuxScript(spawnService, printerService, this.#config.linuxScript!);
+          await upgradeViaLinuxScript(
+            spawnService,
+            printerService,
+            this.#config.linuxScript!,
+          );
           break;
         case InstallMethod.HOMEBREW:
           await upgradeViaHomebrew(
@@ -484,7 +544,11 @@ export default class DefaultUpgradeService implements UpgradeService {
           );
           break;
         case InstallMethod.WINGET:
-          await upgradeViaWinget(spawnService, printerService, this.#config.winget!);
+          await upgradeViaWinget(
+            spawnService,
+            printerService,
+            this.#config.winget!,
+          );
           break;
         case InstallMethod.GITHUB_RELEASE:
           await upgradeViaGithubRelease(
@@ -498,7 +562,11 @@ export default class DefaultUpgradeService implements UpgradeService {
           );
           break;
       }
-      this.#completedUpgrade = { ok: true, oldVersion, newVersion: checkResult.latestVersion };
+      this.#completedUpgrade = {
+        ok: true,
+        oldVersion,
+        newVersion: checkResult.latestVersion,
+      };
       return this.#completedUpgrade;
     } catch (error) {
       return { ok: false, oldVersion, error: error as Error };
@@ -511,11 +579,15 @@ export default class DefaultUpgradeService implements UpgradeService {
     );
   }
 
-  async #getLatestVersion(installMethod: InstallMethod): Promise<VersionLookupResult> {
+  async #getLatestVersion(
+    installMethod: InstallMethod,
+  ): Promise<VersionLookupResult> {
     const cacheKey = `${LATEST_VERSION_CACHE_KEY_PREFIX}${installMethod}`;
     const keyValueService = this.#keyValueService;
     if (keyValueService) {
-      const has = await this.#safeKeyValueCall(() => keyValueService.has(cacheKey));
+      const has = await this.#safeKeyValueCall(() =>
+        keyValueService.has(cacheKey),
+      );
       if (has) {
         const cached = await this.#safeKeyValueCall(() =>
           keyValueService.get<CachedLatestVersion>(cacheKey),
@@ -529,19 +601,30 @@ export default class DefaultUpgradeService implements UpgradeService {
     const result = await this.#lookupLatestVersion(installMethod);
     if (result.ok && keyValueService) {
       await this.#safeKeyValueCall(() =>
-        keyValueService.set(cacheKey, { version: result.version, checkedAt: Date.now() }),
+        keyValueService.set(cacheKey, {
+          version: result.version,
+          checkedAt: Date.now(),
+        }),
       );
     }
     return result;
   }
 
-  async #lookupLatestVersion(installMethod: InstallMethod): Promise<VersionLookupResult> {
+  async #lookupLatestVersion(
+    installMethod: InstallMethod,
+  ): Promise<VersionLookupResult> {
     switch (installMethod) {
       case InstallMethod.GITHUB_RELEASE:
       case InstallMethod.LINUX_SCRIPT:
-        return getLatestGithubReleaseVersion(this.#fetchService, this.#config.githubRelease);
+        return getLatestGithubReleaseVersion(
+          this.#fetchService,
+          this.#config.githubRelease,
+        );
       case InstallMethod.HOMEBREW:
-        return getLatestHomebrewVersion(this.#fetchService, this.#config.homebrew);
+        return getLatestHomebrewVersion(
+          this.#fetchService,
+          this.#config.homebrew,
+        );
       case InstallMethod.WINGET:
         return getLatestWingetVersion(this.#spawnService, this.#config.winget);
     }

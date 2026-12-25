@@ -17,7 +17,10 @@ const MAX_REMAINING_MILLIS = 999 * 24 * 60 * 60 * 1000;
 export { ProgressStyle } from "@flowscripter/dynamic-cli-framework-api";
 import { ProgressStyle } from "@flowscripter/dynamic-cli-framework-api";
 
-const STYLE_CHARS: Record<ProgressStyle, { complete: string; remaining: string }> = {
+const STYLE_CHARS: Record<
+  ProgressStyle,
+  { complete: string; remaining: string }
+> = {
   [ProgressStyle.STROKE]: { complete: "=", remaining: "-" },
   [ProgressStyle.FILL]: { complete: "▰", remaining: "▱" },
 };
@@ -117,7 +120,8 @@ export default class Progress {
     bar.rate =
       bar.rate === undefined
         ? sampleRate
-        : sampleRate * RATE_SMOOTHING_FACTOR + bar.rate * (1 - RATE_SMOOTHING_FACTOR);
+        : sampleRate * RATE_SMOOTHING_FACTOR +
+          bar.rate * (1 - RATE_SMOOTHING_FACTOR);
     bar.sampleMillis = now;
     bar.sampleCurrent = current;
   }
@@ -304,7 +308,9 @@ export default class Progress {
     totalLength = Math.min(50, totalLength);
 
     barInfo.forEach((barInfo) => {
-      const completeLength = Math.floor((totalLength * barInfo.bar.current) / barInfo.bar.total);
+      const completeLength = Math.floor(
+        (totalLength * barInfo.bar.current) / barInfo.bar.total,
+      );
       const chars = STYLE_CHARS[this.#style];
       const complete = this.#styler.colorText(
         chars.complete.repeat(completeLength),

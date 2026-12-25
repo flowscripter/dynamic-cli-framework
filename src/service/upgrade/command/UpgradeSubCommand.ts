@@ -1,7 +1,10 @@
 import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { Option } from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
-import { type Values, ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  type Values,
+  ValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import {
   Icon,
   InstallMethod,
@@ -24,7 +27,10 @@ function installMethodsForPlatform(): InstallMethod[] {
   return [InstallMethod.GITHUB_RELEASE];
 }
 
-export type UpgradeMessageLines = (oldVersion: string, newVersion: string) => ReadonlyArray<string>;
+export type UpgradeMessageLines = (
+  oldVersion: string,
+  newVersion: string,
+) => ReadonlyArray<string>;
 
 export class UpgradeSubCommand implements SubCommand {
   readonly name = "upgrade";
@@ -51,15 +57,25 @@ export class UpgradeSubCommand implements SubCommand {
     this.#upgradeMessageLines = upgradeMessageLines;
   }
 
-  public async execute(context: Context, argumentValues: Values): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
-    const upgradeService = context.getServiceById(UPGRADE_SERVICE_ID) as UpgradeService;
+  public async execute(
+    context: Context,
+    argumentValues: Values,
+  ): Promise<void> {
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
+    const upgradeService = context.getServiceById(
+      UPGRADE_SERVICE_ID,
+    ) as UpgradeService;
     const cliName = context.cliConfig.name;
     const currentVersion = context.cliConfig.version;
 
-    const installMethod = argumentValues["install-method"] as InstallMethod | undefined;
+    const installMethod = argumentValues["install-method"] as
+      InstallMethod | undefined;
 
-    await printerService.showSpinner(`Looking for version newer than ${currentVersion}`);
+    await printerService.showSpinner(
+      `Looking for version newer than ${currentVersion}`,
+    );
 
     const checkResult =
       installMethod === undefined

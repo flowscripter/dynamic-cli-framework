@@ -13,7 +13,10 @@
  * @param specifier raw plugin specifier, e.g. `@scope/name`, `@scope/name@3.0.0` or
  *   `name@latest`.
  */
-export function parsePluginSpecifier(specifier: string): { pluginId: string; version?: string } {
+export function parsePluginSpecifier(specifier: string): {
+  pluginId: string;
+  version?: string;
+} {
   const isScoped = specifier.startsWith("@");
   const scopeEnd = isScoped ? specifier.indexOf("/") : -1;
   const searchFrom = isScoped && scopeEnd !== -1 ? scopeEnd + 1 : 0;

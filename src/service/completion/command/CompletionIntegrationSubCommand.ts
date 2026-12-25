@@ -3,10 +3,19 @@ import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { Option } from "@flowscripter/dynamic-cli-framework-api";
 import type { Positional } from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
-import { type Values, ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
-import { COMPLETION_SERVICE_ID, ShellType } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  type Values,
+  ValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
+import {
+  COMPLETION_SERVICE_ID,
+  ShellType,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { CompletionService } from "@flowscripter/dynamic-cli-framework-api";
-import { Icon, PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  Icon,
+  PRINTER_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
 
 export class CompletionIntegrationSubCommand implements SubCommand {
@@ -33,8 +42,12 @@ export class CompletionIntegrationSubCommand implements SubCommand {
   ];
 
   async execute(context: Context, argumentValues: Values): Promise<void> {
-    const completionService = context.getServiceById(COMPLETION_SERVICE_ID) as CompletionService;
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+    const completionService = context.getServiceById(
+      COMPLETION_SERVICE_ID,
+    ) as CompletionService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
 
     const shellType = argumentValues.shell as ShellType;
     const configPathArg = argumentValues["config-path"] as string | undefined;
@@ -47,7 +60,8 @@ export class CompletionIntegrationSubCommand implements SubCommand {
       );
     }
 
-    const configPath = configPathArg || completionService.getDefaultConfigPath(shellType);
+    const configPath =
+      configPathArg || completionService.getDefaultConfigPath(shellType);
     const cliName = context.cliConfig.name;
     const bootstrapScript = completionService.getBootstrapScript(
       shellType,

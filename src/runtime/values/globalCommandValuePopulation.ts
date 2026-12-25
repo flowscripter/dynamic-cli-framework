@@ -52,7 +52,10 @@ export default function populateGlobalCommandValue(
     if (argument.type === ValueTypeName.BOOLEAN) {
       const firstPotentialArgLower = firstPotentialArg!.toLowerCase();
 
-      if (firstPotentialArgLower !== "true" && firstPotentialArgLower !== "false") {
+      if (
+        firstPotentialArgLower !== "true" &&
+        firstPotentialArgLower !== "false"
+      ) {
         // ...instead, use the fact that the argument is present as the value true
         return {
           populatedArgumentValue: "true",
@@ -89,6 +92,9 @@ export default function populateGlobalCommandValue(
   return {
     populatedArgumentValue,
     unusedArgs,
-    ...(isSecret && potentialArgs.length > 0 && { secretArgumentNames: [globalCommand.name] }),
+    ...(isSecret &&
+      potentialArgs.length > 0 && {
+        secretArgumentNames: [globalCommand.name],
+      }),
   };
 }

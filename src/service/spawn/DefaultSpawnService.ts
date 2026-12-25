@@ -7,7 +7,10 @@ import type {
   SpawnResult,
   SpawnService,
 } from "@flowscripter/dynamic-cli-framework-api";
-import { PRINTER_SERVICE_ID, SHUTDOWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  PRINTER_SERVICE_ID,
+  SHUTDOWN_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import getLogger from "../../util/logger.ts";
 import { CLEANUP_SHUTDOWN_TASK_PRIORITY } from "../../runtime/lifecycle/priorities.ts";
 
@@ -46,14 +49,20 @@ export default class DefaultSpawnService implements SpawnService {
     proc: ReturnType<typeof Bun.spawn>,
     command: ReadonlyArray<string>,
   ): Promise<void> {
-    logger.debug(() => `Sending SIGTERM to spawned command '${command.join(" ")}'`);
+    logger.debug(
+      () => `Sending SIGTERM to spawned command '${command.join(" ")}'`,
+    );
     proc.kill("SIGTERM");
     const exitedInTime = await Promise.race([
       proc.exited.then(() => true),
-      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), SHUTDOWN_GRACE_PERIOD_MS)),
+      new Promise<boolean>((resolve) =>
+        setTimeout(() => resolve(false), SHUTDOWN_GRACE_PERIOD_MS),
+      ),
     ]);
     if (!exitedInTime) {
-      logger.debug(() => `Sending SIGKILL to spawned command '${command.join(" ")}'`);
+      logger.debug(
+        () => `Sending SIGKILL to spawned command '${command.join(" ")}'`,
+      );
       proc.kill("SIGKILL");
     }
   }
@@ -94,8 +103,12 @@ export default class DefaultSpawnService implements SpawnService {
     if (this.#context === undefined) {
       throw new Error("DefaultSpawnService.spawn() called before setContext()");
     }
-    const printerService = this.#context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
-    const shutdownService = this.#context.getServiceById(SHUTDOWN_SERVICE_ID) as ShutdownService;
+    const printerService = this.#context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
+    const shutdownService = this.#context.getServiceById(
+      SHUTDOWN_SERVICE_ID,
+    ) as ShutdownService;
     const mode = options.mode ?? "inherit";
     const longRunning = options.longRunning ?? true;
 
@@ -108,13 +121,28 @@ export default class DefaultSpawnService implements SpawnService {
     try {
       proc = Bun.spawn(resolveForPlatform(command), {
         cwd: options.cwd,
-        env: options.env === undefined ? undefined : { ...process.env, ...options.env },
+        env:
+          options.env === undefined
+            ? undefined
+            : { ...process.env, ...options.env },
         stdin: mode === "inherit" ? "inherit" : "ignore",
-        stdout: mode === "wrapped" ? "pipe" : mode === "ignore" ? "ignore" : "inherit",
-        stderr: mode === "wrapped" ? "pipe" : mode === "ignore" ? "ignore" : "inherit",
+        stdout:
+          mode === "wrapped"
+            ? "pipe"
+            : mode === "ignore"
+              ? "ignore"
+              : "inherit",
+        stderr:
+          mode === "wrapped"
+            ? "pipe"
+            : mode === "ignore"
+              ? "ignore"
+              : "inherit",
       });
     } catch (error) {
-      logger.debug(() => `Failed to launch command '${command.join(" ")}': ${error}`);
+      logger.debug(
+        () => `Failed to launch command '${command.join(" ")}': ${error}`,
+      );
       return { ok: false, error: error as Error };
     }
 
@@ -152,7 +180,9 @@ export default class DefaultSpawnService implements SpawnService {
         const exitCode = await proc.exited;
         await Promise.all([pipeStdout, pipeStderr]);
         settled = true;
-        return exitCode === 0 ? { ok: true, exitCode } : { ok: false, exitCode };
+        return exitCode === 0
+          ? { ok: true, exitCode }
+          : { ok: false, exitCode };
       }
 
       let timeoutHandle: ReturnType<typeof setTimeout>;
@@ -165,7 +195,10 @@ export default class DefaultSpawnService implements SpawnService {
       clearTimeout(timeoutHandle!);
 
       if (timedOut) {
-        logger.debug(() => `Command '${command.join(" ")}' timed out after ${options.timeoutMs}ms`);
+        logger.debug(
+          () =>
+            `Command '${command.join(" ")}' timed out after ${options.timeoutMs}ms`,
+        );
         await this.#terminate(proc, command);
         await Promise.all([pipeStdout, pipeStderr]);
         settled = true;

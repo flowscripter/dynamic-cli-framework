@@ -1,6 +1,9 @@
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import LogLevelCommand from "./command/LogLevelCommand.ts";
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
 import { PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import ThemeCommand from "./command/ThemeCommand.ts";
@@ -18,7 +21,8 @@ export default class PrinterServiceProvider implements ServiceProvider {
   readonly serviceId: string = PRINTER_SERVICE_ID;
   readonly servicePriority: number;
   readonly printerService: PrinterService;
-  readonly detectDarkBackground: (() => Promise<boolean | undefined>) | undefined;
+  readonly detectDarkBackground:
+    (() => Promise<boolean | undefined>) | undefined;
 
   /**
    * Create an instance of the service provider with the specified details.
@@ -50,7 +54,9 @@ export default class PrinterServiceProvider implements ServiceProvider {
   }
 
   initService(context: Context): Promise<void> {
-    const shutdownService = context.getServiceById(SHUTDOWN_SERVICE_ID) as ShutdownService;
+    const shutdownService = context.getServiceById(
+      SHUTDOWN_SERVICE_ID,
+    ) as ShutdownService;
     shutdownService.registerTask({
       id: PRINTER_SERVICE_ID,
       priority: CLEANUP_SHUTDOWN_TASK_PRIORITY,

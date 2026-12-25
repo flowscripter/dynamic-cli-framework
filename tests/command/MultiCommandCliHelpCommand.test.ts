@@ -5,7 +5,10 @@ import {
   getGlobalModifierCommand,
   getSubCommandWithOption,
 } from "../fixtures/Command.ts";
-import { expectStringIncludes, expectStringNotIncludes } from "../fixtures/util.ts";
+import {
+  expectStringIncludes,
+  expectStringNotIncludes,
+} from "../fixtures/util.ts";
 import { getContext } from "../fixtures/Context.ts";
 import {
   MultiCommandCliHelpGlobalCommand,
@@ -50,7 +53,9 @@ describe("MultiCommandCliHelpCommand tests", () => {
   test("subclass can override the generic help section builder", async () => {
     const streamString = new StreamString();
     const context = getContext(streamString);
-    const commandRegistry = getCommandRegistry([getSubCommandWithOption("command_a")]);
+    const commandRegistry = getCommandRegistry([
+      getSubCommandWithOption("command_a"),
+    ]);
     const help = new PrefixedHelpSubCommand(true, commandRegistry);
 
     commandRegistry.addCommand(help);
@@ -154,8 +159,14 @@ describe("MultiCommandCliHelpCommand tests", () => {
     commandRegistry.addCommand(help);
 
     await help.execute(context, { command: "command_b" });
-    expectStringIncludes(streamString.getString(), "Possible matches: command_a");
-    expectStringIncludes(streamString.getString(), "Unknown command: command_b");
+    expectStringIncludes(
+      streamString.getString(),
+      "Possible matches: command_a",
+    );
+    expectStringIncludes(
+      streamString.getString(),
+      "Unknown command: command_b",
+    );
     expectStringIncludes(streamString.getString(), "Usage");
   });
 
@@ -418,7 +429,10 @@ describe("MultiCommandCliHelpCommand tests", () => {
     commandRegistry.addCommand(help);
 
     await help.execute(context);
-    expectStringIncludes(streamString.getString(), "[<global_option> [<value>]]...");
+    expectStringIncludes(
+      streamString.getString(),
+      "[<global_option> [<value>]]...",
+    );
   });
 
   test("Ensure multi-command CLI usage syntax is rendered correctly: do not render global_option multiplicity if only one defined", async () => {
@@ -433,7 +447,10 @@ describe("MultiCommandCliHelpCommand tests", () => {
     commandRegistry.addCommand(help);
 
     await help.execute(context);
-    expectStringIncludes(streamString.getString(), "[<global_option>] <global_command>");
+    expectStringIncludes(
+      streamString.getString(),
+      "[<global_option>] <global_command>",
+    );
   });
 
   test("Ensure multi-command CLI usage syntax is rendered correctly: do not render global_option arg if none defined", async () => {
@@ -449,7 +466,10 @@ describe("MultiCommandCliHelpCommand tests", () => {
     commandRegistry.addCommand(help);
 
     await help.execute(context);
-    expectStringIncludes(streamString.getString(), "[<global_option>]... <global_command>");
+    expectStringIncludes(
+      streamString.getString(),
+      "[<global_option>]... <global_command>",
+    );
   });
 
   test("Ensure multi-command CLI usage syntax is rendered correctly: do not render global_option arg as optional if none are optional and have no default or not boolean", async () => {
@@ -481,7 +501,10 @@ describe("MultiCommandCliHelpCommand tests", () => {
     commandRegistry.addCommand(help);
 
     await help.execute(context);
-    expectStringIncludes(streamString.getString(), "[<global_option> [<value>]]");
+    expectStringIncludes(
+      streamString.getString(),
+      "[<global_option> [<value>]]",
+    );
   });
 
   test("Ensure multi-command CLI usage syntax is rendered correctly: do not render command if none defined (e.g. default command is configured)", async () => {
@@ -502,19 +525,26 @@ describe("MultiCommandCliHelpCommand tests", () => {
   test("Ensure multi-command CLI usage syntax is rendered correctly: render command and global command", async () => {
     const streamString = new StreamString();
     const context = getContext(streamString);
-    const commandRegistry = getCommandRegistry([getSubCommandWithOption("command_a")]);
+    const commandRegistry = getCommandRegistry([
+      getSubCommandWithOption("command_a"),
+    ]);
     const help = new MultiCommandCliHelpGlobalCommand(true, commandRegistry);
 
     commandRegistry.addCommand(help);
 
     await help.execute(context);
-    expectStringIncludes(streamString.getString(), "<global_command>|<command>");
+    expectStringIncludes(
+      streamString.getString(),
+      "<global_command>|<command>",
+    );
   });
 
   test("Ensure multi-command CLI usage syntax is rendered correctly: do not render arg if none defined", async () => {
     const streamString = new StreamString();
     const context = getContext(streamString);
-    const commandRegistry = getCommandRegistry([getSubCommandWithOption("command_a")]);
+    const commandRegistry = getCommandRegistry([
+      getSubCommandWithOption("command_a"),
+    ]);
     const help = new MultiCommandCliHelpGlobalCommand(true, commandRegistry);
 
     commandRegistry.addCommand(help);
@@ -526,7 +556,9 @@ describe("MultiCommandCliHelpCommand tests", () => {
   test("Ensure multi-command CLI usage syntax is rendered correctly: render arg if at least one defined", async () => {
     const streamString = new StreamString();
     const context = getContext(streamString);
-    const commandRegistry = getCommandRegistry([getSubCommandWithOption("command_a", true, true)]);
+    const commandRegistry = getCommandRegistry([
+      getSubCommandWithOption("command_a", true, true),
+    ]);
     const help = new MultiCommandCliHelpGlobalCommand(true, commandRegistry);
 
     commandRegistry.addCommand(help);
@@ -562,7 +594,10 @@ describe("MultiCommandCliHelpCommand tests", () => {
     commandRegistry.addCommand(help);
 
     await help.execute(context);
-    expectStringIncludes(streamString.getString(), "<command> [<arg> <value>]...");
+    expectStringIncludes(
+      streamString.getString(),
+      "<command> [<arg> <value>]...",
+    );
   });
 
   test("Ensure multi-command CLI usage syntax is rendered correctly: do not render arg value in [] if none are optional and have no default or not boolean", async () => {
@@ -575,7 +610,10 @@ describe("MultiCommandCliHelpCommand tests", () => {
     const help = new MultiCommandCliHelpGlobalCommand(true, commandRegistry);
 
     await help.execute(context);
-    expectStringIncludes(streamString.getString(), "<command> <<arg> <value>>...");
+    expectStringIncludes(
+      streamString.getString(),
+      "<command> <<arg> <value>>...",
+    );
   });
 
   test("Ensure multi-command CLI usage syntax is rendered correctly: multiple global and sub commands", async () => {
@@ -592,7 +630,10 @@ describe("MultiCommandCliHelpCommand tests", () => {
     commandRegistry.addCommand(help);
 
     await help.execute(context);
-    expectStringIncludes(streamString.getString(), "<global_command>|<command> [<arg> <value>]");
+    expectStringIncludes(
+      streamString.getString(),
+      "<global_command>|<command> [<arg> <value>]",
+    );
   });
 
   test("Ensure multi-command CLI usage syntax is rendered correctly: multiple global and sub commands with multiple args and optional values", async () => {
@@ -601,7 +642,13 @@ describe("MultiCommandCliHelpCommand tests", () => {
     const commandRegistry = getCommandRegistry([
       getGlobalCommand("global1", true, true),
       getGlobalCommand("global2", true),
-      getSubCommandWithOption("command_a", true, true, true, ValueTypeName.BOOLEAN),
+      getSubCommandWithOption(
+        "command_a",
+        true,
+        true,
+        true,
+        ValueTypeName.BOOLEAN,
+      ),
       getSubCommandWithOption("command_b", true),
     ]);
     const help = new MultiCommandCliHelpGlobalCommand(true, commandRegistry);
@@ -629,7 +676,11 @@ describe("MultiCommandCliHelpCommand tests", () => {
           discriminator: "kind",
           isOptional: true,
           properties: [
-            { name: "kind", type: ValueTypeName.STRING, allowableValues: ["circle", "rectangle"] },
+            {
+              name: "kind",
+              type: ValueTypeName.STRING,
+              allowableValues: ["circle", "rectangle"],
+            },
             { name: "circle", type: ValueTypeName.NUMBER, isOptional: true },
             {
               name: "rectangle",

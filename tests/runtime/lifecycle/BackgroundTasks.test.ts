@@ -16,7 +16,8 @@ function controllable() {
   return { promise, resolve, reject };
 }
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 // the debug flag is read when the logger module loads, so debug output is checked in a subprocess
 async function runDebugScript(body: string): Promise<string> {
@@ -135,7 +136,10 @@ describe("BackgroundTasks tests", () => {
       awaitBackgroundTasks(60000);
     `;
     const start = performance.now();
-    const proc = Bun.spawn([process.execPath, "-e", script], { stdout: "pipe", stderr: "pipe" });
+    const proc = Bun.spawn([process.execPath, "-e", script], {
+      stdout: "pipe",
+      stderr: "pipe",
+    });
     await proc.exited;
     expect(performance.now() - start).toBeLessThan(20_000);
   });
@@ -148,10 +152,14 @@ describe("BackgroundTasks tests", () => {
       await awaitBackgroundTasks(200);
     `);
 
-    expect(output).toContain("Background startup task 'task/completes' started");
+    expect(output).toContain(
+      "Background startup task 'task/completes' started",
+    );
     expect(output).toContain("Background startup task 'task/fails' started");
     expect(output).toContain("Background startup task 'task/hangs' started");
-    expect(output).toMatch(/Waiting up to 200ms for 3 in-flight background startup task\(s\)/);
+    expect(output).toMatch(
+      /Waiting up to 200ms for 3 in-flight background startup task\(s\)/,
+    );
     expect(output).toMatch(/'task\/completes' still in flight after \d+ms/);
     expect(output).toMatch(/'task\/completes' completed in \d+ms/);
     expect(output).toMatch(/'task\/fails' failed after \d+ms: Error: kaboom/);

@@ -2,7 +2,10 @@ import { describe, expect, test } from "bun:test";
 import NoPromptCommand from "../../../../src/service/prompter/command/NoPromptCommand.ts";
 import DefaultContext from "../../../../src/runtime/DefaultContext.ts";
 import { getCLIConfig } from "../../../fixtures/CLIConfig.ts";
-import { PROMPTER_SERVICE_ID, ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  PROMPTER_SERVICE_ID,
+  ValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { PrompterService } from "@flowscripter/dynamic-cli-framework-api";
 
 function getMockPrompterService(): PrompterService {

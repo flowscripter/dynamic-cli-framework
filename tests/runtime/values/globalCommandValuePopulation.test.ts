@@ -3,7 +3,10 @@ import type { GlobalCommandValuePopulationResult } from "../../../src/runtime/va
 import populateGlobalCommandValue from "../../../src/runtime/values/globalCommandValuePopulation.ts";
 import { InvalidArgumentReason } from "@flowscripter/dynamic-cli-framework-api";
 import type { GlobalCommand } from "@flowscripter/dynamic-cli-framework-api";
-import { type SingleValueType, ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  type SingleValueType,
+  ValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 
 function expectExtractResult(
   result: GlobalCommandValuePopulationResult,
@@ -272,7 +275,11 @@ describe("globalCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    const result = populateGlobalCommandValue(command, ["bar", "--goo", "gar"], undefined);
+    const result = populateGlobalCommandValue(
+      command,
+      ["bar", "--goo", "gar"],
+      undefined,
+    );
     expectExtractResult(result, "bar", ["--goo", "gar"]);
     expect(result.invalidArgument).toBeUndefined();
   });
@@ -286,7 +293,11 @@ describe("globalCommandValuePopulation tests", () => {
       execute: async (): Promise<void> => {},
     };
 
-    const result = populateGlobalCommandValue(command, ["bar", "goo"], undefined);
+    const result = populateGlobalCommandValue(
+      command,
+      ["bar", "goo"],
+      undefined,
+    );
     expectExtractResult(result, "bar", ["goo"]);
     expect(result.invalidArgument).toBeUndefined();
   });

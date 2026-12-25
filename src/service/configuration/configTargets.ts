@@ -51,11 +51,19 @@ export interface ConfigTarget {
 /**
  * Collect all commands in the registry with `enableConfiguration` set, except the `config` modifier.
  */
-export function getConfigTargets(registry: CommandRegistry): Map<string, ConfigTarget> {
+export function getConfigTargets(
+  registry: CommandRegistry,
+): Map<string, ConfigTarget> {
   const targets = new Map<string, ConfigTarget>();
-  const globals = [...registry.getGlobalCommands(), ...registry.getGlobalModifierCommands()];
+  const globals = [
+    ...registry.getGlobalCommands(),
+    ...registry.getGlobalModifierCommands(),
+  ];
   for (const command of globals) {
-    if (command.enableConfiguration !== true || command.argument === undefined) {
+    if (
+      command.enableConfiguration !== true ||
+      command.argument === undefined
+    ) {
       continue;
     }
     if (isGlobalModifierCommand(command) && command.name === "config") {
@@ -70,12 +78,24 @@ export function getConfigTargets(registry: CommandRegistry): Map<string, ConfigT
   }
   for (const command of registry.getSubCommands()) {
     if (command.enableConfiguration === true) {
-      targets.set(command.name, { key: command.name, command, options: command.options });
+      targets.set(command.name, {
+        key: command.name,
+        command,
+        options: command.options,
+      });
     }
   }
-  for (const [key, { groupCommand, command }] of registry.getGroupAndMemberCommandsByJoinedName()) {
+  for (const [
+    key,
+    { groupCommand, command },
+  ] of registry.getGroupAndMemberCommandsByJoinedName()) {
     if (command.enableConfiguration === true) {
-      targets.set(key, { key, command, group: groupCommand, options: command.options });
+      targets.set(key, {
+        key,
+        command,
+        group: groupCommand,
+        options: command.options,
+      });
     }
   }
   return targets;
@@ -101,7 +121,9 @@ export function parseOptionPath(path: string): Array<PathStep> | string {
       return `invalid option path '${path}'`;
     }
     steps.push(
-      match[2] === undefined ? { name: match[1]! } : { name: match[1]!, index: Number(match[2]) },
+      match[2] === undefined
+        ? { name: match[1]! }
+        : { name: match[1]!, index: Number(match[2]) },
     );
   }
   return steps;
@@ -115,7 +137,10 @@ export interface ResolvedPath {
 /**
  * Walk the steps through the target's options returning the option the path refers to.
  */
-export function resolveOptionPath(target: ConfigTarget, path: string): ResolvedPath | string {
+export function resolveOptionPath(
+  target: ConfigTarget,
+  path: string,
+): ResolvedPath | string {
   const steps = parseOptionPath(path);
   if (typeof steps === "string") {
     return steps;
@@ -199,7 +224,10 @@ export function setAtPath(
         container[step.name] = value;
         return;
       }
-      if (typeof container[step.name] !== "object" || container[step.name] === null) {
+      if (
+        typeof container[step.name] !== "object" ||
+        container[step.name] === null
+      ) {
         container[step.name] = {};
       }
       container = container[step.name] as Record<string, Node>;
@@ -228,13 +256,18 @@ export function setAtPath(
 /**
  * Remove the value at the path and any parent objects left empty. Returns false if there was no value.
  */
-export function removeAtPath(root: Record<string, Node>, steps: ReadonlyArray<PathStep>): boolean {
+export function removeAtPath(
+  root: Record<string, Node>,
+  steps: ReadonlyArray<PathStep>,
+): boolean {
   if (getAtPath(root, steps) === undefined) {
     return false;
   }
   const last = steps[steps.length - 1]!;
   if (last.index !== undefined) {
-    throw new Error("unsetting an array element is not supported: unset the whole option instead");
+    throw new Error(
+      "unsetting an array element is not supported: unset the whole option instead",
+    );
   }
   const parents: Array<Record<string, Node>> = [root];
   let container = root;
@@ -242,7 +275,10 @@ export function removeAtPath(root: Record<string, Node>, steps: ReadonlyArray<Pa
     container =
       step.index === undefined
         ? (container[step.name] as Record<string, Node>)
-        : ((container[step.name] as Array<Node>)[step.index] as Record<string, Node>);
+        : ((container[step.name] as Array<Node>)[step.index] as Record<
+            string,
+            Node
+          >);
     parents.push(container);
   }
   delete container[last.name];
@@ -330,7 +366,12 @@ export function prepareChange(
     } catch (err) {
       return `invalid JSON value for '${path}': ${(err as Error).message}`;
     }
-    value = validateOptionValue(asOptional(leaf), value as never, invalid, deferred);
+    value = validateOptionValue(
+      asOptional(leaf),
+      value as never,
+      invalid,
+      deferred,
+    );
   } else {
     value = validateOptionValue(
       { ...asOptional(leaf), isArray: false } as Option,
@@ -405,7 +446,9 @@ function maskSentinels(value: Node): Node {
     return value.map(maskSentinels);
   }
   if (typeof value === "object" && value !== null) {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, maskSentinels(v)]));
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, maskSentinels(v)]),
+    );
   }
   return value;
 }
@@ -426,7 +469,10 @@ function maskOption(option: Option | ComplexOption, value: Node): Node {
   return value;
 }
 
-function maskOptions(options: ReadonlyArray<Option | ComplexOption>, value: Node): Node {
+function maskOptions(
+  options: ReadonlyArray<Option | ComplexOption>,
+  value: Node,
+): Node {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return value;
   }
@@ -441,7 +487,10 @@ function maskOptions(options: ReadonlyArray<Option | ComplexOption>, value: Node
 /**
  * Copy of a stored default value with SECRET typed values and any secret sentinels masked.
  */
-export function maskDefault(target: ConfigTarget | undefined, value: Node): Node {
+export function maskDefault(
+  target: ConfigTarget | undefined,
+  value: Node,
+): Node {
   let masked = value;
   if (target?.argument !== undefined) {
     if (target.argument.type === ValueTypeName.SECRET && value !== undefined) {
@@ -469,7 +518,10 @@ export function isOverriddenByEnvVar(
   }
   if (target.argument !== undefined) {
     return (
-      getGlobalCommandValueFromEnvVars(cliConfig, target.command as GlobalCommand) !== undefined
+      getGlobalCommandValueFromEnvVars(
+        cliConfig,
+        target.command as GlobalCommand,
+      ) !== undefined
     );
   }
   const values = getSubCommandValuesFromEnvVars(

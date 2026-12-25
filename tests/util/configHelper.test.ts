@@ -21,19 +21,31 @@ describe("configHelper tests", () => {
     let command = getGlobalCommand("blah", true);
 
     expect(
-      getGlobalCommandArgumentConfigurationKey(getCLIConfig(), command, command.argument!),
+      getGlobalCommandArgumentConfigurationKey(
+        getCLIConfig(),
+        command,
+        command.argument!,
+      ),
     ).toBeUndefined();
 
     command = getGlobalCommand("blah", true, false, true);
 
     expect(
-      getGlobalCommandArgumentConfigurationKey(getCLIConfig(), command, command.argument!),
+      getGlobalCommandArgumentConfigurationKey(
+        getCLIConfig(),
+        command,
+        command.argument!,
+      ),
     ).toEqual("FOO_BLAH");
 
     command = getGlobalCommand("blah", true, false, true, "FOO_BAR");
 
     expect(
-      getGlobalCommandArgumentConfigurationKey(getCLIConfig(), command, command.argument!),
+      getGlobalCommandArgumentConfigurationKey(
+        getCLIConfig(),
+        command,
+        command.argument!,
+      ),
     ).toBe("FOO_BAR");
   });
 
@@ -41,19 +53,37 @@ describe("configHelper tests", () => {
     let command = getSubCommandWithPositional("blah", true, true);
 
     expect(
-      getSubCommandArgumentConfigurationKey(getCLIConfig(), command, [command.positionals![0]!]),
+      getSubCommandArgumentConfigurationKey(getCLIConfig(), command, [
+        command.positionals![0]!,
+      ]),
     ).toBeUndefined();
 
-    command = getSubCommandWithPositional("blah", true, false, ValueTypeName.BOOLEAN, true);
+    command = getSubCommandWithPositional(
+      "blah",
+      true,
+      false,
+      ValueTypeName.BOOLEAN,
+      true,
+    );
 
     expect(
-      getSubCommandArgumentConfigurationKey(getCLIConfig(), command, [command.positionals![0]!]),
+      getSubCommandArgumentConfigurationKey(getCLIConfig(), command, [
+        command.positionals![0]!,
+      ]),
     ).toEqual("FOO_BLAH_FOO");
 
-    command = getSubCommandWithPositional("blah", true, true, ValueTypeName.BOOLEAN, true);
+    command = getSubCommandWithPositional(
+      "blah",
+      true,
+      true,
+      ValueTypeName.BOOLEAN,
+      true,
+    );
 
     expect(
-      getSubCommandArgumentConfigurationKey(getCLIConfig(), command, [command.positionals![0]!]),
+      getSubCommandArgumentConfigurationKey(getCLIConfig(), command, [
+        command.positionals![0]!,
+      ]),
     ).toEqual("FOO_BLAH_FOO[_<index>]");
 
     command = getSubCommandWithPositional(
@@ -66,7 +96,9 @@ describe("configHelper tests", () => {
     );
 
     expect(
-      getSubCommandArgumentConfigurationKey(getCLIConfig(), command, [command.positionals![0]!]),
+      getSubCommandArgumentConfigurationKey(getCLIConfig(), command, [
+        command.positionals![0]!,
+      ]),
     ).toEqual("FOO_BAR[_<index>]");
   });
 
@@ -211,8 +243,8 @@ describe("configHelper tests", () => {
         getGroupCommand("a", [command]),
       ),
     ).toEqual("FOO_A_LIST_FOO");
-    expect(getSubCommandArgumentConfigurationKey(getCLIConfig(), command, [option])).toEqual(
-      "FOO_LIST_FOO",
-    );
+    expect(
+      getSubCommandArgumentConfigurationKey(getCLIConfig(), command, [option]),
+    ).toEqual("FOO_LIST_FOO");
   });
 });

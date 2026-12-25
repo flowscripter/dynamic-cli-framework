@@ -1,5 +1,8 @@
 import type { GlobalCommandArgument } from "@flowscripter/dynamic-cli-framework-api";
-import { type SingleValueType, ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  type SingleValueType,
+  ValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { GlobalModifierCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
@@ -26,8 +29,13 @@ export default class LogLevelCommand implements GlobalModifierCommand {
     this.executePriority = executePriority;
   }
 
-  public execute(context: Context, argumentValue: SingleValueType): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+  public execute(
+    context: Context,
+    argumentValue: SingleValueType,
+  ): Promise<void> {
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
     const logLevel = argumentValue as string;
 
     switch (logLevel.toUpperCase()) {

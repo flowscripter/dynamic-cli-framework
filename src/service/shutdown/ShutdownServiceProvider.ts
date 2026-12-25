@@ -1,8 +1,14 @@
 import process from "node:process";
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultShutdownService from "./DefaultShutdownService.ts";
 import type { ShutdownService } from "@flowscripter/dynamic-cli-framework-api";
-import { RunState, SHUTDOWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  RunState,
+  SHUTDOWN_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import getLogger from "../../util/logger.ts";
 import type { CLIConfig } from "@flowscripter/dynamic-cli-framework-api";
@@ -16,7 +22,9 @@ export default class ShutdownServiceProvider implements ServiceProvider {
   static #shutdownInProgress = false;
 
   public constructor(readonly servicePriority: number) {
-    this.#shutdownService = new DefaultShutdownService(ShutdownServiceProvider.onInterrupt);
+    this.#shutdownService = new DefaultShutdownService(
+      ShutdownServiceProvider.onInterrupt,
+    );
     process.on("beforeExit", ShutdownServiceProvider.shutdown);
     process.on("SIGINT", ShutdownServiceProvider.onInterrupt);
     process.on("SIGTERM", ShutdownServiceProvider.onTerminate);

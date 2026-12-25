@@ -91,7 +91,9 @@ describe("DefaultFetchService tests", () => {
     const { shutdownService } = getFakeShutdownService();
     service.setContext(getContext(shutdownService));
 
-    const response = await service.fetch(`${baseUrl}/echo-method`, { method: "POST" });
+    const response = await service.fetch(`${baseUrl}/echo-method`, {
+      method: "POST",
+    });
 
     expect(await response.text()).toEqual("POST");
   });
@@ -101,7 +103,9 @@ describe("DefaultFetchService tests", () => {
     const { shutdownService } = getFakeShutdownService();
     service.setContext(getContext(shutdownService));
 
-    await expect(service.fetch(`${baseUrl}/slow`, { timeoutMs: 50 })).rejects.toMatchObject({
+    await expect(
+      service.fetch(`${baseUrl}/slow`, { timeoutMs: 50 }),
+    ).rejects.toMatchObject({
       name: "TimeoutError",
     });
   });

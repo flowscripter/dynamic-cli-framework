@@ -7,7 +7,10 @@ import {
   getSubCommandWithComplexOptions,
 } from "../../fixtures/Command.ts";
 import type { ComplexOption } from "@flowscripter/dynamic-cli-framework-api";
-import { ValueTypeName, ComplexValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  ValueTypeName,
+  ComplexValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { Option } from "@flowscripter/dynamic-cli-framework-api";
 import type { Positional } from "@flowscripter/dynamic-cli-framework-api";
 import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
@@ -43,7 +46,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
 
     command = getSubCommand(
       "command",
@@ -61,7 +66,9 @@ describe("CommandValidator tests", () => {
       ],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
     command = getSubCommand(
       "command",
       [],
@@ -77,7 +84,9 @@ describe("CommandValidator tests", () => {
       ],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation fails due to duplicate argument names or short aliases", () => {
@@ -97,7 +106,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
     command = getSubCommand(
       "command",
       [
@@ -115,7 +126,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation fails due to boolean argument type not supporting allowable values", () => {
@@ -131,7 +144,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation fails due to boolean argument type not supporting case sensitivity", () => {
@@ -147,7 +162,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation fails due to number argument type not supporting case insensitivity", () => {
@@ -163,7 +180,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation fails due to string argument type not supporting value range", () => {
@@ -179,7 +198,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation fails due to number argument type not supporting value range and allowable values", () => {
@@ -196,7 +217,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test(
@@ -216,7 +239,9 @@ describe("CommandValidator tests", () => {
         [],
       );
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
     },
   );
 
@@ -237,7 +262,9 @@ describe("CommandValidator tests", () => {
         [],
       );
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
     },
   );
 
@@ -279,7 +306,9 @@ describe("CommandValidator tests", () => {
         [],
       );
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
     },
   );
 
@@ -299,7 +328,9 @@ describe("CommandValidator tests", () => {
         [],
       );
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
     },
   );
 
@@ -320,7 +351,9 @@ describe("CommandValidator tests", () => {
         [],
       );
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
     },
   );
 
@@ -336,7 +369,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation fails due to invalid command short alias", () => {
@@ -352,7 +387,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation fails due to non-last positional being varargs", () => {
@@ -372,7 +409,9 @@ describe("CommandValidator tests", () => {
       ],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
     command = getSubCommand(
       "command",
       [],
@@ -389,7 +428,9 @@ describe("CommandValidator tests", () => {
       ],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation fails due to more than one positional being varargs", () => {
@@ -410,7 +451,9 @@ describe("CommandValidator tests", () => {
       ],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
     command = getSubCommand(
       "command",
       [],
@@ -428,7 +471,9 @@ describe("CommandValidator tests", () => {
       ],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
     command = getSubCommand(
       "command",
       [],
@@ -446,7 +491,9 @@ describe("CommandValidator tests", () => {
       ],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
     command = getSubCommand(
       "command",
       [],
@@ -464,7 +511,9 @@ describe("CommandValidator tests", () => {
       ],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation succeeds", () => {
@@ -508,7 +557,8 @@ describe("CommandValidator tests", () => {
                 {
                   name: "field",
                   type: ValueTypeName.STRING,
-                  validate: (value) => (value === "bad" ? "no bad values" : undefined),
+                  validate: (value) =>
+                    value === "bad" ? "no bad values" : undefined,
                 },
               ],
             },
@@ -518,7 +568,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow(
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow(
       "Illegal default value for option: 'opt' => 'bad' (custom validation: no bad values)",
     );
   });
@@ -533,7 +585,9 @@ describe("CommandValidator tests", () => {
         allowableValues: ["goo"],
       });
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
     },
   );
 
@@ -546,7 +600,9 @@ describe("CommandValidator tests", () => {
         defaultValue: "bar",
       });
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
     },
   );
 
@@ -560,7 +616,9 @@ describe("CommandValidator tests", () => {
         type: ValueTypeName.STRING,
       });
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
     },
   );
 
@@ -569,7 +627,9 @@ describe("CommandValidator tests", () => {
       type: ValueTypeName.STRING,
     });
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("GlobalCommand validation fails due to invalid command short alias", () => {
@@ -577,7 +637,9 @@ describe("CommandValidator tests", () => {
       type: ValueTypeName.STRING,
     });
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("GlobalCommand validation succeeds with global argument", () => {
@@ -597,9 +659,13 @@ describe("CommandValidator tests", () => {
   });
 
   test("GrouoCommand validation fails due to name and member duplicate names", () => {
-    const command = getGroupCommand("command", [getSubCommand("command", [], [])]);
+    const command = getGroupCommand("command", [
+      getSubCommand("command", [], []),
+    ]);
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("GrouoCommand validation fails due to duplicate member command names", () => {
@@ -608,13 +674,19 @@ describe("CommandValidator tests", () => {
       getSubCommand("command", [], []),
     ]);
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("GrouoCommand validation fails due to invalid command name", () => {
-    const command = getGroupCommand("-group", [getSubCommand("command", [], [])]);
+    const command = getGroupCommand("-group", [
+      getSubCommand("command", [], []),
+    ]);
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("GroupCommand validation succeeds", () => {
@@ -646,7 +718,9 @@ describe("CommandValidator tests", () => {
   });
 
   test("SubCommand validation succeeds", () => {
-    new CommandValidator(getCLIConfig()).validate(getSubCommandWithComplexOptions(true));
+    new CommandValidator(getCLIConfig()).validate(
+      getSubCommandWithComplexOptions(true),
+    );
   });
 
   test("SubCommand validation fails due to nested duplicate property paths", () => {
@@ -699,7 +773,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test("SubCommand validation fails due to duplicate argument names or short aliases in sibling nested properties", () => {
@@ -749,7 +825,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
   });
 
   test(
@@ -786,7 +864,9 @@ describe("CommandValidator tests", () => {
         [],
       );
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
 
       command = getSubCommand(
         "command",
@@ -854,7 +934,9 @@ describe("CommandValidator tests", () => {
         [],
       );
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
     },
   );
 
@@ -891,7 +973,9 @@ describe("CommandValidator tests", () => {
         [],
       );
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
     },
   );
 
@@ -928,7 +1012,9 @@ describe("CommandValidator tests", () => {
         [],
       );
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
 
       command = getSubCommand(
         "command",
@@ -961,7 +1047,9 @@ describe("CommandValidator tests", () => {
         [],
       );
 
-      expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+      expect(() =>
+        new CommandValidator(getCLIConfig()).validate(command),
+      ).toThrow();
 
       command = getSubCommand(
         "command",
@@ -1023,7 +1111,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
     command = getSubCommand(
       "command",
       [
@@ -1077,7 +1167,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrow();
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrow();
 
     command = getSubCommand(
       "command",
@@ -1120,7 +1212,9 @@ describe("CommandValidator tests", () => {
       [],
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrowError(
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrowError(
       "Command: 'command' enableConfiguration is false, but an argument defines a configurationKey: 'FOO_BAR'",
     );
 
@@ -1143,12 +1237,20 @@ describe("CommandValidator tests", () => {
   test("Group members with the same name in different groups do not share configuration keys", () => {
     const validator = new CommandValidator(getCLIConfig());
     const option = { name: "foo", type: ValueTypeName.STRING };
-    validator.validate(getGroupCommand("a", [getSubCommand("list", [option], [], true)]));
-    validator.validate(getGroupCommand("b", [getSubCommand("list", [option], [], true)]));
+    validator.validate(
+      getGroupCommand("a", [getSubCommand("list", [option], [], true)]),
+    );
+    validator.validate(
+      getGroupCommand("b", [getSubCommand("list", [option], [], true)]),
+    );
 
-    expect(() => validator.validate(getSubCommand("list", [option], [], true))).not.toThrow();
     expect(() =>
-      validator.validate(getGroupCommand("a", [getSubCommand("list", [option], [], true)])),
+      validator.validate(getSubCommand("list", [option], [], true)),
+    ).not.toThrow();
+    expect(() =>
+      validator.validate(
+        getGroupCommand("a", [getSubCommand("list", [option], [], true)]),
+      ),
     ).toThrowError(
       "Command: 'list' contains arguments with the same configuration key: 'FOO_A_LIST_FOO'",
     );
@@ -1174,7 +1276,9 @@ describe("CommandValidator tests", () => {
       true,
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrowError(
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrowError(
       "Command: 'command' contains arguments with the same configuration key: 'FOO_BAR'",
     );
 
@@ -1214,9 +1318,9 @@ describe("CommandValidator tests", () => {
       true,
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrowError(
-      "Illegal configuration key: '-FOO_BAR'",
-    );
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrowError("Illegal configuration key: '-FOO_BAR'");
 
     command = getSubCommand(
       "command",
@@ -1231,9 +1335,9 @@ describe("CommandValidator tests", () => {
       true,
     );
 
-    expect(() => new CommandValidator(getCLIConfig()).validate(command)).toThrowError(
-      "Illegal configuration key: '3_FOO_BAR_1'",
-    );
+    expect(() =>
+      new CommandValidator(getCLIConfig()).validate(command),
+    ).toThrowError("Illegal configuration key: '3_FOO_BAR_1'");
   });
 
   function getShape(
@@ -1264,7 +1368,9 @@ describe("CommandValidator tests", () => {
   }
 
   function validateShape(shape: ComplexOption): void {
-    new CommandValidator(getCLIConfig()).validate(getSubCommand("foo", [shape], []));
+    new CommandValidator(getCLIConfig()).validate(
+      getSubCommand("foo", [shape], []),
+    );
   }
 
   test("Discriminated complex option with simple and complex groups is valid", () => {
@@ -1274,7 +1380,11 @@ describe("CommandValidator tests", () => {
   test("Discriminated complex option with empty allowable values is valid", () => {
     expect(() =>
       validateShape(
-        getShape("kind", { name: "kind", type: ValueTypeName.STRING, allowableValues: [] }),
+        getShape("kind", {
+          name: "kind",
+          type: ValueTypeName.STRING,
+          allowableValues: [],
+        }),
       ),
     ).not.toThrow();
   });
@@ -1287,8 +1397,12 @@ describe("CommandValidator tests", () => {
 
   test("Discriminated complex option fails when the discriminator has no allowable values", () => {
     expect(() =>
-      validateShape(getShape("kind", { name: "kind", type: ValueTypeName.STRING })),
-    ).toThrow("Discriminator: 'kind' for complex option: 'shape' has no allowable values");
+      validateShape(
+        getShape("kind", { name: "kind", type: ValueTypeName.STRING }),
+      ),
+    ).toThrow(
+      "Discriminator: 'kind' for complex option: 'shape' has no allowable values",
+    );
   });
 
   test("Discriminated complex option fails when the discriminator is complex", () => {
@@ -1300,7 +1414,9 @@ describe("CommandValidator tests", () => {
           properties: [{ name: "x", type: ValueTypeName.STRING }],
         }),
       ),
-    ).toThrow("Discriminator: 'kind' for complex option: 'shape' is a complex option");
+    ).toThrow(
+      "Discriminator: 'kind' for complex option: 'shape' is a complex option",
+    );
   });
 
   test("Discriminated complex option fails when an allowable value names no property", () => {

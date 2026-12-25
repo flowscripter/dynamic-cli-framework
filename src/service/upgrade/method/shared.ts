@@ -10,7 +10,9 @@ export type VersionLookupResult =
   | { readonly ok: true; readonly version: string }
   | { readonly ok: false; readonly error: Error };
 
-export function describeSpawnFailure(result: Extract<SpawnResult, { ok: false }>): string {
+export function describeSpawnFailure(
+  result: Extract<SpawnResult, { ok: false }>,
+): string {
   return "timedOut" in result
     ? "timed out"
     : (result.error?.message ?? `exit code ${result.exitCode}`);
@@ -39,7 +41,10 @@ export async function spawnQuoted(
     writeQueue = writeQueue.then(() => printerService.info(`${line}\n`));
   };
 
-  const result = await spawnService.spawn(command, { mode: "wrapped", onOutput });
+  const result = await spawnService.spawn(command, {
+    mode: "wrapped",
+    onOutput,
+  });
   await writeQueue;
 
   printerService.endQuote();

@@ -70,14 +70,18 @@ export default class ConfigUnsetSubCommand implements SubCommand {
   }
 
   async execute(context: Context, argumentValues: Values): Promise<void> {
-    const printer = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+    const printer = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
     const targets = this.#configurationService.getConfigTargets();
 
     let commandKey = argumentValues["command"] as string | undefined;
     if (commandKey === undefined) {
       const names = [...this.#configurationService.defaultsData.keys()];
       const prompter = context.doesServiceExist(ARGUMENT_PROMPTER_SERVICE_ID)
-        ? (context.getServiceById(ARGUMENT_PROMPTER_SERVICE_ID) as ArgumentPrompterService)
+        ? (context.getServiceById(
+            ARGUMENT_PROMPTER_SERVICE_ID,
+          ) as ArgumentPrompterService)
         : undefined;
       const prompted =
         names.length > 0
@@ -91,7 +95,9 @@ export default class ConfigUnsetSubCommand implements SubCommand {
             ])
           : undefined;
       if (prompted === undefined) {
-        throw new Error(`--command is required, commands with defaults: ${names.join(", ")}`);
+        throw new Error(
+          `--command is required, commands with defaults: ${names.join(", ")}`,
+        );
       }
       commandKey = prompted["command"] as string;
     }
@@ -121,6 +127,8 @@ export default class ConfigUnsetSubCommand implements SubCommand {
       return;
     }
     await this.#configurationService.commitDefault(commandKey, [], () => next);
-    await printer.info(`Removed default ${commandKey}${optionPath ? `.${optionPath}` : ""}\n`);
+    await printer.info(
+      `Removed default ${commandKey}${optionPath ? `.${optionPath}` : ""}\n`,
+    );
   }
 }

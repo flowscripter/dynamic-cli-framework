@@ -45,13 +45,21 @@ const availableCheckResult: UpgradeCheckResult = {
 function recordingMessageLines(calls: string[]) {
   return (oldVersion: string, newVersion: string) => {
     calls.push(`${oldVersion} ${newVersion}`);
-    return ["what's new: https://example.com/v2.0.0", "commit log: https://example.com/compare"];
+    return [
+      "what's new: https://example.com/v2.0.0",
+      "commit log: https://example.com/compare",
+    ];
   };
 }
 
 function getContext(upgradeService: UpgradeService): {
   context: DefaultContext;
-  messages: { print: string[]; info: string[]; error: string[]; spinner: string[] };
+  messages: {
+    print: string[];
+    info: string[];
+    error: string[];
+    spinner: string[];
+  };
 } {
   const context = new DefaultContext(getCLIConfig());
   context.addServiceInstance(UPGRADE_SERVICE_ID, upgradeService);
@@ -87,7 +95,9 @@ describe("UpgradeSubCommand", () => {
   test("offers an install method option and no operating system option", () => {
     const command = new UpgradeSubCommand();
 
-    expect(command.options.map((option) => option.name)).toEqual(["install-method"]);
+    expect(command.options.map((option) => option.name)).toEqual([
+      "install-method",
+    ]);
   });
 
   test("offers only the install methods applicable to the current platform", () => {
@@ -101,7 +111,9 @@ describe("UpgradeSubCommand", () => {
     try {
       for (const [platform, methods] of Object.entries(expected)) {
         Object.defineProperty(process, "platform", { value: platform });
-        const option = new UpgradeSubCommand().options.find((o) => o.name === "install-method");
+        const option = new UpgradeSubCommand().options.find(
+          (o) => o.name === "install-method",
+        );
         expect(option?.allowableValues).toEqual(methods);
       }
     } finally {
@@ -123,19 +135,29 @@ describe("UpgradeSubCommand", () => {
       installMethod: InstallMethod.GITHUB_RELEASE,
     };
     const upgradeService: UpgradeService = {
-      ...getUpgradeService(checkResult, { ok: true, oldVersion: "1.0.0", newVersion: "2.0.0" }),
+      ...getUpgradeService(checkResult, {
+        ok: true,
+        oldVersion: "1.0.0",
+        newVersion: "2.0.0",
+      }),
       checkForUpgrade: (...args) => {
         checkArgs.push(args);
         return Promise.resolve(checkResult);
       },
       upgrade: (...args) => {
         upgradeArgs.push(args);
-        return Promise.resolve({ ok: true, oldVersion: "1.0.0", newVersion: "2.0.0" });
+        return Promise.resolve({
+          ok: true,
+          oldVersion: "1.0.0",
+          newVersion: "2.0.0",
+        });
       },
     };
     const { context } = getContext(upgradeService);
 
-    await command.execute(context, { "install-method": InstallMethod.GITHUB_RELEASE });
+    await command.execute(context, {
+      "install-method": InstallMethod.GITHUB_RELEASE,
+    });
 
     expect(checkArgs).toEqual([[InstallMethod.GITHUB_RELEASE]]);
     expect(upgradeArgs).toEqual([[InstallMethod.GITHUB_RELEASE]]);
@@ -143,7 +165,9 @@ describe("UpgradeSubCommand", () => {
 
   test("prints error when no upgrade location configured", async () => {
     const command = new UpgradeSubCommand();
-    const { context, messages } = getContext(getUpgradeService({ status: "unsupported" }));
+    const { context, messages } = getContext(
+      getUpgradeService({ status: "unsupported" }),
+    );
 
     await command.execute(context, {});
 
@@ -153,12 +177,17 @@ describe("UpgradeSubCommand", () => {
   test("prints error when the check failed", async () => {
     const command = new UpgradeSubCommand();
     const { context, messages } = getContext(
-      getUpgradeService({ status: "failed", error: new Error("network error") }),
+      getUpgradeService({
+        status: "failed",
+        error: new Error("network error"),
+      }),
     );
 
     await command.execute(context, {});
 
-    expect(messages.error[0]).toContain("Failed to check for updates: network error");
+    expect(messages.error[0]).toContain(
+      "Failed to check for updates: network error",
+    );
   });
 
   test("prints already up to date when no update available", async () => {
@@ -190,13 +219,21 @@ describe("UpgradeSubCommand", () => {
       arch: SupportedArch.X64,
       installMethod: InstallMethod.GITHUB_RELEASE,
     };
-    const upgradeResult: UpgradeResult = { ok: true, oldVersion: "1.0.0", newVersion: "2.0.0" };
+    const upgradeResult: UpgradeResult = {
+      ok: true,
+      oldVersion: "1.0.0",
+      newVersion: "2.0.0",
+    };
     const command = new UpgradeSubCommand();
-    const { context, messages } = getContext(getUpgradeService(checkResult, upgradeResult));
+    const { context, messages } = getContext(
+      getUpgradeService(checkResult, upgradeResult),
+    );
 
     await command.execute(context, {});
 
-    expect(messages.print[0]).toEqual(`${getCLIConfig().name} upgraded (1.0.0 -> 2.0.0)\n`);
+    expect(messages.print[0]).toEqual(
+      `${getCLIConfig().name} upgraded (1.0.0 -> 2.0.0)\n`,
+    );
   });
 
   test("prints error when upgrade fails", async () => {
@@ -215,7 +252,9 @@ describe("UpgradeSubCommand", () => {
       error: new Error("boom"),
     };
     const command = new UpgradeSubCommand();
-    const { context, messages } = getContext(getUpgradeService(checkResult, upgradeResult));
+    const { context, messages } = getContext(
+      getUpgradeService(checkResult, upgradeResult),
+    );
 
     await command.execute(context, {});
 
@@ -266,12 +305,24 @@ describe("UpgradeSubCommand", () => {
 
       await command.execute(context, {});
 
-      expect(messages.print).toEqual([`${getCLIConfig().name} upgraded (1.0.0 -> 2.0.0)\n`]);
+      expect(messages.print).toEqual([
+        `${getCLIConfig().name} upgraded (1.0.0 -> 2.0.0)\n`,
+      ]);
     });
 
-    const noLinkCases: Array<[string, UpgradeCheckResult, UpgradeResult | undefined]> = [
-      ["the cli is up to date", { ...availableCheckResult, updateAvailable: false }, undefined],
-      ["the check fails", { status: "failed", error: new Error("network error") }, undefined],
+    const noLinkCases: Array<
+      [string, UpgradeCheckResult, UpgradeResult | undefined]
+    > = [
+      [
+        "the cli is up to date",
+        { ...availableCheckResult, updateAvailable: false },
+        undefined,
+      ],
+      [
+        "the check fails",
+        { status: "failed", error: new Error("network error") },
+        undefined,
+      ],
       [
         "the upgrade fails",
         availableCheckResult,
@@ -282,10 +333,17 @@ describe("UpgradeSubCommand", () => {
     for (const [name, checkResult, upgradeResult] of noLinkCases) {
       test(`does not call for or print lines when ${name}`, async () => {
         const calls: string[] = [];
-        const withLines = getContext(getUpgradeService(checkResult, upgradeResult));
-        const withoutLines = getContext(getUpgradeService(checkResult, upgradeResult));
+        const withLines = getContext(
+          getUpgradeService(checkResult, upgradeResult),
+        );
+        const withoutLines = getContext(
+          getUpgradeService(checkResult, upgradeResult),
+        );
 
-        await new UpgradeSubCommand(recordingMessageLines(calls)).execute(withLines.context, {});
+        await new UpgradeSubCommand(recordingMessageLines(calls)).execute(
+          withLines.context,
+          {},
+        );
         await new UpgradeSubCommand().execute(withoutLines.context, {});
 
         expect(calls).toEqual([]);

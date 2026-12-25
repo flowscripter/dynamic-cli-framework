@@ -12,7 +12,9 @@ function getCLIConfig(): CLIConfig {
 describe("FetchServiceProvider tests", () => {
   test("has correct serviceId", () => {
     const provider = new FetchServiceProvider(57);
-    expect(provider.serviceId).toEqual("@flowscripter/dynamic-cli-framework/fetch-service");
+    expect(provider.serviceId).toEqual(
+      "@flowscripter/dynamic-cli-framework/fetch-service",
+    );
   });
 
   test("has correct servicePriority", () => {
@@ -46,7 +48,9 @@ describe("FetchServiceProvider tests", () => {
 
     const server = Bun.serve({ port: 0, fetch: () => new Response("ok") });
     try {
-      const response = await fetchService.fetch(`http://localhost:${server.port}`);
+      const response = await fetchService.fetch(
+        `http://localhost:${server.port}`,
+      );
       expect(await response.text()).toEqual("ok");
     } finally {
       server.stop(true);

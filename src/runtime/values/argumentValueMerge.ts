@@ -15,7 +15,11 @@ function doClone(
     | Array<PopulatedValues | undefined>
     | Array<PopulatedSingleValueType>,
   nestingLevel: number,
-): PopulatedValueType | PopulatedValues | Array<PopulatedValues> | Array<PopulatedSingleValueType> {
+):
+  | PopulatedValueType
+  | PopulatedValues
+  | Array<PopulatedValues>
+  | Array<PopulatedSingleValueType> {
   if (source === undefined) {
     return source;
   }
@@ -32,7 +36,8 @@ function doClone(
 }
 
 function arrayMerge(
-  override: Array<PopulatedSingleValueType> | Array<PopulatedValues | undefined>,
+  override:
+    Array<PopulatedSingleValueType> | Array<PopulatedValues | undefined>,
   base: Array<PopulatedSingleValueType> | Array<PopulatedValues>,
   nestingLevel: number,
 ): Array<PopulatedSingleValueType> | Array<PopulatedValues> {
@@ -51,11 +56,13 @@ function arrayMerge(
       );
     }
     if (index >= base.length) {
-      result.push(doClone(argValue, nestingLevel) as PopulatedSingleValueType & PopulatedValues);
+      result.push(
+        doClone(argValue, nestingLevel) as PopulatedSingleValueType &
+          PopulatedValues,
+      );
     } else {
       result[index] = doMerge(argValue, base[index], nestingLevel) as
-        | PopulatedSingleValueType
-        | PopulatedValues;
+        PopulatedSingleValueType | PopulatedValues;
     }
   });
   return result;
@@ -67,7 +74,9 @@ function objectMerge(
   nestingLevel: number,
 ): PopulatedValues {
   if (nestingLevel > MAXIMUM_COMPLEX_OPTION_NESTING_DEPTH) {
-    throw new Error(`Maximum complex option nesting depth exceeded: ${nestingLevel}`);
+    throw new Error(
+      `Maximum complex option nesting depth exceeded: ${nestingLevel}`,
+    );
   }
 
   nestingLevel++;
@@ -95,8 +104,10 @@ function objectMerge(
 }
 
 function doMerge(
-  override: PopulatedValues | PopulatedValueType | Array<PopulatedValues | undefined>,
-  defaults: PopulatedValues | PopulatedValueType | Array<PopulatedValues | undefined>,
+  override:
+    PopulatedValues | PopulatedValueType | Array<PopulatedValues | undefined>,
+  defaults:
+    PopulatedValues | PopulatedValueType | Array<PopulatedValues | undefined>,
   nestingLevel: number,
 ): PopulatedValues | PopulatedValueType | Array<PopulatedValues> {
   if (defaults === undefined) {
@@ -138,7 +149,11 @@ function doMerge(
 
   // check if override is an array
   if (Array.isArray(override)) {
-    return arrayMerge(override, defaults as Array<Values> | Array<SingleValueType>, nestingLevel);
+    return arrayMerge(
+      override,
+      defaults as Array<Values> | Array<SingleValueType>,
+      nestingLevel,
+    );
   }
   // check if override is an object
   if (typeof override === "object") {

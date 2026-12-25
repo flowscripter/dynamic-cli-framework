@@ -1,9 +1,15 @@
 import ConfigurationServiceProvider from "../../src/service/configuration/ConfigurationServiceProvider.ts";
-import type { SingleValueType, Values } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  SingleValueType,
+  Values,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 
 class DummyConfigurationServiceProvider extends ConfigurationServiceProvider {
-  constructor(servicePriority: number, defaultsData: Map<string, Values | SingleValueType>) {
+  constructor(
+    servicePriority: number,
+    defaultsData: Map<string, Values | SingleValueType>,
+  ) {
     super(servicePriority, false, true, false);
 
     this.defaultsData = defaultsData;

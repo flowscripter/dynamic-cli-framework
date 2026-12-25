@@ -43,14 +43,20 @@ describe("PowerShellShellHandler", () => {
     });
 
     describe("on Windows", () => {
-      const originalPlatform = Object.getOwnPropertyDescriptor(process, "platform")!;
+      const originalPlatform = Object.getOwnPropertyDescriptor(
+        process,
+        "platform",
+      )!;
 
       afterEach(() => {
         Object.defineProperty(process, "platform", originalPlatform);
       });
 
       test("returns true without spawning a shell", async () => {
-        Object.defineProperty(process, "platform", { ...originalPlatform, value: "win32" });
+        Object.defineProperty(process, "platform", {
+          ...originalPlatform,
+          value: "win32",
+        });
         const spawnSpy = spyOn(Bun, "spawnSync");
         try {
           expect(await handler.validateEnvironment()).toBe(true);

@@ -6,19 +6,25 @@ describe("DefaultPrettyPrinterService tests", () => {
   test("JSON registered by default", async () => {
     const prettyPrinterService = new DefaultPrettyPrinterService();
 
-    expect(await prettyPrinterService.getRegisteredSyntaxes()).toContain("json");
+    expect(await prettyPrinterService.getRegisteredSyntaxes()).toContain(
+      "json",
+    );
   });
 
   test("Only JSON registered by default", async () => {
     const prettyPrinterService = new DefaultPrettyPrinterService();
 
-    expect(await prettyPrinterService.getRegisteredSyntaxes()).toEqual(["json"]);
+    expect(await prettyPrinterService.getRegisteredSyntaxes()).toEqual([
+      "json",
+    ]);
   });
 
   test("Cannot register a syntax if already registered", async () => {
     const prettyPrinterService = new DefaultPrettyPrinterService();
 
-    await expect(prettyPrinterService.registerSyntax("jSon", FooSyntax)).rejects.toThrow();
+    await expect(
+      prettyPrinterService.registerSyntax("jSon", FooSyntax),
+    ).rejects.toThrow();
   });
 
   test("Can register new syntax", async () => {

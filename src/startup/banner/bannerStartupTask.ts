@@ -1,4 +1,8 @@
-import type { Context, PrinterService, StartupTask } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  Context,
+  PrinterService,
+  StartupTask,
+} from "@flowscripter/dynamic-cli-framework-api";
 import {
   ASCII_BANNER_GENERATOR_SERVICE_ID,
   CONFIGURATION_SERVICE_ID,
@@ -8,9 +12,12 @@ import {
 import type { AsciiBannerGeneratorService } from "@flowscripter/dynamic-cli-framework-api";
 import type { ConfigurationService } from "@flowscripter/dynamic-cli-framework-api";
 import type { UpgradeService } from "@flowscripter/dynamic-cli-framework-api";
-import NoBannerCommand, { type BannerState } from "./command/NoBannerCommand.ts";
+import NoBannerCommand, {
+  type BannerState,
+} from "./command/NoBannerCommand.ts";
 
-export const BANNER_STARTUP_TASK_ID = "@flowscripter/dynamic-cli-framework/banner-startup-task";
+export const BANNER_STARTUP_TASK_ID =
+  "@flowscripter/dynamic-cli-framework/banner-startup-task";
 
 /**
  * Build the ascii banner {@link StartupTask}.
@@ -50,21 +57,28 @@ export default function createBannerStartupTask(
         return;
       }
 
-      const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+      const printerService = context.getServiceById(
+        PRINTER_SERVICE_ID,
+      ) as PrinterService;
 
       const asciiBannerGeneratorService = context.getServiceById(
         ASCII_BANNER_GENERATOR_SERVICE_ID,
       ) as AsciiBannerGeneratorService;
 
       const { cliConfig } = context;
-      const bannerText = await asciiBannerGeneratorService.generate(cliConfig.name.toUpperCase(), {
-        fontName,
-        subMessage: cliConfig.subMessage,
-      });
+      const bannerText = await asciiBannerGeneratorService.generate(
+        cliConfig.name.toUpperCase(),
+        {
+          fontName,
+          subMessage: cliConfig.subMessage,
+        },
+      );
 
       await printerService.info(printerService.blue(bannerText));
       if (cliConfig.description !== undefined) {
-        await printerService.info(`  ${printerService.primary(cliConfig.description)}\n`);
+        await printerService.info(
+          `  ${printerService.primary(cliConfig.description)}\n`,
+        );
       }
       if (cliConfig.version.length > 0) {
         let versionLine = "version: " + cliConfig.version;
@@ -84,7 +98,9 @@ export default function createBannerStartupTask(
             versionLine += ` (${result.latestVersion} available, run '${cliConfig.name} upgrade')`;
           }
         }
-        await printerService.info(`  ${printerService.secondary(versionLine)}\n`);
+        await printerService.info(
+          `  ${printerService.secondary(versionLine)}\n`,
+        );
       }
       if (context.doesServiceExist(CONFIGURATION_SERVICE_ID)) {
         const configurationService = context.getServiceById(
@@ -92,7 +108,9 @@ export default function createBannerStartupTask(
         ) as ConfigurationService;
         const configLocation = configurationService.configLocation;
         if (configLocation && configLocation.length > 0) {
-          await printerService.info(`  ${printerService.secondary("config: " + configLocation)}\n`);
+          await printerService.info(
+            `  ${printerService.secondary("config: " + configLocation)}\n`,
+          );
         }
       }
       await printerService.info("\n");
