@@ -30,7 +30,14 @@ const connectOptions = [
 ];
 
 const targets = new Map<string, ConfigTarget>([
-  ["connect", { key: "connect", command: {} as Command, options: connectOptions } as ConfigTarget],
+  [
+    "connect",
+    {
+      key: "connect",
+      command: {} as Command,
+      options: connectOptions,
+    } as ConfigTarget,
+  ],
   [
     "api-key",
     {
@@ -60,27 +67,42 @@ function configSet(): ConfigSetSubCommand {
 }
 
 function loggedValue(values: Record<string, string>): unknown {
-  return redactSubCommandValues(configSet(), { ...values, value: "hunter2" } as PopulatedValues)[
-    "value"
-  ];
+  return redactSubCommandValues(configSet(), {
+    ...values,
+    value: "hunter2",
+  } as PopulatedValues)["value"];
 }
 
 describe("config:set --value redaction", () => {
   test("redacts when --option names a SECRET option or a complex option with a SECRET property", () => {
-    expect(loggedValue({ command: "connect", option: "token" })).toEqual(REDACTED);
-    expect(loggedValue({ command: "connect", option: "auth" })).toEqual(REDACTED);
-    expect(loggedValue({ command: "connect", option: "auth.password" })).toEqual(REDACTED);
+    expect(loggedValue({ command: "connect", option: "token" })).toEqual(
+      REDACTED,
+    );
+    expect(loggedValue({ command: "connect", option: "auth" })).toEqual(
+      REDACTED,
+    );
+    expect(
+      loggedValue({ command: "connect", option: "auth.password" }),
+    ).toEqual(REDACTED);
   });
 
   test("shows the value when --option names an option which is not a SECRET", () => {
-    expect(loggedValue({ command: "connect", option: "host" })).toEqual("hunter2");
-    expect(loggedValue({ command: "connect", option: "auth.user" })).toEqual("hunter2");
+    expect(loggedValue({ command: "connect", option: "host" })).toEqual(
+      "hunter2",
+    );
+    expect(loggedValue({ command: "connect", option: "auth.user" })).toEqual(
+      "hunter2",
+    );
   });
 
   test("shows the value when --command or --option is missing or invalid", () => {
-    expect(loggedValue({ command: "connect", option: "nope" })).toEqual("hunter2");
+    expect(loggedValue({ command: "connect", option: "nope" })).toEqual(
+      "hunter2",
+    );
     expect(loggedValue({ command: "connect" })).toEqual("hunter2");
-    expect(loggedValue({ command: "nope", option: "token" })).toEqual("hunter2");
+    expect(loggedValue({ command: "nope", option: "token" })).toEqual(
+      "hunter2",
+    );
     expect(loggedValue({})).toEqual("hunter2");
   });
 
@@ -91,7 +113,9 @@ describe("config:set --value redaction", () => {
 
   test("an invalid --value is redacted according to the target found when it was validated, and shown before that", () => {
     const command = configSet();
-    const valueOption = command.options.find((o) => o.name === "value") as Option;
+    const valueOption = command.options.find(
+      (o) => o.name === "value",
+    ) as Option;
     const invalid = {
       argument: valueOption,
       name: "value",

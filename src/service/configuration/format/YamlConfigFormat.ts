@@ -30,7 +30,9 @@ function reconcile(
     Array.isArray(updated) &&
     existing.length === updated.length
   ) {
-    updated.forEach((value, index) => reconcile(doc, [...path, index], existing[index], value));
+    updated.forEach((value, index) =>
+      reconcile(doc, [...path, index], existing[index], value),
+    );
   } else if (JSON.stringify(existing) !== JSON.stringify(updated)) {
     doc.setIn(path, updated);
   }

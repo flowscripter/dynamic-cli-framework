@@ -37,7 +37,9 @@ export default class Quote {
     const newest = this.#levels[count - 1]!;
 
     if (newest.opened) {
-      return this.#levels.map((level) => this.#styler.colorText(COLUMN, level.color)).join("");
+      return this.#levels
+        .map((level) => this.#styler.colorText(COLUMN, level.color))
+        .join("");
     }
 
     newest.opened = true;

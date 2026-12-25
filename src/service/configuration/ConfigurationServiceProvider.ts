@@ -1,4 +1,7 @@
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import ConfigCommand from "./command/ConfigCommand.ts";
 import type {
   SingleValueType,
@@ -9,7 +12,10 @@ import type {
 } from "@flowscripter/dynamic-cli-framework-api";
 import getLogger from "../../util/logger.ts";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
-import type { SubCommand, GroupCommand } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  SubCommand,
+  GroupCommand,
+} from "@flowscripter/dynamic-cli-framework-api";
 import ConfigDumpSubCommand from "./command/ConfigDumpSubCommand.ts";
 import ConfigGroupCommand from "./command/ConfigGroupCommand.ts";
 import ConfigGetSubCommand from "./command/ConfigGetSubCommand.ts";
@@ -23,7 +29,9 @@ import {
 import DefaultConfigurationService, {
   type KeyValueServiceScopeType,
 } from "./DefaultConfigurationService.ts";
-import DefaultSecretService, { type SecretsApi } from "./DefaultSecretService.ts";
+import DefaultSecretService, {
+  type SecretsApi,
+} from "./DefaultSecretService.ts";
 import type ConfigFormat from "./format/ConfigFormat.ts";
 import jsonFormat from "./format/JsonConfigFormat.ts";
 import type { Command } from "@flowscripter/dynamic-cli-framework-api";
@@ -212,7 +220,9 @@ export default class ConfigurationServiceProvider implements ServiceProvider {
     secretsApi?: SecretsApi,
   ) {
     if (!configEnabled && secretServiceEnabled) {
-      throw new Error("configEnabled must be true if secretServiceEnabled is true");
+      throw new Error(
+        "configEnabled must be true if secretServiceEnabled is true",
+      );
     }
     this.servicePriority = servicePriority;
     this.envVarsEnabled = envVarsEnabled;
@@ -234,7 +244,9 @@ export default class ConfigurationServiceProvider implements ServiceProvider {
 
     if (this.configEnabled) {
       commands.push(new ConfigCommand(this.servicePriority));
-      const members: Array<SubCommand> = [new ConfigDumpSubCommand(this.#configurationService)];
+      const members: Array<SubCommand> = [
+        new ConfigDumpSubCommand(this.#configurationService),
+      ];
       if (this.#hasCommandRegistry) {
         members.push(
           new ConfigGetSubCommand(this.#configurationService),
@@ -246,7 +258,11 @@ export default class ConfigurationServiceProvider implements ServiceProvider {
     }
     if (this.secretServiceEnabled) {
       this.#configurationService.setDefaultsSecretService(
-        new DefaultSecretService(cliConfig.name, ["defaults"], this.#secretsApi),
+        new DefaultSecretService(
+          cliConfig.name,
+          ["defaults"],
+          this.#secretsApi,
+        ),
       );
     }
     return Promise.resolve({
@@ -303,19 +319,29 @@ export default class ConfigurationServiceProvider implements ServiceProvider {
       return undefined;
     }
 
-    const commandKey = groupCommand ? `${groupCommand.name}:${command.name}` : command.name;
+    const commandKey = groupCommand
+      ? `${groupCommand.name}:${command.name}`
+      : command.name;
 
     logger.debug("getting default argument values for command: %s", commandKey);
 
-    if (command.enableConfiguration === undefined || command.enableConfiguration !== true) {
-      logger.debug("enableConfiguration for command: %s is not true", command.name);
+    if (
+      command.enableConfiguration === undefined ||
+      command.enableConfiguration !== true
+    ) {
+      logger.debug(
+        "enableConfiguration for command: %s is not true",
+        command.name,
+      );
       return undefined;
     }
 
     let result: PopulatedValues | PopulatedValueType | undefined;
 
     if (isGlobalModifierCommand(command) || isGlobalCommand(command)) {
-      const configuredValue = this.defaultsData.get(commandKey) as SingleValueType;
+      const configuredValue = this.defaultsData.get(
+        commandKey,
+      ) as SingleValueType;
       const envVarValue = this.envVarsEnabled
         ? getGlobalCommandValueFromEnvVars(cliConfig, command)
         : undefined;
@@ -331,12 +357,18 @@ export default class ConfigurationServiceProvider implements ServiceProvider {
       } else if (configuredValues === undefined) {
         result = envVarValues;
       } else {
-        result = argumentValueMerge(envVarValues, configuredValues) as PopulatedValues;
+        result = argumentValueMerge(
+          envVarValues,
+          configuredValues,
+        ) as PopulatedValues;
       }
     }
 
     if (result !== undefined) {
-      result = await this.#configurationService.resolveDefaultSecrets(result, commandKey);
+      result = await this.#configurationService.resolveDefaultSecrets(
+        result,
+        commandKey,
+      );
     }
 
     return result;

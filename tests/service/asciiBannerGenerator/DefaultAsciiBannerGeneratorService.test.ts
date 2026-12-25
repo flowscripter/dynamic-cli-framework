@@ -5,26 +5,37 @@ import DefaultAsciiBannerGeneratorService from "../../../src/service/asciiBanner
 import smallFont from "./small.flf.json" with { type: "json" };
 describe("DefaultAsciiBannerGeneratorService tests", () => {
   test("standard font registered by default", () => {
-    const asciiBannerGeneratorService = new DefaultAsciiBannerGeneratorService();
+    const asciiBannerGeneratorService =
+      new DefaultAsciiBannerGeneratorService();
 
-    expect(asciiBannerGeneratorService.getRegisteredFonts()).toEqual(["standard"]);
+    expect(asciiBannerGeneratorService.getRegisteredFonts()).toEqual([
+      "standard",
+    ]);
   });
 
   test("Cannot register a font if already registered", () => {
-    const asciiBannerGeneratorService = new DefaultAsciiBannerGeneratorService();
+    const asciiBannerGeneratorService =
+      new DefaultAsciiBannerGeneratorService();
 
-    expect(() => asciiBannerGeneratorService.registerFont("standard", smallFont.font)).toThrow();
+    expect(() =>
+      asciiBannerGeneratorService.registerFont("standard", smallFont.font),
+    ).toThrow();
   });
 
   test("Can register new font", () => {
-    const asciiBannerGeneratorService = new DefaultAsciiBannerGeneratorService();
+    const asciiBannerGeneratorService =
+      new DefaultAsciiBannerGeneratorService();
 
     asciiBannerGeneratorService.registerFont("small", smallFont.font);
-    expect(asciiBannerGeneratorService.getRegisteredFonts()).toEqual(["standard", "small"]);
+    expect(asciiBannerGeneratorService.getRegisteredFonts()).toEqual([
+      "standard",
+      "small",
+    ]);
   });
 
   test("Cannot generate with unknown font", async () => {
-    const asciiBannerGeneratorService = new DefaultAsciiBannerGeneratorService();
+    const asciiBannerGeneratorService =
+      new DefaultAsciiBannerGeneratorService();
 
     await expect(
       asciiBannerGeneratorService.generate("foo", { fontName: "small" }),
@@ -32,7 +43,8 @@ describe("DefaultAsciiBannerGeneratorService tests", () => {
   });
 
   test("Can generate with standard font", async () => {
-    const asciiBannerGeneratorService = new DefaultAsciiBannerGeneratorService();
+    const asciiBannerGeneratorService =
+      new DefaultAsciiBannerGeneratorService();
 
     asciiBannerGeneratorService.registerFont("small", smallFont.font);
 
@@ -43,7 +55,8 @@ describe("DefaultAsciiBannerGeneratorService tests", () => {
   });
 
   test("Can generate with newly registered font", async () => {
-    const asciiBannerGeneratorService = new DefaultAsciiBannerGeneratorService();
+    const asciiBannerGeneratorService =
+      new DefaultAsciiBannerGeneratorService();
 
     asciiBannerGeneratorService.registerFont("small", smallFont.font);
 

@@ -23,7 +23,9 @@ import type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { ValidationContext } from "@flowscripter/dynamic-cli-framework-api";
 
 function expectParseResult(result: ParseResult, expected: ParseResult) {
-  expect(result.populatedArgumentValues).toEqual(expected.populatedArgumentValues!);
+  expect(result.populatedArgumentValues).toEqual(
+    expected.populatedArgumentValues!,
+  );
   expect(result.unusedArgs).toEqual(expected.unusedArgs);
   expect(result.invalidArguments).toEqual(expected.invalidArguments);
 }
@@ -109,7 +111,12 @@ describe("parser tests", () => {
   });
 
   test("Arguments parsed for global modifier command", () => {
-    const globalModifierCommand = getGlobalModifierCommand("modifierCommand", "m", true, true);
+    const globalModifierCommand = getGlobalModifierCommand(
+      "modifierCommand",
+      "m",
+      true,
+      true,
+    );
 
     const parseResult = parseGlobalCommandClause({
       command: globalModifierCommand,
@@ -304,8 +311,10 @@ describe("parser tests", () => {
       unusedArgs: ["-a.b.d=2", "-a.b.d=3", "-e.g=bar", "-e.d=1"],
       invalidArguments: [
         {
-          argument: ((subCommand.options[0] as ComplexOption).properties[0] as ComplexOption)
-            .properties[0],
+          argument: (
+            (subCommand.options[0] as ComplexOption)
+              .properties[0] as ComplexOption
+          ).properties[0],
           reason: InvalidArgumentReason.ILLEGAL_MULTIPLE_VALUES,
           name: "gamma",
         },
@@ -356,7 +365,13 @@ describe("parser tests", () => {
 
     let parseResult = parseSubCommandClause({
       command: subCommand,
-      potentialArgs: ["-e.g=bar", "-e.d=1", "-a.b[1].g=foo2", "-a.b[1].d[1]=2", "-a.b[1].d[0]=3"],
+      potentialArgs: [
+        "-e.g=bar",
+        "-e.d=1",
+        "-a.b[1].g=foo2",
+        "-a.b[1].d[1]=2",
+        "-a.b[1].d[0]=3",
+      ],
     });
 
     let argumentValues: PopulatedValues = {
@@ -371,7 +386,10 @@ describe("parser tests", () => {
       },
     };
 
-    ((argumentValues.alpha as Array<PopulatedValues>)[0]!.beta as Array<PopulatedValues>)[1] = {
+    (
+      (argumentValues.alpha as Array<PopulatedValues>)[0]!
+        .beta as Array<PopulatedValues>
+    )[1] = {
       gamma: "foo2",
       delta: ["3", "2"], // these are still stored as strings as the validation (and type conversion) failed fast
     };
@@ -425,12 +443,16 @@ describe("parser tests", () => {
 
     // these are still stored as strings as the validation (and type conversion) failed fast
     (
-      ((argumentValues.alpha as Array<PopulatedValues>)[0]!.beta as Array<PopulatedValues>)[1]!
-        .delta as Array<ValueType>
+      (
+        (argumentValues.alpha as Array<PopulatedValues>)[0]!
+          .beta as Array<PopulatedValues>
+      )[1]!.delta as Array<ValueType>
     )[0] = "0";
     (
-      ((argumentValues.alpha as Array<PopulatedValues>)[0]!.beta as Array<PopulatedValues>)[1]!
-        .delta as Array<ValueType>
+      (
+        (argumentValues.alpha as Array<PopulatedValues>)[0]!
+          .beta as Array<PopulatedValues>
+      )[1]!.delta as Array<ValueType>
     )[2] = "2";
 
     expectParseResult(parseResult, {
@@ -439,8 +461,10 @@ describe("parser tests", () => {
       unusedArgs: [],
       invalidArguments: [
         {
-          argument: ((subCommand.options[0] as ComplexOption).properties[0] as ComplexOption)
-            .properties[1],
+          argument: (
+            (subCommand.options[0] as ComplexOption)
+              .properties[0] as ComplexOption
+          ).properties[1],
           name: "alpha[0].beta[1].delta[1]",
           reason: InvalidArgumentReason.ILLEGAL_SPARSE_ARRAY,
         },
@@ -453,7 +477,13 @@ describe("parser tests", () => {
 
     const parseResult = parseSubCommandClause({
       command: subCommand,
-      potentialArgs: ["-a.b.g=foo1", "-a.b.d=1", "-a.b.d=2", "-a.b.d=3", "-e.d=1"],
+      potentialArgs: [
+        "-a.b.g=foo1",
+        "-a.b.d=1",
+        "-a.b.d=2",
+        "-a.b.d=3",
+        "-e.d=1",
+      ],
     });
     expectParseResult(parseResult, {
       command: subCommand,
@@ -741,8 +771,9 @@ describe("parser tests", () => {
     const field = {
       name: "field",
       type: ValueTypeName.STRING,
-      validate: (value: ValueType | PopulatedValues | Array<PopulatedValues>) =>
-        value === "x" ? "x is not allowed" : undefined,
+      validate: (
+        value: ValueType | PopulatedValues | Array<PopulatedValues>,
+      ) => (value === "x" ? "x is not allowed" : undefined),
     };
     const subCommand: SubCommand = {
       name: "subCommand",
@@ -784,9 +815,9 @@ describe("parser tests", () => {
         message: "x is not allowed",
       },
     ]);
-    expect(getInvalidArgumentString(parseResult.invalidArguments[0]!, false)).toEqual(
-      "opt.sub.field='x' (custom validation: x is not allowed)",
-    );
+    expect(
+      getInvalidArgumentString(parseResult.invalidArguments[0]!, false),
+    ).toEqual("opt.sub.field='x' (custom validation: x is not allowed)");
 
     parseResult = parseSubCommandClause({
       command: subCommand,
@@ -801,20 +832,25 @@ describe("parser tests", () => {
         message: "x is not allowed",
       },
     ]);
-    expect(getInvalidArgumentString(parseResult.invalidArguments[0]!, false)).toEqual(
-      "arr[1].field='x' (custom validation: x is not allowed)",
-    );
+    expect(
+      getInvalidArgumentString(parseResult.invalidArguments[0]!, false),
+    ).toEqual("arr[1].field='x' (custom validation: x is not allowed)");
   });
 
   test("Custom validators receive all provided values regardless of declaration order", () => {
     const seen: Array<unknown> = [];
-    const conflict = (other: string) => (value: unknown, ctx: ValidationContext) => {
-      const values = ctx.values as PopulatedValues;
-      seen.push({ path: ctx.path, argument: ctx.argument.type, command: ctx.command.name });
-      return value === "x" && values[other] === "y"
-        ? `${ctx.path} conflicts with ${other}`
-        : undefined;
-    };
+    const conflict =
+      (other: string) => (value: unknown, ctx: ValidationContext) => {
+        const values = ctx.values as PopulatedValues;
+        seen.push({
+          path: ctx.path,
+          argument: ctx.argument.type,
+          command: ctx.command.name,
+        });
+        return value === "x" && values[other] === "y"
+          ? `${ctx.path} conflicts with ${other}`
+          : undefined;
+      };
     const makeCommand = (first: "a" | "b"): SubCommand => {
       const a = {
         name: "a",
@@ -846,7 +882,11 @@ describe("parser tests", () => {
         InvalidArgumentReason.CUSTOM_VALIDATION,
       );
     }
-    expect(seen[0]).toEqual({ path: "a", argument: ValueTypeName.STRING, command: "subCommand" });
+    expect(seen[0]).toEqual({
+      path: "a",
+      argument: ValueTypeName.STRING,
+      command: "subCommand",
+    });
   });
 
   test("Custom validators only run once all built-in validation has passed", () => {
@@ -905,7 +945,9 @@ describe("parser tests", () => {
       command: subCommand,
       potentialArgs: ["--plain=p", "--arr[0].field=a", "--arr[1].field=b"],
     });
-    expect(parseResult.invalidArguments.map((ia) => ia.name)).toEqual(["arr[1].field"]);
+    expect(parseResult.invalidArguments.map((ia) => ia.name)).toEqual([
+      "arr[1].field",
+    ]);
     expect(rootValues).toEqual({
       plain: "p",
       arr: [{ field: "a" }, { field: "b" }],
@@ -920,12 +962,20 @@ describe("parser tests", () => {
       argument: {
         ...command.argument!,
         validate: (value: unknown, ctx: ValidationContext) => {
-          received = { value, values: ctx.values, path: ctx.path, command: ctx.command.name };
+          received = {
+            value,
+            values: ctx.values,
+            path: ctx.path,
+            command: ctx.command.name,
+          };
           return undefined;
         },
       },
     };
-    parseGlobalCommandClause({ command: withValidator, potentialArgs: ["foo"] });
+    parseGlobalCommandClause({
+      command: withValidator,
+      potentialArgs: ["foo"],
+    });
     expect(received).toEqual({
       value: "foo",
       values: "foo",

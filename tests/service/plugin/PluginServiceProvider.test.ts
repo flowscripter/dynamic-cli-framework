@@ -35,7 +35,11 @@ function getCLIConfig(): CLIConfig {
 }
 
 function getRemoteConfig(): NpmjsPluginRepositoryConfig {
-  return { name: "remote", registryUrl: "https://registry.npmjs.org", packageJsonNamespace: "ns" };
+  return {
+    name: "remote",
+    registryUrl: "https://registry.npmjs.org",
+    packageJsonNamespace: "ns",
+  };
 }
 
 function getLocalConfig(): NpmPluginRepositoryConfig {
@@ -78,9 +82,16 @@ function makePluginServiceProviderFactory(): ServiceProviderFactory {
 // without needing to add a way to inject a custom MarketplacePluginManager.
 function stubPluginManager(
   pluginService: DefaultPluginService,
-  opts: { commandFactoryHandle?: string; spFactoryHandle?: string; failingHandle?: string },
+  opts: {
+    commandFactoryHandle?: string;
+    spFactoryHandle?: string;
+    failingHandle?: string;
+  },
 ): void {
-  const pluginManager = pluginService.pluginManager as unknown as Record<string, unknown>;
+  const pluginManager = pluginService.pluginManager as unknown as Record<
+    string,
+    unknown
+  >;
   pluginManager["registerExtensions"] = async () => {};
   pluginManager["getRegisteredExtensions"] = async (ep: string) => {
     if (ep === DYNAMIC_CLI_FRAMEWORK_COMMAND_FACTORY_EXTENSION_POINT) {
@@ -98,7 +109,8 @@ function stubPluginManager(
   };
   pluginManager["instantiate"] = async (handle: string) => {
     if (handle === opts.commandFactoryHandle) return pluginCommandFactory;
-    if (handle === opts.spFactoryHandle) return makePluginServiceProviderFactory();
+    if (handle === opts.spFactoryHandle)
+      return makePluginServiceProviderFactory();
     if (handle === opts.failingHandle) throw new Error("plugin is broken");
     throw new Error(`Unknown handle: ${handle}`);
   };
@@ -118,7 +130,10 @@ function stubRefreshablePluginManager(
   },
 ): { refreshCount: () => number } {
   let refreshCount = 0;
-  const pluginManager = pluginService.pluginManager as unknown as Record<string, unknown>;
+  const pluginManager = pluginService.pluginManager as unknown as Record<
+    string,
+    unknown
+  >;
   pluginManager["registerExtensions"] = async () => {};
   pluginManager["refresh"] = async () => {
     refreshCount++;
@@ -133,7 +148,9 @@ function stubRefreshablePluginManager(
     return handles.map((extensionHandle) => ({ extensionHandle }));
   };
   pluginManager["instantiate"] = async (handle: string) => {
-    const factory = extensions.commandFactories.get(handle) ?? extensions.spFactories.get(handle);
+    const factory =
+      extensions.commandFactories.get(handle) ??
+      extensions.spFactories.get(handle);
     if (factory === undefined) throw new Error(`Unknown handle: ${handle}`);
     if (factory instanceof Error) throw factory;
     return factory;
@@ -218,9 +235,9 @@ describe("PluginServiceProvider", () => {
     stubPluginManager(pluginService, {});
 
     let injectedSpawn: unknown;
-    (pluginService.pluginManager as unknown as Record<string, unknown>)["setSpawn"] = (
-      spawn: unknown,
-    ) => {
+    (pluginService.pluginManager as unknown as Record<string, unknown>)[
+      "setSpawn"
+    ] = (spawn: unknown) => {
       injectedSpawn = spawn;
     };
 
@@ -269,7 +286,9 @@ describe("PluginServiceProvider", () => {
         .some((sp) => sp.serviceId === "PLUGIN_DEMO_SERVICE"),
     ).toBeTrue();
     expect(context.doesServiceExist("PLUGIN_DEMO_SERVICE")).toBeTrue();
-    expect(context.getServiceById("PLUGIN_DEMO_SERVICE")).toEqual({ demo: true });
+    expect(context.getServiceById("PLUGIN_DEMO_SERVICE")).toEqual({
+      demo: true,
+    });
   });
 
   test("initService records the loaded command names and service IDs per plugin", async () => {
@@ -323,7 +342,9 @@ describe("PluginServiceProvider", () => {
 
     await provider.initService(context);
 
-    expect(warnings).toEqual(["Plugin broken-plugin failed to load: plugin is broken"]);
+    expect(warnings).toEqual([
+      "Plugin broken-plugin failed to load: plugin is broken",
+    ]);
     expect(pluginService.getLoadedExtensions("broken-plugin")).toEqual({
       commands: [],
       services: [],
@@ -352,7 +373,10 @@ describe("PluginServiceProvider", () => {
     await provider.initService(new DefaultContext(getCLIConfig()));
     expect(commandRegistry.getSubCommandByName("second-demo")).toBeUndefined();
 
-    commandFactories.set("0:second-plugin:0", commandFactoryNamed("second-demo"));
+    commandFactories.set(
+      "0:second-plugin:0",
+      commandFactoryNamed("second-demo"),
+    );
     await pluginService.refresh();
 
     expect(stub.refreshCount()).toEqual(1);
@@ -362,7 +386,9 @@ describe("PluginServiceProvider", () => {
       services: [],
       errors: [],
     });
-    expect(pluginService.getLoadedExtensions("first-plugin")?.commands).toEqual(["first-demo"]);
+    expect(pluginService.getLoadedExtensions("first-plugin")?.commands).toEqual(
+      ["first-demo"],
+    );
   });
 
   test("a second refresh registers nothing and throws nothing", async () => {
@@ -377,14 +403,19 @@ describe("PluginServiceProvider", () => {
     const info = await provider.getServiceInfo(getCLIConfig());
     const pluginService = info.service as DefaultPluginService;
     const commandFactories = new Map<string, CommandFactory | Error>();
-    stubRefreshablePluginManager(pluginService, { commandFactories, spFactories: new Map() });
+    stubRefreshablePluginManager(pluginService, {
+      commandFactories,
+      spFactories: new Map(),
+    });
     await provider.initService(new DefaultContext(getCLIConfig()));
 
     commandFactories.set("0:new-plugin:0", commandFactoryNamed("new-demo"));
     await pluginService.refresh();
     await pluginService.refresh();
 
-    expect(pluginService.getLoadedExtensions("new-plugin")?.commands).toEqual(["new-demo"]);
+    expect(pluginService.getLoadedExtensions("new-plugin")?.commands).toEqual([
+      "new-demo",
+    ]);
     expect(commandRegistry.getSubCommandByName("new-demo")).toBeDefined();
   });
 
@@ -400,14 +431,19 @@ describe("PluginServiceProvider", () => {
     const info = await provider.getServiceInfo(getCLIConfig());
     const pluginService = info.service as DefaultPluginService;
     const spFactories = new Map<string, ServiceProviderFactory>();
-    stubRefreshablePluginManager(pluginService, { commandFactories: new Map(), spFactories });
+    stubRefreshablePluginManager(pluginService, {
+      commandFactories: new Map(),
+      spFactories,
+    });
     const context = new DefaultContext(getCLIConfig());
     await provider.initService(context);
 
     spFactories.set("0:sp-plugin:0", makePluginServiceProviderFactory());
     await pluginService.refresh();
 
-    expect(context.getServiceById("PLUGIN_DEMO_SERVICE")).toEqual({ demo: true });
+    expect(context.getServiceById("PLUGIN_DEMO_SERVICE")).toEqual({
+      demo: true,
+    });
     expect(
       serviceProviderRegistry
         .getServiceProviders()
@@ -427,7 +463,10 @@ describe("PluginServiceProvider", () => {
     const info = await provider.getServiceInfo(getCLIConfig());
     const pluginService = info.service as DefaultPluginService;
     const commandFactories = new Map<string, CommandFactory | Error>();
-    stubRefreshablePluginManager(pluginService, { commandFactories, spFactories: new Map() });
+    stubRefreshablePluginManager(pluginService, {
+      commandFactories,
+      spFactories: new Map(),
+    });
     const context = new DefaultContext(getCLIConfig());
     const warnings: string[] = [];
     context.addServiceInstance(PRINTER_SERVICE_ID, {
@@ -441,10 +480,14 @@ describe("PluginServiceProvider", () => {
     commandFactories.set("0:broken-plugin:0", new Error("plugin is broken"));
     commandFactories.set("0:good-plugin:0", commandFactoryNamed("good-demo"));
 
-    await expect(pluginService.refresh()).rejects.toThrow("Failed to load plugins: broken-plugin");
+    await expect(pluginService.refresh()).rejects.toThrow(
+      "Failed to load plugins: broken-plugin",
+    );
 
     expect(commandRegistry.getSubCommandByName("good-demo")).toBeDefined();
-    expect(warnings).toEqual(["Plugin broken-plugin failed to load: plugin is broken"]);
+    expect(warnings).toEqual([
+      "Plugin broken-plugin failed to load: plugin is broken",
+    ]);
     expect(pluginService.getLoadedExtensions("broken-plugin")?.errors).toEqual([
       "plugin is broken",
     ]);
@@ -459,9 +502,9 @@ describe("PluginServiceProvider", () => {
       new DefaultServiceProviderRegistry(),
     );
     const info = await provider.getServiceInfo(getCLIConfig());
-    await expect((info.service as DefaultPluginService).refresh()).rejects.toThrow(
-      "Plugin service has not been initialised",
-    );
+    await expect(
+      (info.service as DefaultPluginService).refresh(),
+    ).rejects.toThrow("Plugin service has not been initialised");
   });
 
   test("getServiceInfo returns the commands of a supplied pluginCommandsFactory", async () => {

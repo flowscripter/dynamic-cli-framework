@@ -12,7 +12,10 @@ import TtyTerminal from "../../../src/terminal/TtyTerminal.ts";
 import TtyStyler from "../../../src/terminal/TtyStyler.ts";
 import { tmpdir } from "node:os";
 import StreamString from "../../fixtures/StreamString.ts";
-import { PRINTER_SERVICE_ID, SHUTDOWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  PRINTER_SERVICE_ID,
+  SHUTDOWN_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultContext from "../../../src/runtime/DefaultContext.ts";
 import { getCLIConfig } from "../../fixtures/CLIConfig.ts";
 
@@ -68,7 +71,10 @@ function getFakePrinterService(): {
 function getFakeSpawnService(
   onOutputLines: Array<{ line: string; stream: "stdout" | "stderr" }>,
   result: { ok: boolean; exitCode?: number; error?: Error; timedOut?: boolean },
-): { spawnService: SpawnService; receivedOptions: Array<SpawnOptions | undefined> } {
+): {
+  spawnService: SpawnService;
+  receivedOptions: Array<SpawnOptions | undefined>;
+} {
   const receivedOptions: Array<SpawnOptions | undefined> = [];
   const spawnService = {
     spawn: (_command: ReadonlyArray<string>, options?: SpawnOptions) => {
@@ -159,10 +165,13 @@ describe("SpawnInterfaceAdapter tests", () => {
 
   test("clears the marked/quoted block on success", async () => {
     const { printerService, state } = getFakePrinterService();
-    const { spawnService } = getFakeSpawnService([{ line: "installed ok", stream: "stdout" }], {
-      ok: true,
-      exitCode: 0,
-    });
+    const { spawnService } = getFakeSpawnService(
+      [{ line: "installed ok", stream: "stdout" }],
+      {
+        ok: true,
+        exitCode: 0,
+      },
+    );
     const adapter = new SpawnInterfaceAdapter(spawnService, printerService);
 
     await adapter.spawn(["bun", "add", "foo"], { cwd: "/tmp" });
@@ -313,7 +322,9 @@ describe("SpawnInterfaceAdapter tests", () => {
     // blank trailing line, matching the banner startup task's output.
     await printerService.info(printerService.blue("banner line 1\n"));
     await printerService.info(`  ${printerService.primary("banner line 2")}\n`);
-    await printerService.info(`  ${printerService.secondary("version: 1.0.0")}\n`);
+    await printerService.info(
+      `  ${printerService.secondary("version: 1.0.0")}\n`,
+    );
     await printerService.info("\n");
     const preSpawnOutput = dummyStderr.getString();
 
@@ -371,7 +382,11 @@ describe("SpawnInterfaceAdapter tests", () => {
     const adapter = new SpawnInterfaceAdapter(spawnService, printerService);
 
     const result = await adapter.spawn(
-      [process.execPath, "-e", `console.log("diagnostic output"); process.exit(1);`],
+      [
+        process.execPath,
+        "-e",
+        `console.log("diagnostic output"); process.exit(1);`,
+      ],
       { cwd: tmpdir() },
     );
 
@@ -381,25 +396,37 @@ describe("SpawnInterfaceAdapter tests", () => {
     expect(output).toContain("diagnostic output");
 
     // A subsequent spawn() must not throw "already marking" - bookkeeping was reset.
-    const secondResult = await adapter.spawn([process.execPath, "-e", `console.log("hello");`], {
-      cwd: tmpdir(),
-    });
+    const secondResult = await adapter.spawn(
+      [process.execPath, "-e", `console.log("hello");`],
+      {
+        cwd: tmpdir(),
+      },
+    );
     expect(secondResult.ok).toBeTrue();
   });
 
   test("forwards timeoutMs from spawn() options through to the underlying SpawnService", async () => {
     const { printerService } = getFakePrinterService();
-    const { spawnService, receivedOptions } = getFakeSpawnService([], { ok: true, exitCode: 0 });
+    const { spawnService, receivedOptions } = getFakeSpawnService([], {
+      ok: true,
+      exitCode: 0,
+    });
     const adapter = new SpawnInterfaceAdapter(spawnService, printerService);
 
-    await adapter.spawn(["bun", "add", "foo"], { cwd: "/tmp", timeoutMs: 5000 });
+    await adapter.spawn(["bun", "add", "foo"], {
+      cwd: "/tmp",
+      timeoutMs: 5000,
+    });
 
     expect(receivedOptions[0]?.timeoutMs).toBe(5000);
   });
 
   test("omits timeoutMs when not provided to spawn()", async () => {
     const { printerService } = getFakePrinterService();
-    const { spawnService, receivedOptions } = getFakeSpawnService([], { ok: true, exitCode: 0 });
+    const { spawnService, receivedOptions } = getFakeSpawnService([], {
+      ok: true,
+      exitCode: 0,
+    });
     const adapter = new SpawnInterfaceAdapter(spawnService, printerService);
 
     await adapter.spawn(["bun", "add", "foo"], { cwd: "/tmp" });
@@ -409,10 +436,16 @@ describe("SpawnInterfaceAdapter tests", () => {
 
   test("maps a timed-out SpawnService result to a timedOut SpawnResult", async () => {
     const { printerService } = getFakePrinterService();
-    const { spawnService } = getFakeSpawnService([], { ok: false, timedOut: true });
+    const { spawnService } = getFakeSpawnService([], {
+      ok: false,
+      timedOut: true,
+    });
     const adapter = new SpawnInterfaceAdapter(spawnService, printerService);
 
-    const result = await adapter.spawn(["bun", "add", "foo"], { cwd: "/tmp", timeoutMs: 5000 });
+    const result = await adapter.spawn(["bun", "add", "foo"], {
+      cwd: "/tmp",
+      timeoutMs: 5000,
+    });
 
     expect(result).toEqual({ ok: false, timedOut: true });
   });

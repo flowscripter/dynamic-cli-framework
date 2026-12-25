@@ -43,7 +43,10 @@ export default interface BaseCLIFeatureOptions {
    *
    * Defaults to no extra lines.
    */
-  readonly upgradeMessageLines?: (oldVersion: string, newVersion: string) => ReadonlyArray<string>;
+  readonly upgradeMessageLines?: (
+    oldVersion: string,
+    newVersion: string,
+  ) => ReadonlyArray<string>;
   readonly pluginServiceEnabled?: boolean;
   readonly pluginServiceRemoteConfig?: NpmjsPluginRepositoryConfig;
   readonly pluginServiceLocalConfig?: NpmPluginRepositoryConfig;
@@ -71,7 +74,10 @@ export default interface BaseCLIFeatureOptions {
    * Reads the source named by the `script` command's location argument, with the help text of that
    * argument. Defaults to a reader of a file path, or `-` for stdin.
    */
-  readonly scriptSourceReader?: { reader: ScriptSourceReader; locationDescription: string };
+  readonly scriptSourceReader?: {
+    reader: ScriptSourceReader;
+    locationDescription: string;
+  };
   readonly validateAllCommands?: boolean;
   readonly promptingEnabled?: boolean;
   /**

@@ -1,5 +1,8 @@
 import type { CompletionService } from "@flowscripter/dynamic-cli-framework-api";
-import { type CompletionItem, ShellType } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  type CompletionItem,
+  ShellType,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { CommandRegistry } from "@flowscripter/dynamic-cli-framework-api";
 import type ShellHandler from "./shell/ShellHandler.ts";
 import BashShellHandler from "./shell/bash.ts";
@@ -23,8 +26,15 @@ export default class DefaultCompletionService implements CompletionService {
     this.#commandRegistry = registry;
   }
 
-  getBootstrapScript(shellType: ShellType, cliName: string, executablePath: string): string {
-    return this.#getHandler(shellType).getBootstrapScript(cliName, executablePath);
+  getBootstrapScript(
+    shellType: ShellType,
+    cliName: string,
+    executablePath: string,
+  ): string {
+    return this.#getHandler(shellType).getBootstrapScript(
+      cliName,
+      executablePath,
+    );
   }
 
   getDefaultConfigPath(shellType: ShellType): string {
@@ -35,7 +45,10 @@ export default class DefaultCompletionService implements CompletionService {
     return this.#getHandler(shellType).validateEnvironment();
   }
 
-  formatCompletions(shellType: ShellType, completions: ReadonlyArray<CompletionItem>): string {
+  formatCompletions(
+    shellType: ShellType,
+    completions: ReadonlyArray<CompletionItem>,
+  ): string {
     return this.#getHandler(shellType).formatCompletions(completions);
   }
 
@@ -64,19 +77,28 @@ export default class DefaultCompletionService implements CompletionService {
     const previousWords = relevantWords.slice(0, -1);
     const endsWithSpace = beforeCursor.endsWith(" ");
 
-    if (relevantWords.length === 0 || (relevantWords.length === 1 && !endsWithSpace)) {
+    if (
+      relevantWords.length === 0 ||
+      (relevantWords.length === 1 && !endsWithSpace)
+    ) {
       return Promise.resolve(this.#completeCommandName(currentWord));
     }
 
     if (endsWithSpace) {
       const commandWord = relevantWords[0]!;
-      return Promise.resolve(this.#completeAfterCommand(commandWord, relevantWords.slice(1), ""));
+      return Promise.resolve(
+        this.#completeAfterCommand(commandWord, relevantWords.slice(1), ""),
+      );
     }
 
     const commandWord = previousWords[0];
     if (commandWord) {
       return Promise.resolve(
-        this.#completeAfterCommand(commandWord, previousWords.slice(1), currentWord),
+        this.#completeAfterCommand(
+          commandWord,
+          previousWords.slice(1),
+          currentWord,
+        ),
       );
     }
 
@@ -91,9 +113,15 @@ export default class DefaultCompletionService implements CompletionService {
     // Check for group:member pattern
     if (commandWord.includes(":")) {
       const result =
-        this.#commandRegistry!.getGroupCommandAndMemberSubCommandByJoinedName(commandWord);
+        this.#commandRegistry!.getGroupCommandAndMemberSubCommandByJoinedName(
+          commandWord,
+        );
       if (result) {
-        return this.#completeSubCommandArgs(result.command, intermediateWords, currentWord);
+        return this.#completeSubCommandArgs(
+          result.command,
+          intermediateWords,
+          currentWord,
+        );
       }
     }
 
@@ -101,7 +129,8 @@ export default class DefaultCompletionService implements CompletionService {
     if (currentWord.includes(":")) {
       const colonIdx = currentWord.indexOf(":");
       const groupPart = currentWord.substring(0, colonIdx);
-      const groupCommand = this.#commandRegistry!.getGroupCommandByName(groupPart);
+      const groupCommand =
+        this.#commandRegistry!.getGroupCommandByName(groupPart);
       if (groupCommand) {
         return groupCommand.memberSubCommands
           .filter((sc) => `${groupPart}:${sc.name}`.startsWith(currentWord))
@@ -115,7 +144,8 @@ export default class DefaultCompletionService implements CompletionService {
     // Check global command (--name pattern)
     if (commandWord.startsWith("--")) {
       const globalCommandName = commandWord.substring(2);
-      const globalCommand = this.#commandRegistry!.getGlobalCommandByName(globalCommandName);
+      const globalCommand =
+        this.#commandRegistry!.getGlobalCommandByName(globalCommandName);
       if (globalCommand) {
         if (globalCommand.argument?.allowableValues) {
           return globalCommand.argument.allowableValues
@@ -129,11 +159,16 @@ export default class DefaultCompletionService implements CompletionService {
     // Check sub-command
     const subCommand = this.#commandRegistry!.getSubCommandByName(commandWord);
     if (subCommand) {
-      return this.#completeSubCommandArgs(subCommand, intermediateWords, currentWord);
+      return this.#completeSubCommandArgs(
+        subCommand,
+        intermediateWords,
+        currentWord,
+      );
     }
 
     // Check group command (suggest members)
-    const groupCommand = this.#commandRegistry!.getGroupCommandByName(commandWord);
+    const groupCommand =
+      this.#commandRegistry!.getGroupCommandByName(commandWord);
     if (groupCommand) {
       return groupCommand.memberSubCommands
         .filter((sc) => sc.name.startsWith(currentWord))
@@ -158,7 +193,8 @@ export default class DefaultCompletionService implements CompletionService {
     }
 
     // Group:member joined names
-    const groupAndMembers = this.#commandRegistry!.getGroupAndMemberCommandsByJoinedName();
+    const groupAndMembers =
+      this.#commandRegistry!.getGroupAndMemberCommandsByJoinedName();
     for (const [joinedName, entry] of groupAndMembers) {
       if (joinedName.startsWith(prefix)) {
         completions.push({
@@ -255,7 +291,10 @@ export default class DefaultCompletionService implements CompletionService {
     for (const opt of subCommand.options) {
       if ("name" in opt) {
         const optName = `--${(opt as Option).name}`;
-        if (!previousArgs.includes(optName) && optName.startsWith(currentWord)) {
+        if (
+          !previousArgs.includes(optName) &&
+          optName.startsWith(currentWord)
+        ) {
           completions.push({
             value: optName,
             description: (opt as Option).description,
@@ -280,7 +319,10 @@ export default class DefaultCompletionService implements CompletionService {
     return completions;
   }
 
-  #countPositionalArgs(args: ReadonlyArray<string>, subCommand: SubCommand): number {
+  #countPositionalArgs(
+    args: ReadonlyArray<string>,
+    subCommand: SubCommand,
+  ): number {
     let count = 0;
     let i = 0;
     while (i < args.length) {
@@ -289,7 +331,9 @@ export default class DefaultCompletionService implements CompletionService {
         // Skip option and its value
         const optName = arg.startsWith("--") ? arg.substring(2) : undefined;
         const option = optName
-          ? subCommand.options.find((o) => "name" in o && (o as Option).name === optName)
+          ? subCommand.options.find(
+              (o) => "name" in o && (o as Option).name === optName,
+            )
           : undefined;
         if (option && option.type !== undefined) {
           i++; // skip the option value

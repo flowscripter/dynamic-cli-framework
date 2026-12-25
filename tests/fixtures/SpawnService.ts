@@ -12,13 +12,19 @@ export interface SpawnCall {
 // handler provides them, and returns the handler's result.
 export function getSpawnService(
   handler: (command: ReadonlyArray<string>) => SpawnResult,
-  outputFor: (command: ReadonlyArray<string>) => ReadonlyArray<string> = () => [],
+  outputFor: (
+    command: ReadonlyArray<string>,
+  ) => ReadonlyArray<string> = () => [],
 ): { spawnService: SpawnService; calls: SpawnCall[] } {
   const calls: SpawnCall[] = [];
   const spawnService = {
     spawn: (command: ReadonlyArray<string>, options?: SpawnOptions) => {
       calls.push({ command, options });
-      if (options && "onOutput" in options && typeof options.onOutput === "function") {
+      if (
+        options &&
+        "onOutput" in options &&
+        typeof options.onOutput === "function"
+      ) {
         for (const line of outputFor(command)) {
           options.onOutput(line, "stdout");
         }

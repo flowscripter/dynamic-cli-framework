@@ -39,7 +39,10 @@ describe("parseBrewInstalledVersions", () => {
   });
 
   test("handles surrounding whitespace and newlines", () => {
-    expect(parse("  example-cli   3.0.10\n  3.0.11 \n")).toEqual(["3.0.10", "3.0.11"]);
+    expect(parse("  example-cli   3.0.10\n  3.0.11 \n")).toEqual([
+      "3.0.10",
+      "3.0.11",
+    ]);
   });
 
   test("returns nothing for empty output or a name only", () => {
@@ -63,37 +66,67 @@ describe("getLatestHomebrewVersion", () => {
   });
 
   test("fails when not configured, without a FetchService or with an invalid tap", async () => {
-    const fetchService = getFetchService(() => new Response("", { status: 200 }));
-    expect((await getLatestHomebrewVersion(fetchService, undefined)).ok).toBe(false);
-    expect((await getLatestHomebrewVersion(undefined, location)).ok).toBe(false);
+    const fetchService = getFetchService(
+      () => new Response("", { status: 200 }),
+    );
+    expect((await getLatestHomebrewVersion(fetchService, undefined)).ok).toBe(
+      false,
+    );
+    expect((await getLatestHomebrewVersion(undefined, location)).ok).toBe(
+      false,
+    );
     expect(
-      (await getLatestHomebrewVersion(fetchService, { tap: "invalid", formula: "example-cli" })).ok,
+      (
+        await getLatestHomebrewVersion(fetchService, {
+          tap: "invalid",
+          formula: "example-cli",
+        })
+      ).ok,
     ).toBe(false);
   });
 
   test("fails on an HTTP error, an unparseable formula or a fetch error", async () => {
     const notFound = getFetchService(() => new Response("", { status: 404 }));
     const notFoundResult = await getLatestHomebrewVersion(notFound, location);
-    expect(!notFoundResult.ok && notFoundResult.error.message).toContain("HTTP 404");
+    expect(!notFoundResult.ok && notFoundResult.error.message).toContain(
+      "HTTP 404",
+    );
 
-    const noVersion = getFetchService(() => new Response("nothing here", { status: 200 }));
+    const noVersion = getFetchService(
+      () => new Response("nothing here", { status: 200 }),
+    );
     const noVersionResult = await getLatestHomebrewVersion(noVersion, location);
-    expect(!noVersionResult.ok && noVersionResult.error.message).toContain("Could not parse");
+    expect(!noVersionResult.ok && noVersionResult.error.message).toContain(
+      "Could not parse",
+    );
 
-    const rejected = getFetchService(() => Promise.reject(new Error("network error")));
+    const rejected = getFetchService(() =>
+      Promise.reject(new Error("network error")),
+    );
     const rejectedResult = await getLatestHomebrewVersion(rejected, location);
-    expect(!rejectedResult.ok && rejectedResult.error.message).toContain("network error");
+    expect(!rejectedResult.ok && rejectedResult.error.message).toContain(
+      "network error",
+    );
   });
 });
 
 describe("isHomebrewInstalled", () => {
   test("reflects the result of brew list", async () => {
     const installed = getSpawnService(() => ({ ok: true, exitCode: 0 }));
-    expect(await isHomebrewInstalled(installed.spawnService, location)).toBe(true);
-    expect(installed.calls[0]?.command).toEqual(["brew", "list", "--versions", "example-cli"]);
+    expect(await isHomebrewInstalled(installed.spawnService, location)).toBe(
+      true,
+    );
+    expect(installed.calls[0]?.command).toEqual([
+      "brew",
+      "list",
+      "--versions",
+      "example-cli",
+    ]);
 
     const missing = getSpawnService(() => ({ ok: false, exitCode: 1 }));
-    expect(await isHomebrewInstalled(missing.spawnService, location)).toBe(false);
+    expect(await isHomebrewInstalled(missing.spawnService, location)).toBe(
+      false,
+    );
   });
 
   test("is false without a SpawnService or location", async () => {
@@ -108,7 +141,10 @@ describe("upgradeViaHomebrew", () => {
     command[1] === "list" ? ["example-cli 9.9.9"] : [];
 
   test("updates, upgrades and verifies the installed version", async () => {
-    const { spawnService, calls } = getSpawnService(() => ({ ok: true, exitCode: 0 }), listOutput);
+    const { spawnService, calls } = getSpawnService(
+      () => ({ ok: true, exitCode: 0 }),
+      listOutput,
+    );
     await upgradeViaHomebrew(spawnService, undefined, location, "9.9.9");
     expect(calls.map((c) => c.command)).toEqual([
       ["brew", "update"],
@@ -118,20 +154,25 @@ describe("upgradeViaHomebrew", () => {
   });
 
   test("fails when brew update fails", async () => {
-    const { spawnService, calls } = getSpawnService(() => ({ ok: false, exitCode: 1 }));
-    await expect(upgradeViaHomebrew(spawnService, undefined, location, "9.9.9")).rejects.toThrow(
-      "brew update failed",
-    );
+    const { spawnService, calls } = getSpawnService(() => ({
+      ok: false,
+      exitCode: 1,
+    }));
+    await expect(
+      upgradeViaHomebrew(spawnService, undefined, location, "9.9.9"),
+    ).rejects.toThrow("brew update failed");
     expect(calls.map((c) => c.command)).toEqual([["brew", "update"]]);
   });
 
   test("fails when brew upgrade fails", async () => {
     const { spawnService } = getSpawnService((command) =>
-      command[1] === "update" ? { ok: true, exitCode: 0 } : { ok: false, exitCode: 1 },
+      command[1] === "update"
+        ? { ok: true, exitCode: 0 }
+        : { ok: false, exitCode: 1 },
     );
-    await expect(upgradeViaHomebrew(spawnService, undefined, location, "9.9.9")).rejects.toThrow(
-      "brew upgrade failed",
-    );
+    await expect(
+      upgradeViaHomebrew(spawnService, undefined, location, "9.9.9"),
+    ).rejects.toThrow("brew upgrade failed");
   });
 
   test("fails when the expected version is not installed", async () => {
@@ -139,9 +180,9 @@ describe("upgradeViaHomebrew", () => {
       () => ({ ok: true, exitCode: 0 }),
       (command) => (command[1] === "list" ? ["example-cli 3.0.8"] : []),
     );
-    await expect(upgradeViaHomebrew(spawnService, undefined, location, "9.9.9")).rejects.toThrow(
-      "9.9.9 is not installed (installed: example-cli 3.0.8)",
-    );
+    await expect(
+      upgradeViaHomebrew(spawnService, undefined, location, "9.9.9"),
+    ).rejects.toThrow("9.9.9 is not installed (installed: example-cli 3.0.8)");
   });
 
   test("accepts a v-prefixed installed version", async () => {
@@ -155,13 +196,20 @@ describe("upgradeViaHomebrew", () => {
   test("wraps the install output in quote/mark and clears it on success", async () => {
     const { spawnService, calls } = getSpawnService(
       () => ({ ok: true, exitCode: 0 }),
-      (command) => (command[1] === "list" ? ["example-cli 9.9.9"] : ["==> Upgrading example-cli"]),
+      (command) =>
+        command[1] === "list"
+          ? ["example-cli 9.9.9"]
+          : ["==> Upgrading example-cli"],
     );
     const { printerService, state } = getFakePrinterService();
 
     await upgradeViaHomebrew(spawnService, printerService, location, "9.9.9");
 
-    expect(calls.map((c) => c.options?.mode)).toEqual(["wrapped", "wrapped", "wrapped"]);
+    expect(calls.map((c) => c.options?.mode)).toEqual([
+      "wrapped",
+      "wrapped",
+      "wrapped",
+    ]);
     expect(state.calls.filter((c) => c === "clearMarked")).toHaveLength(2);
     expect(state.infoMessages).toContain("==> Upgrading example-cli\n");
   });
@@ -227,7 +275,13 @@ describe("running executable resolution", () => {
 
         // the temporary directory may itself be behind a symlink (e.g. /var on macOS)
         expect(resolveHomebrewOptExecutable(location)).toEqual(
-          join(realpathSync(prefix), "opt", "example-cli", "bin", "example-cli"),
+          join(
+            realpathSync(prefix),
+            "opt",
+            "example-cli",
+            "bin",
+            "example-cli",
+          ),
         );
       } finally {
         await rm(prefix, { recursive: true, force: true });

@@ -78,7 +78,9 @@ describe("writeFileAtomic", () => {
     const spy = spyOn(fs, "rename").mockImplementation(async (from, to) => {
       calls++;
       if (calls <= 3) {
-        throw Object.assign(new Error("busy"), { code: ["EPERM", "EACCES", "EBUSY"][calls - 1] });
+        throw Object.assign(new Error("busy"), {
+          code: ["EPERM", "EACCES", "EBUSY"][calls - 1],
+        });
       }
       return rename(from, to);
     });

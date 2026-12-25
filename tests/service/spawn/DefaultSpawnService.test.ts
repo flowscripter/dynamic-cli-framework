@@ -3,8 +3,14 @@ import { afterEach, describe, expect, test } from "bun:test";
 import DefaultSpawnService, {
   resolveForPlatform,
 } from "../../../src/service/spawn/DefaultSpawnService.ts";
-import type { PrinterService, ShutdownService } from "@flowscripter/dynamic-cli-framework-api";
-import { PRINTER_SERVICE_ID, SHUTDOWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  PrinterService,
+  ShutdownService,
+} from "@flowscripter/dynamic-cli-framework-api";
+import {
+  PRINTER_SERVICE_ID,
+  SHUTDOWN_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultContext from "../../../src/runtime/DefaultContext.ts";
 import { getCLIConfig } from "../../fixtures/CLIConfig.ts";
 
@@ -125,10 +131,13 @@ describe("DefaultSpawnService tests", () => {
     service.setContext(getContext(printerService, shutdownService));
 
     const lines: Array<{ line: string; stream: "stdout" | "stderr" }> = [];
-    const result = await service.spawn(["sh", "-c", "echo out1; echo err1 >&2"], {
-      mode: "wrapped",
-      onOutput: (line, stream) => lines.push({ line, stream }),
-    });
+    const result = await service.spawn(
+      ["sh", "-c", "echo out1; echo err1 >&2"],
+      {
+        mode: "wrapped",
+        onOutput: (line, stream) => lines.push({ line, stream }),
+      },
+    );
 
     expect(result).toEqual({ ok: true, exitCode: 0 });
     expect(lines).toContainEqual({ line: "out1", stream: "stdout" });
@@ -255,7 +264,10 @@ describe("DefaultSpawnService tests", () => {
 
     expect(result).toEqual({ ok: true, exitCode: 0 });
     expect(lines.length).toEqual(lineCount);
-    expect(lines[lineCount - 1]).toEqual({ line: `line${lineCount}`, stream: "stdout" });
+    expect(lines[lineCount - 1]).toEqual({
+      line: `line${lineCount}`,
+      stream: "stdout",
+    });
   });
 
   test("spawn() with mode ignore discards output and does not touch the printer", async () => {
@@ -264,9 +276,12 @@ describe("DefaultSpawnService tests", () => {
     const { shutdownService } = getFakeShutdownService();
     service.setContext(getContext(printerService, shutdownService));
 
-    const result = await service.spawn(["sh", "-c", "echo out1; echo err1 >&2"], {
-      mode: "ignore",
-    });
+    const result = await service.spawn(
+      ["sh", "-c", "echo out1; echo err1 >&2"],
+      {
+        mode: "ignore",
+      },
+    );
 
     expect(result).toEqual({ ok: true, exitCode: 0 });
     expect(state.hideSpinnerCalls).toEqual(0);
@@ -286,12 +301,17 @@ describe("resolveForPlatform tests", () => {
   test("leaves command untouched on non-win32 platforms", () => {
     Object.defineProperty(process, "platform", { value: "linux" });
 
-    expect(resolveForPlatform(["npm", "install", "foo"])).toEqual(["npm", "install", "foo"]);
+    expect(resolveForPlatform(["npm", "install", "foo"])).toEqual([
+      "npm",
+      "install",
+      "foo",
+    ]);
   });
 
   test("wraps a resolved .cmd shim through cmd.exe on win32", () => {
     Object.defineProperty(process, "platform", { value: "win32" });
-    Bun.which = (bin: string) => (bin === "npm" ? "C:\\Program Files\\nodejs\\npm.CMD" : null);
+    Bun.which = (bin: string) =>
+      bin === "npm" ? "C:\\Program Files\\nodejs\\npm.CMD" : null;
 
     expect(resolveForPlatform(["npm", "install", "foo"])).toEqual([
       "cmd.exe",
@@ -306,7 +326,8 @@ describe("resolveForPlatform tests", () => {
 
   test("does not wrap a resolved non-shim executable on win32", () => {
     Object.defineProperty(process, "platform", { value: "win32" });
-    Bun.which = (bin: string) => (bin === "bun" ? "C:\\Users\\me\\.bun\\bin\\bun.exe" : null);
+    Bun.which = (bin: string) =>
+      bin === "bun" ? "C:\\Users\\me\\.bun\\bin\\bun.exe" : null;
 
     expect(resolveForPlatform(["bun", "add", "foo"])).toEqual([
       "C:\\Users\\me\\.bun\\bin\\bun.exe",
@@ -319,6 +340,10 @@ describe("resolveForPlatform tests", () => {
     Object.defineProperty(process, "platform", { value: "win32" });
     Bun.which = () => null;
 
-    expect(resolveForPlatform(["npm", "install", "foo"])).toEqual(["npm", "install", "foo"]);
+    expect(resolveForPlatform(["npm", "install", "foo"])).toEqual([
+      "npm",
+      "install",
+      "foo",
+    ]);
   });
 });

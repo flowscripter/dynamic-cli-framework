@@ -1,8 +1,14 @@
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import type { CLIConfig } from "@flowscripter/dynamic-cli-framework-api";
 import { UPGRADE_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
-import { PROMPTER_SERVICE_ID, PromptType } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  PROMPTER_SERVICE_ID,
+  PromptType,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { PrompterService } from "@flowscripter/dynamic-cli-framework-api";
 import { KEY_VALUE_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { KeyValueService } from "@flowscripter/dynamic-cli-framework-api";
@@ -10,13 +16,22 @@ import { SPAWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { SpawnService } from "@flowscripter/dynamic-cli-framework-api";
 import { FETCH_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { FetchService } from "@flowscripter/dynamic-cli-framework-api";
-import { Icon, PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  Icon,
+  PRINTER_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
 import DefaultUpgradeService from "./DefaultUpgradeService.ts";
-import { UpgradeSubCommand, type UpgradeMessageLines } from "./command/UpgradeSubCommand.ts";
+import {
+  UpgradeSubCommand,
+  type UpgradeMessageLines,
+} from "./command/UpgradeSubCommand.ts";
 import type { UpgradeLocationsConfig } from "./UpgradeLocationsConfig.ts";
 import getLogger from "../../util/logger.ts";
-import type { StartupTask, StartupTaskOutcome } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  StartupTask,
+  StartupTaskOutcome,
+} from "@flowscripter/dynamic-cli-framework-api";
 
 const logger = getLogger("UpgradeServiceProvider");
 
@@ -120,10 +135,16 @@ export default class UpgradeServiceProvider implements ServiceProvider {
       ? (context.getServiceById(FETCH_SERVICE_ID) as FetchService)
       : undefined;
     if (spawnService === undefined) {
-      logger.debug(() => "SpawnService not available, upgrade install methods will be unavailable");
+      logger.debug(
+        () =>
+          "SpawnService not available, upgrade install methods will be unavailable",
+      );
     }
     if (fetchService === undefined) {
-      logger.debug(() => "FetchService not available, upgrade version checks will be unavailable");
+      logger.debug(
+        () =>
+          "FetchService not available, upgrade version checks will be unavailable",
+      );
     }
     // the KeyValueService from this context is bound to the upgrade service's own scope, so it is
     // kept for runAutoUpgrade(), whose task context is scoped to the task ID instead
@@ -145,7 +166,9 @@ export default class UpgradeServiceProvider implements ServiceProvider {
    *
    * @param context the startup task's context, used to look up the Prompter and Printer services.
    */
-  public async runAutoUpgrade(context: Context): Promise<void | StartupTaskOutcome> {
+  public async runAutoUpgrade(
+    context: Context,
+  ): Promise<void | StartupTaskOutcome> {
     const upgradeService = this.#upgradeService!;
     const cliConfig = this.#cliConfig!;
     const keyValueService = this.#keyValueService;
@@ -159,11 +182,15 @@ export default class UpgradeServiceProvider implements ServiceProvider {
     }
 
     if (!context.doesServiceExist(PROMPTER_SERVICE_ID)) {
-      logger.debug(() => "PrompterService not available, skipping auto-upgrade");
+      logger.debug(
+        () => "PrompterService not available, skipping auto-upgrade",
+      );
       return;
     }
     if (!keyValueService) {
-      logger.debug(() => "KeyValueService not available, skipping auto-upgrade");
+      logger.debug(
+        () => "KeyValueService not available, skipping auto-upgrade",
+      );
       return;
     }
 
@@ -174,11 +201,18 @@ export default class UpgradeServiceProvider implements ServiceProvider {
         return;
       }
       if (status === "enabled") {
-        return this.#checkAndUpgrade(context, upgradeService, cliConfig, keyValueService);
+        return this.#checkAndUpgrade(
+          context,
+          upgradeService,
+          cliConfig,
+          keyValueService,
+        );
       }
     }
 
-    const prompterService = context.getServiceById(PROMPTER_SERVICE_ID) as PrompterService;
+    const prompterService = context.getServiceById(
+      PROMPTER_SERVICE_ID,
+    ) as PrompterService;
     if (!prompterService.promptEnabled) {
       logger.debug(() => "Prompting is disabled, skipping auto-upgrade prompt");
       return;
@@ -192,7 +226,10 @@ export default class UpgradeServiceProvider implements ServiceProvider {
     }
     const installMethod = await upgradeService.detectInstallMethod(os);
     if (!installMethod) {
-      logger.debug(() => "No supported install method detected, skipping auto-upgrade prompt");
+      logger.debug(
+        () =>
+          "No supported install method detected, skipping auto-upgrade prompt",
+      );
       return;
     }
 
@@ -220,7 +257,12 @@ export default class UpgradeServiceProvider implements ServiceProvider {
     }
 
     await keyValueService.set("upgrade-status", "enabled");
-    return this.#checkAndUpgrade(context, upgradeService, cliConfig, keyValueService);
+    return this.#checkAndUpgrade(
+      context,
+      upgradeService,
+      cliConfig,
+      keyValueService,
+    );
   }
 
   async #checkAndUpgrade(
@@ -232,7 +274,9 @@ export default class UpgradeServiceProvider implements ServiceProvider {
     try {
       const checkResult = await upgradeService.getUpgradeCheckResult();
       if (checkResult.status === "failed") {
-        logger.debug(() => `Auto-upgrade check failed: ${checkResult.error.message}`);
+        logger.debug(
+          () => `Auto-upgrade check failed: ${checkResult.error.message}`,
+        );
         return;
       }
       if (checkResult.status !== "checked" || !checkResult.updateAvailable) {
@@ -263,7 +307,9 @@ export default class UpgradeServiceProvider implements ServiceProvider {
         return;
       }
 
-      const executable = upgradeService.resolveUpgradedExecutable(checkResult.installMethod);
+      const executable = upgradeService.resolveUpgradedExecutable(
+        checkResult.installMethod,
+      );
       if (executable === undefined) {
         await printerService?.info(
           `Restart ${cliConfig.name} to use ${upgradeResult.newVersion}\n`,
@@ -277,7 +323,10 @@ export default class UpgradeServiceProvider implements ServiceProvider {
       await upgradeService.refreshUpgradeCheckCache();
       // written now so the restarted process sees the stored upgrade-status
       await keyValueService.flush();
-      const runState = await upgradeService.restart(executable, this.#restartArgs);
+      const runState = await upgradeService.restart(
+        executable,
+        this.#restartArgs,
+      );
       if (runState !== undefined) {
         return { exitRequest: { runState } };
       }

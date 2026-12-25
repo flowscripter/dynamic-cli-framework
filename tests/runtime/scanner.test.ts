@@ -20,12 +20,21 @@ import type { Command } from "@flowscripter/dynamic-cli-framework-api";
 
 function expectScanResult(result: ScanResult, expected: ScanResult) {
   expect(result.unusedArgSequences).toEqual(expected.unusedArgSequences);
-  expect(result.nonModifierCommandClause).toEqual(expected.nonModifierCommandClause!);
-  expect(result.globalModifierCommandClauses).toEqual(expected.globalModifierCommandClauses!);
+  expect(result.nonModifierCommandClause).toEqual(
+    expected.nonModifierCommandClause!,
+  );
+  expect(result.globalModifierCommandClauses).toEqual(
+    expected.globalModifierCommandClauses!,
+  );
 }
 describe("scanner tests", () => {
   test("Scan result is described using command names", () => {
-    const globalModifierCommand = getGlobalModifierCommand("modifier", "m", true, true);
+    const globalModifierCommand = getGlobalModifierCommand(
+      "modifier",
+      "m",
+      true,
+      true,
+    );
     const subCommand = getSubCommandWithOptionAndPositional();
     const groupCommand = getGroupCommand("group", [subCommand]);
 
@@ -33,36 +42,56 @@ describe("scanner tests", () => {
       JSON.parse(
         describeScanResult({
           globalModifierCommandClauses: [
-            { command: globalModifierCommand, potentialArgs: ["--theme", "auto"] },
+            {
+              command: globalModifierCommand,
+              potentialArgs: ["--theme", "auto"],
+            },
           ],
           unusedArgSequences: [["foo"]],
         }),
       ),
     ).toEqual({
-      globalModifierCommandClauses: [{ command: "modifier", potentialArgs: ["--theme", "auto"] }],
+      globalModifierCommandClauses: [
+        { command: "modifier", potentialArgs: ["--theme", "auto"] },
+      ],
       unusedArgSequences: [["foo"]],
     });
     expect(
       JSON.parse(
         describeScanResult({
-          nonModifierCommandClause: { command: subCommand, groupCommand, potentialArgs: [] },
+          nonModifierCommandClause: {
+            command: subCommand,
+            groupCommand,
+            potentialArgs: [],
+          },
           unusedArgSequences: [],
         }),
       ),
     ).toEqual({
-      nonModifierCommandClause: { command: "subCommand", groupCommand: "group", potentialArgs: [] },
+      nonModifierCommandClause: {
+        command: "subCommand",
+        groupCommand: "group",
+        potentialArgs: [],
+      },
       unusedArgSequences: [],
     });
   });
 
   test("Global modifier command scanned", () => {
-    const globalModifierCommand = getGlobalModifierCommand("modifier", "m", true, true);
-    const globalModifierCommandsByName: ReadonlyMap<string, GlobalModifierCommand> = new Map([
-      [globalModifierCommand.name, globalModifierCommand],
-    ]);
-    const globalModifierCommandsByShortAlias: ReadonlyMap<string, GlobalModifierCommand> = new Map([
-      [globalModifierCommand.shortAlias!, globalModifierCommand],
-    ]);
+    const globalModifierCommand = getGlobalModifierCommand(
+      "modifier",
+      "m",
+      true,
+      true,
+    );
+    const globalModifierCommandsByName: ReadonlyMap<
+      string,
+      GlobalModifierCommand
+    > = new Map([[globalModifierCommand.name, globalModifierCommand]]);
+    const globalModifierCommandsByShortAlias: ReadonlyMap<
+      string,
+      GlobalModifierCommand
+    > = new Map([[globalModifierCommand.shortAlias!, globalModifierCommand]]);
 
     const expected: ScanResult = {
       globalModifierCommandClauses: [
@@ -118,13 +147,29 @@ describe("scanner tests", () => {
   });
 
   test("Two global modifier commands scanned", () => {
-    const globalModifierCommand1 = getGlobalModifierCommand("modifier1", "1", true, true);
-    const globalModifierCommand2 = getGlobalModifierCommand("modifier2", "2", true, true);
-    const globalModifierCommandsByName: ReadonlyMap<string, GlobalModifierCommand> = new Map([
+    const globalModifierCommand1 = getGlobalModifierCommand(
+      "modifier1",
+      "1",
+      true,
+      true,
+    );
+    const globalModifierCommand2 = getGlobalModifierCommand(
+      "modifier2",
+      "2",
+      true,
+      true,
+    );
+    const globalModifierCommandsByName: ReadonlyMap<
+      string,
+      GlobalModifierCommand
+    > = new Map([
       [globalModifierCommand1.name, globalModifierCommand1],
       [globalModifierCommand2.name, globalModifierCommand2],
     ]);
-    const globalModifierCommandsByShortAlias: ReadonlyMap<string, GlobalModifierCommand> = new Map([
+    const globalModifierCommandsByShortAlias: ReadonlyMap<
+      string,
+      GlobalModifierCommand
+    > = new Map([
       [globalModifierCommand1.shortAlias!, globalModifierCommand1],
       [globalModifierCommand2.shortAlias!, globalModifierCommand2],
     ]);
@@ -204,16 +249,35 @@ describe("scanner tests", () => {
   });
 
   test("Unused leading args whilst scanning for global modifier command", () => {
-    const globalModifierCommand = getGlobalModifierCommand("modifier", "m", true, true);
-    const globalModifierCommandsByName: ReadonlyMap<string, GlobalModifierCommand> = new Map([
-      [globalModifierCommand.name, globalModifierCommand],
-    ]);
-    const globalModifierCommandsByShortAlias: ReadonlyMap<string, GlobalModifierCommand> = new Map([
-      [globalModifierCommand.shortAlias!, globalModifierCommand],
-    ]);
+    const globalModifierCommand = getGlobalModifierCommand(
+      "modifier",
+      "m",
+      true,
+      true,
+    );
+    const globalModifierCommandsByName: ReadonlyMap<
+      string,
+      GlobalModifierCommand
+    > = new Map([[globalModifierCommand.name, globalModifierCommand]]);
+    const globalModifierCommandsByShortAlias: ReadonlyMap<
+      string,
+      GlobalModifierCommand
+    > = new Map([[globalModifierCommand.shortAlias!, globalModifierCommand]]);
 
     let scanResult = scanForGlobalModifierCommandClauses(
-      [["hello", "--world", "subCommand", "bar", "--goo", "g", "--modifier", "g", "bar"]],
+      [
+        [
+          "hello",
+          "--world",
+          "subCommand",
+          "bar",
+          "--goo",
+          "g",
+          "--modifier",
+          "g",
+          "bar",
+        ],
+      ],
       globalModifierCommandsByName,
       globalModifierCommandsByShortAlias,
     );
@@ -224,11 +288,25 @@ describe("scanner tests", () => {
           potentialArgs: ["g", "bar"],
         },
       ],
-      unusedArgSequences: [["hello", "--world", "subCommand", "bar", "--goo", "g"]],
+      unusedArgSequences: [
+        ["hello", "--world", "subCommand", "bar", "--goo", "g"],
+      ],
     });
 
     scanResult = scanForGlobalModifierCommandClauses(
-      [["hello", "--world", "--modifier", "g", "bar", "--globalCommand", "bar", "--goo", "g"]],
+      [
+        [
+          "hello",
+          "--world",
+          "--modifier",
+          "g",
+          "bar",
+          "--globalCommand",
+          "bar",
+          "--goo",
+          "g",
+        ],
+      ],
       globalModifierCommandsByName,
       globalModifierCommandsByShortAlias,
     );
@@ -309,9 +387,8 @@ describe("scanner tests", () => {
     const nonModifierCommandsByName: ReadonlyMap<string, Command> = new Map([
       [globalCommand.name, globalCommand],
     ]);
-    const globalCommandsByShortAlias: ReadonlyMap<string, GlobalCommand> = new Map([
-      [globalCommand.shortAlias!, globalCommand],
-    ]);
+    const globalCommandsByShortAlias: ReadonlyMap<string, GlobalCommand> =
+      new Map([[globalCommand.shortAlias!, globalCommand]]);
 
     let expected: ScanResult = {
       nonModifierCommandClause: {
@@ -441,12 +518,23 @@ describe("scanner tests", () => {
       [globalCommand.name, globalCommand as Command],
       [subCommand.name, subCommand as Command],
     ]);
-    const globalCommandsByShortAlias: ReadonlyMap<string, GlobalCommand> = new Map([
-      [globalCommand.shortAlias!, globalCommand],
-    ]);
+    const globalCommandsByShortAlias: ReadonlyMap<string, GlobalCommand> =
+      new Map([[globalCommand.shortAlias!, globalCommand]]);
 
     let scanResult = scanForNonModifierCommandClause(
-      [["hello", "--world", "subCommand", "bar", "--goo", "g", "--modifier", "g", "bar"]],
+      [
+        [
+          "hello",
+          "--world",
+          "subCommand",
+          "bar",
+          "--goo",
+          "g",
+          "--modifier",
+          "g",
+          "bar",
+        ],
+      ],
       nonModifierCommandsByName,
       globalCommandsByShortAlias,
     );
@@ -459,7 +547,19 @@ describe("scanner tests", () => {
     });
 
     scanResult = scanForNonModifierCommandClause(
-      [["hello", "--world", "--globalCommand", "bar", "--goo", "g", "--modifier", "g", "bar"]],
+      [
+        [
+          "hello",
+          "--world",
+          "--globalCommand",
+          "bar",
+          "--goo",
+          "g",
+          "--modifier",
+          "g",
+          "bar",
+        ],
+      ],
       nonModifierCommandsByName,
       globalCommandsByShortAlias,
     );
@@ -625,9 +725,8 @@ describe("scanner tests", () => {
     const nonModifierCommandsByName: ReadonlyMap<string, Command> = new Map([
       [globalCommand.name, globalCommand],
     ]);
-    const globalCommandsByShortAlias: ReadonlyMap<string, GlobalCommand> = new Map([
-      [globalCommand.shortAlias!, globalCommand],
-    ]);
+    const globalCommandsByShortAlias: ReadonlyMap<string, GlobalCommand> =
+      new Map([[globalCommand.shortAlias!, globalCommand]]);
 
     const expected: ScanResult = {
       nonModifierCommandClause: {
@@ -672,9 +771,8 @@ describe("scanner tests", () => {
     const nonModifierCommandsByName: ReadonlyMap<string, Command> = new Map([
       [globalCommand.name, globalCommand],
     ]);
-    const globalCommandsByShortAlias: ReadonlyMap<string, GlobalCommand> = new Map([
-      [globalCommand.shortAlias!, globalCommand],
-    ]);
+    const globalCommandsByShortAlias: ReadonlyMap<string, GlobalCommand> =
+      new Map([[globalCommand.shortAlias!, globalCommand]]);
 
     const expected: ScanResult = {
       nonModifierCommandClause: {
@@ -780,7 +878,20 @@ describe("scanner tests", () => {
     ]);
 
     let scanResult = scanForNonModifierCommandClause(
-      [["group1", "subCommand", "bar", "--goo", "g", "group2", "subCommand", "bar", "--goo", "g"]],
+      [
+        [
+          "group1",
+          "subCommand",
+          "bar",
+          "--goo",
+          "g",
+          "group2",
+          "subCommand",
+          "bar",
+          "--goo",
+          "g",
+        ],
+      ],
       nonModifierCommandsByName,
       new Map(),
       groupAndMemberCommandsByJoinedName,
@@ -789,13 +900,34 @@ describe("scanner tests", () => {
       nonModifierCommandClause: {
         groupCommand: groupCommand1,
         command: subCommand,
-        potentialArgs: ["bar", "--goo", "g", "group2", "subCommand", "bar", "--goo", "g"],
+        potentialArgs: [
+          "bar",
+          "--goo",
+          "g",
+          "group2",
+          "subCommand",
+          "bar",
+          "--goo",
+          "g",
+        ],
       },
       unusedArgSequences: [],
     });
 
     scanResult = scanForNonModifierCommandClause(
-      [["group1", "subCommand", "bar", "--goo", "g", "group2:command", "bar", "--goo", "g"]],
+      [
+        [
+          "group1",
+          "subCommand",
+          "bar",
+          "--goo",
+          "g",
+          "group2:command",
+          "bar",
+          "--goo",
+          "g",
+        ],
+      ],
       new Map(),
       new Map(),
       groupAndMemberCommandsByJoinedName,
@@ -804,7 +936,15 @@ describe("scanner tests", () => {
       nonModifierCommandClause: {
         groupCommand: groupCommand1,
         command: subCommand,
-        potentialArgs: ["bar", "--goo", "g", "group2:command", "bar", "--goo", "g"],
+        potentialArgs: [
+          "bar",
+          "--goo",
+          "g",
+          "group2:command",
+          "bar",
+          "--goo",
+          "g",
+        ],
       },
       unusedArgSequences: [],
     });
@@ -817,9 +957,8 @@ describe("scanner tests", () => {
       [subCommand.name, subCommand as Command],
       [globalCommand.name, globalCommand as Command],
     ]);
-    const globalCommandsByShortAlias: ReadonlyMap<string, GlobalCommand> = new Map([
-      [globalCommand.shortAlias!, globalCommand],
-    ]);
+    const globalCommandsByShortAlias: ReadonlyMap<string, GlobalCommand> =
+      new Map([[globalCommand.shortAlias!, globalCommand]]);
 
     let scanResult = scanForNonModifierCommandClause(
       [
@@ -866,14 +1005,37 @@ describe("scanner tests", () => {
     });
 
     scanResult = scanForNonModifierCommandClause(
-      [["subCommand", "bar", "--goo=g", "-1=g", "bar", "-g=bar", "--goo", "g", "-2=g", "bar"]],
+      [
+        [
+          "subCommand",
+          "bar",
+          "--goo=g",
+          "-1=g",
+          "bar",
+          "-g=bar",
+          "--goo",
+          "g",
+          "-2=g",
+          "bar",
+        ],
+      ],
       nonModifierCommandsByName,
       globalCommandsByShortAlias,
     );
     expectScanResult(scanResult, {
       nonModifierCommandClause: {
         command: subCommand,
-        potentialArgs: ["bar", "--goo=g", "-1=g", "bar", "-g=bar", "--goo", "g", "-2=g", "bar"],
+        potentialArgs: [
+          "bar",
+          "--goo=g",
+          "-1=g",
+          "bar",
+          "-g=bar",
+          "--goo",
+          "g",
+          "-2=g",
+          "bar",
+        ],
       },
       unusedArgSequences: [],
     });

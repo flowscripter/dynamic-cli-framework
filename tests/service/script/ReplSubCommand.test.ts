@@ -36,7 +36,12 @@ describe("ReplSubCommand", () => {
   });
 
   test("evaluates multi-line input", async () => {
-    const out = await runRepl(["function twice(n) {", "  return n * 2", "}", "twice(4)"]);
+    const out = await runRepl([
+      "function twice(n) {",
+      "  return n * 2",
+      "}",
+      "twice(4)",
+    ]);
     // the REPL prints a continuation prompt for each buffered line
     expect(outputLines(out).at(-1)).toMatch(/(^|\s)8$/);
   });

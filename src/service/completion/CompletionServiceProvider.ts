@@ -11,7 +11,10 @@ import { PromptType } from "@flowscripter/dynamic-cli-framework-api";
 import type { PrompterService } from "@flowscripter/dynamic-cli-framework-api";
 import { KEY_VALUE_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 import type { KeyValueService } from "@flowscripter/dynamic-cli-framework-api";
-import { Icon, PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  Icon,
+  PRINTER_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
 import type { CommandRegistry } from "@flowscripter/dynamic-cli-framework-api";
 import getLogger from "../../util/logger.ts";
@@ -60,16 +63,22 @@ export default class CompletionServiceProvider implements ServiceProvider {
       return;
     }
 
-    const keyValueService = context.getServiceById(KEY_VALUE_SERVICE_ID) as KeyValueService;
+    const keyValueService = context.getServiceById(
+      KEY_VALUE_SERVICE_ID,
+    ) as KeyValueService;
     if (await keyValueService.has("completion-status")) {
       const status = await keyValueService.get("completion-status");
       if (status === "installed" || status === "declined") {
-        logger.debug(() => `Completion status is '${status}', skipping auto-prompt`);
+        logger.debug(
+          () => `Completion status is '${status}', skipping auto-prompt`,
+        );
         return;
       }
     }
 
-    const prompterService = context.getServiceById(PROMPTER_SERVICE_ID) as PrompterService;
+    const prompterService = context.getServiceById(
+      PROMPTER_SERVICE_ID,
+    ) as PrompterService;
     if (!prompterService.promptEnabled) {
       logger.debug(() => "Prompting is disabled, skipping auto-prompt");
       return;
@@ -134,7 +143,9 @@ export default class CompletionServiceProvider implements ServiceProvider {
       await keyValueService.set("completion-status", "installed");
     } catch (error) {
       if (context.doesServiceExist(PRINTER_SERVICE_ID)) {
-        const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+        const printerService = context.getServiceById(
+          PRINTER_SERVICE_ID,
+        ) as PrinterService;
         await printerService.error(
           `Failed to install completion: ${(error as Error).message}\n`,
           Icon.FAILURE,
@@ -153,7 +164,10 @@ export default class CompletionServiceProvider implements ServiceProvider {
     return available;
   }
 
-  async #installCompletion(context: Context, shellType: ShellType): Promise<void> {
+  async #installCompletion(
+    context: Context,
+    shellType: ShellType,
+  ): Promise<void> {
     const configPath = this.#completionService.getDefaultConfigPath(shellType);
     const bootstrapScript = this.#completionService.getBootstrapScript(
       shellType,
@@ -192,7 +206,9 @@ export default class CompletionServiceProvider implements ServiceProvider {
     await Bun.write(configPath, newContent);
 
     if (context.doesServiceExist(PRINTER_SERVICE_ID)) {
-      const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+      const printerService = context.getServiceById(
+        PRINTER_SERVICE_ID,
+      ) as PrinterService;
       await printerService.info(
         `Shell completion installed for ${shellType}. Restart your shell or run 'source ${configPath}' to activate.\n`,
         Icon.SUCCESS,

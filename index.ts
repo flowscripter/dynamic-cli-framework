@@ -8,7 +8,10 @@ export type {
   PopulatedValues,
   PopulatedValueType,
 } from "@flowscripter/dynamic-cli-framework-api";
-export { ValueTypeName, ComplexValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+export {
+  ValueTypeName,
+  ComplexValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 export type { ComplexOption } from "@flowscripter/dynamic-cli-framework-api";
 export { MAXIMUM_COMPLEX_OPTION_NESTING_DEPTH } from "@flowscripter/dynamic-cli-framework-api";
 export type { SubCommandArgument } from "@flowscripter/dynamic-cli-framework-api";
@@ -26,7 +29,10 @@ export type { SubCommand } from "@flowscripter/dynamic-cli-framework-api";
 export type { UsageExample } from "@flowscripter/dynamic-cli-framework-api";
 
 // Service API
-export type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
+export type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
 
 // Registry API
 export type { CommandRegistry } from "@flowscripter/dynamic-cli-framework-api";
@@ -75,12 +81,20 @@ export { default as KeyValueServiceProvider } from "./src/service/configuration/
 
 export { PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 export type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
-export { Icon, Level, ProgressStyle, SpinnerStyle } from "@flowscripter/dynamic-cli-framework-api";
+export {
+  Icon,
+  Level,
+  ProgressStyle,
+  SpinnerStyle,
+} from "@flowscripter/dynamic-cli-framework-api";
 export { default as DefaultPrinterService } from "./src/service/printer/DefaultPrinterService.ts";
 export { default as PrinterServiceProvider } from "./src/service/printer/PrinterServiceProvider.ts";
 
 export { SHUTDOWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
-export type { ShutdownService, ShutdownTask } from "@flowscripter/dynamic-cli-framework-api";
+export type {
+  ShutdownService,
+  ShutdownTask,
+} from "@flowscripter/dynamic-cli-framework-api";
 export { default as DefaultShutdownService } from "./src/service/shutdown/DefaultShutdownService.ts";
 export { default as ShutdownServiceProvider } from "./src/service/shutdown/ShutdownServiceProvider.ts";
 
@@ -95,7 +109,10 @@ export { default as DefaultStartupService } from "./src/service/startup/DefaultS
 export { default as StartupServiceProvider } from "./src/service/startup/StartupServiceProvider.ts";
 
 export { FETCH_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
-export type { FetchOptions, FetchService } from "@flowscripter/dynamic-cli-framework-api";
+export type {
+  FetchOptions,
+  FetchService,
+} from "@flowscripter/dynamic-cli-framework-api";
 export { default as DefaultFetchService } from "./src/service/fetch/DefaultFetchService.ts";
 export { default as FetchServiceProvider } from "./src/service/fetch/FetchServiceProvider.ts";
 
@@ -155,7 +172,10 @@ export { default as DataDumpGeneratorServiceProvider } from "./src/service/dataD
 
 export { COMPLETION_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 export type { CompletionService } from "@flowscripter/dynamic-cli-framework-api";
-export { type CompletionItem, ShellType } from "@flowscripter/dynamic-cli-framework-api";
+export {
+  type CompletionItem,
+  ShellType,
+} from "@flowscripter/dynamic-cli-framework-api";
 export { default as DefaultCompletionService } from "./src/service/completion/DefaultCompletionService.ts";
 export { default as CompletionServiceProvider } from "./src/service/completion/CompletionServiceProvider.ts";
 
@@ -184,7 +204,10 @@ export { default as ArgumentPrompterServiceProvider } from "./src/service/argume
 export type { InvalidArgument } from "@flowscripter/dynamic-cli-framework-api";
 export type { Context } from "@flowscripter/dynamic-cli-framework-api";
 export type { RunResult } from "@flowscripter/dynamic-cli-framework-api";
-export { InvalidArgumentReason, RunState } from "@flowscripter/dynamic-cli-framework-api";
+export {
+  InvalidArgumentReason,
+  RunState,
+} from "@flowscripter/dynamic-cli-framework-api";
 export type { default as BaseCLIFeatureOptions } from "./src/cli/BaseCLIFeatureOptions.ts";
 export type { CLIConfig } from "@flowscripter/dynamic-cli-framework-api";
 export type { CLI } from "@flowscripter/dynamic-cli-framework-api";
@@ -221,7 +244,10 @@ export { default as ReplSubCommand } from "./src/service/script/ReplSubCommand.t
 export type { ReplStreams } from "./src/service/script/ReplSubCommand.ts";
 export { default as ScriptSubCommand } from "./src/service/script/ScriptSubCommand.ts";
 export { DefaultScriptSourceReader } from "./src/service/script/ScriptSourceReader.ts";
-export type { ScriptSource, ScriptSourceReader } from "./src/service/script/ScriptSourceReader.ts";
+export type {
+  ScriptSource,
+  ScriptSourceReader,
+} from "./src/service/script/ScriptSourceReader.ts";
 export { CLI_CONTEXT_GLOBAL } from "./src/service/script/scriptGlobals.ts";
 export {
   MINIMUM_BUN_VERSION,
@@ -256,9 +282,15 @@ export { default as DefaultRuntimeCLI } from "./src/cli/DefaultRuntimeCLI.ts";
 // Terminal API
 export type { default as Terminal } from "./src/terminal/Terminal.ts";
 export type { default as Styler } from "./src/terminal/Styler.ts";
-export type { default as KeyReader, KeyEvent } from "./src/terminal/KeyReader.ts";
+export type {
+  default as KeyReader,
+  KeyEvent,
+} from "./src/terminal/KeyReader.ts";
 export { SpecialKey } from "./src/terminal/KeyReader.ts";
 export { default as TtyKeyReader } from "./src/terminal/TtyKeyReader.ts";
 
 // Convenience functions
-export { launchMultiCommandCLI, launchSingleCommandCLI } from "./src/launcher.ts";
+export {
+  launchMultiCommandCLI,
+  launchSingleCommandCLI,
+} from "./src/launcher.ts";

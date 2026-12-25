@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import Progress, { ProgressStyle } from "../../../../src/service/printer/terminal/Progress.ts";
+import Progress, {
+  ProgressStyle,
+} from "../../../../src/service/printer/terminal/Progress.ts";
 import { sleep } from "../../../fixtures/util.ts";
 import TtyTerminal from "../../../../src/terminal/TtyTerminal.ts";
 import StreamString from "../../../fixtures/StreamString.ts";
@@ -173,7 +175,13 @@ describe("Progress tests", () => {
     const terminal = new TtyTerminal(streamString.writeStream);
     const progress = new Progress(terminal, new TtyStyler(3));
 
-    const handle = progress.add("Hashing file.mxf", 20_641_497_116, 0, format, formatRate);
+    const handle = progress.add(
+      "Hashing file.mxf",
+      20_641_497_116,
+      0,
+      format,
+      formatRate,
+    );
     progress.update(handle, 13_817_151_488);
     await sleep(150);
     const output = streamString.getString();
@@ -196,7 +204,13 @@ describe("Progress tests", () => {
 
     let handle!: number;
     try {
-      handle = progress.add("downloading", 10_000_000_000, 0, format, formatRate);
+      handle = progress.add(
+        "downloading",
+        10_000_000_000,
+        0,
+        format,
+        formatRate,
+      );
       // Establish a fast initial rate.
       fakeNow += 100;
       progress.update(handle, 1_000_000);
@@ -214,7 +228,9 @@ describe("Progress tests", () => {
 
     await sleep(150);
     const output = streamString.getString();
-    const plain = Bun.stripANSI(output.slice(output.indexOf("time remaining:")));
+    const plain = Bun.stripANSI(
+      output.slice(output.indexOf("time remaining:")),
+    );
     expect(plain).toContain("time remaining: -");
     expect(plain).not.toContain("Infinity");
     expect(plain).not.toContain("NaN");

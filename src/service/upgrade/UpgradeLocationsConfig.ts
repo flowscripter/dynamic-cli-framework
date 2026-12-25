@@ -1,4 +1,7 @@
-import type { SupportedArch, SupportedOs } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  SupportedArch,
+  SupportedOs,
+} from "@flowscripter/dynamic-cli-framework-api";
 
 /**
  * Location of a manual GitHub release asset, and how to determine the latest available version.
@@ -45,7 +48,10 @@ export interface WingetLocation {
  * present here AND that combination appears in {@link supportedPlatforms}.
  */
 export interface UpgradeLocationsConfig {
-  readonly supportedPlatforms: ReadonlyArray<{ os: SupportedOs; arch: SupportedArch }>;
+  readonly supportedPlatforms: ReadonlyArray<{
+    os: SupportedOs;
+    arch: SupportedArch;
+  }>;
   readonly githubRelease?: GithubReleaseLocation;
   readonly linuxScript?: LinuxScriptLocation;
   readonly homebrew?: HomebrewLocation;

@@ -10,7 +10,9 @@ import { SYNTAX_HIGHLIGHTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framewo
 
 describe("ConfigDumpSubCommand tests", () => {
   test("has correct name and description", () => {
-    const command = new ConfigDumpSubCommand(new DefaultConfigurationService(false, jsonFormat));
+    const command = new ConfigDumpSubCommand(
+      new DefaultConfigurationService(false, jsonFormat),
+    );
 
     expect(command.name).toEqual("dump");
     expect(command.description).toEqual("Dump configuration values");
@@ -40,14 +42,21 @@ describe("ConfigDumpSubCommand tests", () => {
     };
 
     context.addServiceInstance(PRINTER_SERVICE_ID, mockPrinterService);
-    context.addServiceInstance(SYNTAX_HIGHLIGHTER_SERVICE_ID, mockSyntaxHighlighter);
+    context.addServiceInstance(
+      SYNTAX_HIGHLIGHTER_SERVICE_ID,
+      mockSyntaxHighlighter,
+    );
     await configProvider.getServiceInfo(cliConfig);
 
-    const command = new ConfigDumpSubCommand(configProvider.configurationService);
+    const command = new ConfigDumpSubCommand(
+      configProvider.configurationService,
+    );
     await command.execute(context);
 
     expect(highlightedLang).toEqual("json");
     expect(highlightedText).toEqual(configProvider.getConfigString());
-    expect(printedMessage).toEqual(`highlighted:${configProvider.getConfigString()}\n`);
+    expect(printedMessage).toEqual(
+      `highlighted:${configProvider.getConfigString()}\n`,
+    );
   });
 });

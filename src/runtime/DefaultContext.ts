@@ -9,12 +9,18 @@ export default class DefaultContext implements Context {
 
   public constructor(
     readonly cliConfig: CLIConfig,
-    readonly isTty: Context["isTty"] = { stdin: false, stdout: false, stderr: false },
+    readonly isTty: Context["isTty"] = {
+      stdin: false,
+      stdout: false,
+      stderr: false,
+    },
   ) {}
 
   public addServiceInstance(id: string, serviceInstance: unknown) {
     if (this.#serviceInstancesById.has(id)) {
-      throw new Error(`Service ID: ${id} duplicates the ID of an existing service`);
+      throw new Error(
+        `Service ID: ${id} duplicates the ID of an existing service`,
+      );
     }
     this.#serviceInstancesById.set(id, serviceInstance);
   }

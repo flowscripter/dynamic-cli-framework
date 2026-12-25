@@ -47,9 +47,19 @@ const connectCommand: SubCommand = {
   enableConfiguration: true,
   options: [
     { name: "host", type: ValueTypeName.STRING },
-    { name: "port", type: ValueTypeName.INTEGER, minValueInclusive: 1, maxValueInclusive: 65535 },
+    {
+      name: "port",
+      type: ValueTypeName.INTEGER,
+      minValueInclusive: 1,
+      maxValueInclusive: 65535,
+    },
     { name: "token", type: ValueTypeName.SECRET, isOptional: true },
-    { name: "tags", type: ValueTypeName.STRING, isArray: true, isOptional: true },
+    {
+      name: "tags",
+      type: ValueTypeName.STRING,
+      isArray: true,
+      isOptional: true,
+    },
     {
       name: "proxy",
       type: ComplexValueTypeName.COMPLEX,
@@ -87,7 +97,11 @@ class FakeSecrets implements SecretsApi {
 }
 
 async function setup(
-  options: { format?: typeof tomlFormat; secrets?: FakeSecrets; stdin?: boolean } = {},
+  options: {
+    format?: typeof tomlFormat;
+    secrets?: FakeSecrets;
+    stdin?: boolean;
+  } = {},
 ) {
   const registry = new DefaultCommandRegistry([
     themeCommand,
@@ -110,7 +124,11 @@ async function setup(
     stdout: false,
     stderr: false,
   });
-  const out = { info: [] as Array<string>, warn: [] as Array<string>, print: [] as Array<string> };
+  const out = {
+    info: [] as Array<string>,
+    warn: [] as Array<string>,
+    print: [] as Array<string>,
+  };
   context.addServiceInstance(PRINTER_SERVICE_ID, {
     info: (m: string) => (out.info.push(m), Promise.resolve()),
     warn: (m: string) => (out.warn.push(m), Promise.resolve()),
@@ -126,26 +144,36 @@ async function setup(
     out,
     secrets,
     get: new ConfigGetSubCommand(service),
-    set: (stdin?: string) => new ConfigSetSubCommand(service, () => Promise.resolve(stdin ?? "")),
+    set: (stdin?: string) =>
+      new ConfigSetSubCommand(service, () => Promise.resolve(stdin ?? "")),
     unset: new ConfigUnsetSubCommand(service),
   };
 }
 
-const exec = (cmd: SubCommand, ctx: DefaultContext, values: Values) => cmd.execute(ctx, values);
+const exec = (cmd: SubCommand, ctx: DefaultContext, values: Values) =>
+  cmd.execute(ctx, values);
 
 describe("config set", () => {
   test("sets a global command value and creates the default file", async () => {
     const t = await setup();
-    await exec(t.set(), t.context as DefaultContext, { command: "theme", value: "dark" });
+    await exec(t.set(), t.context as DefaultContext, {
+      command: "theme",
+      value: "dark",
+    });
     expect(t.provider.defaultsData.get("theme")).toEqual("dark");
-    const file = JSON.parse(await fs.readFile(path.join(home, ".foo.json"), "utf8"));
+    const file = JSON.parse(
+      await fs.readFile(path.join(home, ".foo.json"), "utf8"),
+    );
     expect(file).toEqual({ defaults: { theme: "dark" } });
   });
 
   test("rejects values failing the declared constraints and does not write", async () => {
     const t = await setup();
     await expect(
-      exec(t.set(), t.context as DefaultContext, { command: "theme", value: "pink" }),
+      exec(t.set(), t.context as DefaultContext, {
+        command: "theme",
+        value: "pink",
+      }),
     ).rejects.toThrow();
     await expect(
       exec(t.set(), t.context as DefaultContext, {
@@ -168,17 +196,40 @@ describe("config set", () => {
   test("sets only the given option with typed conversion, no required check", async () => {
     const t = await setup();
     const ctx = t.context as DefaultContext;
-    await exec(t.set(), ctx, { command: "connect", option: "port", value: "8080" });
-    await exec(t.set(), ctx, { command: "connect", option: "secure", value: "TRUE" });
-    expect(t.provider.defaultsData.get("connect")).toEqual({ port: 8080, secure: true });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "port",
+      value: "8080",
+    });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "secure",
+      value: "TRUE",
+    });
+    expect(t.provider.defaultsData.get("connect")).toEqual({
+      port: 8080,
+      secure: true,
+    });
   });
 
   test("sets nested, array element and whole values", async () => {
     const t = await setup();
     const ctx = t.context as DefaultContext;
-    await exec(t.set(), ctx, { command: "connect", option: "proxy.port", value: "3128" });
-    await exec(t.set(), ctx, { command: "connect", option: "tags", value: '["a","b"]' });
-    await exec(t.set(), ctx, { command: "connect", option: "tags[2]", value: "c" });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "proxy.port",
+      value: "3128",
+    });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "tags",
+      value: '["a","b"]',
+    });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "tags[2]",
+      value: "c",
+    });
     expect(t.provider.defaultsData.get("connect")).toEqual({
       proxy: { port: 3128 },
       tags: ["a", "b", "c"],
@@ -187,10 +238,20 @@ describe("config set", () => {
       exec(t.set(), ctx, { command: "connect", option: "tags[5]", value: "x" }),
     ).rejects.toThrow("sparse");
     await expect(
-      exec(t.set(), ctx, { command: "connect", option: "proxy", value: "nope" }),
+      exec(t.set(), ctx, {
+        command: "connect",
+        option: "proxy",
+        value: "nope",
+      }),
     ).rejects.toThrow("JSON");
-    await exec(t.set(), ctx, { command: "connect", option: "proxy", value: '{"host":"h"}' });
-    expect(t.provider.defaultsData.get("connect")).toMatchObject({ proxy: { host: "h" } });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "proxy",
+      value: '{"host":"h"}',
+    });
+    expect(t.provider.defaultsData.get("connect")).toMatchObject({
+      proxy: { host: "h" },
+    });
   });
 
   test("unknown command, option and non-configurable command fail", async () => {
@@ -209,7 +270,9 @@ describe("config set", () => {
 
   test("fails listing missing items when prompting is not available", async () => {
     const t = await setup();
-    await expect(exec(t.set(), t.context as DefaultContext, {})).rejects.toThrow("--command");
+    await expect(
+      exec(t.set(), t.context as DefaultContext, {}),
+    ).rejects.toThrow("--command");
     await expect(
       exec(t.set(), t.context as DefaultContext, { command: "connect" }),
     ).rejects.toThrow("host, port");
@@ -226,7 +289,10 @@ describe("config set", () => {
     });
     await exec(t.set(), t.context as DefaultContext, { command: "connect" });
     expect(calls).toEqual(["host,port"]);
-    expect(t.provider.defaultsData.get("connect")).toEqual({ host: "example.com", port: 22 });
+    expect(t.provider.defaultsData.get("connect")).toEqual({
+      host: "example.com",
+      port: 22,
+    });
   });
 
   test("prompts for the value when only the option is given", async () => {
@@ -234,7 +300,10 @@ describe("config set", () => {
     t.context.addServiceInstance(ARGUMENT_PROMPTER_SERVICE_ID, {
       promptForArguments: () => Promise.resolve({ secure: false }),
     });
-    await exec(t.set(), t.context as DefaultContext, { command: "connect", option: "secure" });
+    await exec(t.set(), t.context as DefaultContext, {
+      command: "connect",
+      option: "secure",
+    });
     expect(t.provider.defaultsData.get("connect")).toEqual({ secure: false });
   });
 
@@ -242,16 +311,29 @@ describe("config set", () => {
     const t = await setup();
     const set = t.set();
     const [command, option, value, stdin] = set.options;
-    const ctx = (values: Values) => ({ values, command: set, path: "", argument: command! });
+    const ctx = (values: Values) => ({
+      values,
+      command: set,
+      path: "",
+      argument: command!,
+    });
     expect(command!.validate!("theme", ctx({}))).toBeUndefined();
     expect(command!.validate!("nope", ctx({}))).toContain("unknown");
-    expect(option!.validate!("port", ctx({ command: "connect" }))).toBeUndefined();
-    expect(option!.validate!("bad", ctx({ command: "connect" }))).toContain("unknown option");
-    expect(value!.validate!("99999", ctx({ command: "connect", option: "port" }))).toContain(
-      "port",
+    expect(
+      option!.validate!("port", ctx({ command: "connect" })),
+    ).toBeUndefined();
+    expect(option!.validate!("bad", ctx({ command: "connect" }))).toContain(
+      "unknown option",
     );
-    expect(value!.validate!("80", ctx({ command: "connect", option: "port" }))).toBeUndefined();
-    expect(value!.validate!("x", ctx({ command: "connect" }))).toContain("--option");
+    expect(
+      value!.validate!("99999", ctx({ command: "connect", option: "port" })),
+    ).toContain("port");
+    expect(
+      value!.validate!("80", ctx({ command: "connect", option: "port" })),
+    ).toBeUndefined();
+    expect(value!.validate!("x", ctx({ command: "connect" }))).toContain(
+      "--option",
+    );
     expect(stdin!.validate!(true, ctx({ value: "x" }))).toContain("--value");
   });
 });
@@ -264,10 +346,14 @@ describe("config set with SECRET options", () => {
       option: "token",
       value: "s3cret",
     });
-    const stored = (t.provider.defaultsData.get("connect") as Values)["token"] as string;
+    const stored = (t.provider.defaultsData.get("connect") as Values)[
+      "token"
+    ] as string;
     expect(stored.startsWith("__SECRET__:")).toBe(true);
     expect([...t.secrets.store.values()]).toEqual(["s3cret"]);
-    expect(await fs.readFile(path.join(home, ".foo.json"), "utf8")).not.toContain("s3cret");
+    expect(
+      await fs.readFile(path.join(home, ".foo.json"), "utf8"),
+    ).not.toContain("s3cret");
   });
 
   test("warns when passed as an argument on an interactive stdin only", async () => {
@@ -334,8 +420,14 @@ describe("config set with SECRET options", () => {
   test("unset does not delete secrets referenced by sentinels another command or scope owns", async () => {
     const t = await setup();
     const ctx = t.context as DefaultContext;
-    await exec(t.set(), ctx, { command: "connect", option: "token", value: "s3cret" });
-    const connectSentinel = (t.provider.defaultsData.get("connect") as Values)["token"] as string;
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "token",
+      value: "s3cret",
+    });
+    const connectSentinel = (t.provider.defaultsData.get("connect") as Values)[
+      "token"
+    ] as string;
     t.secrets.store.set("other-cli.connect.token", "foreign");
     t.provider.defaultsData.set("theme", {
       x: connectSentinel,
@@ -349,20 +441,33 @@ describe("config set with SECRET options", () => {
   test("a failed file write restores memory and the secret store", async () => {
     const t = await setup();
     const ctx = t.context as DefaultContext;
-    await exec(t.set(), ctx, { command: "connect", option: "token", value: "one" });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "token",
+      value: "one",
+    });
     t.provider.configLocation = path.join(home, "missing-dir", "x.json");
     await expect(
       exec(t.set(), ctx, { command: "connect", option: "token", value: "two" }),
     ).rejects.toThrow();
     expect([...t.secrets.store.values()]).toEqual(["one"]);
-    expect((t.provider.defaultsData.get("connect") as Values)["token"] as string).toContain(
-      "__SECRET__:",
-    );
+    expect(
+      (t.provider.defaultsData.get("connect") as Values)["token"] as string,
+    ).toContain("__SECRET__:");
   });
 
   test("refuses when the secret service is not enabled", async () => {
-    const registry = new DefaultCommandRegistry([connectCommand] as Array<Command>);
-    const provider = new ConfigurationServiceProvider(100, false, true, false, undefined, registry);
+    const registry = new DefaultCommandRegistry([
+      connectCommand,
+    ] as Array<Command>);
+    const provider = new ConfigurationServiceProvider(
+      100,
+      false,
+      true,
+      false,
+      undefined,
+      registry,
+    );
     const cliConfig = getCLIConfig();
     const context = new DefaultContext(cliConfig);
     context.addServiceInstance(PRINTER_SERVICE_ID, {
@@ -396,7 +501,9 @@ describe("config set with SECRET options", () => {
       positionals: [],
       execute: () => Promise.resolve(),
     };
-    const registry = new DefaultCommandRegistry([complexSecret] as Array<Command>);
+    const registry = new DefaultCommandRegistry([
+      complexSecret,
+    ] as Array<Command>);
     const provider = new ConfigurationServiceProvider(
       100,
       false,
@@ -425,8 +532,16 @@ describe("config unset", () => {
   test("removes an option, prunes empty parents and then the command entry", async () => {
     const t = await setup();
     const ctx = t.context as DefaultContext;
-    await exec(t.set(), ctx, { command: "connect", option: "proxy.port", value: "1" });
-    await exec(t.set(), ctx, { command: "connect", option: "port", value: "2" });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "proxy.port",
+      value: "1",
+    });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "port",
+      value: "2",
+    });
     await exec(t.unset, ctx, { command: "connect", option: "proxy.port" });
     expect(t.provider.defaultsData.get("connect")).toEqual({ port: 2 });
     await exec(t.unset, ctx, { command: "connect", option: "port" });
@@ -446,8 +561,14 @@ describe("config unset", () => {
   test("array elements cannot be unset", async () => {
     const t = await setup();
     const ctx = t.context as DefaultContext;
-    await exec(t.set(), ctx, { command: "connect", option: "tags", value: '["a"]' });
-    await expect(exec(t.unset, ctx, { command: "connect", option: "tags[0]" })).rejects.toThrow();
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "tags",
+      value: '["a"]',
+    });
+    await expect(
+      exec(t.unset, ctx, { command: "connect", option: "tags[0]" }),
+    ).rejects.toThrow();
     const option = t.unset.options[1]!;
     expect(
       option.validate!("tags[0]", {
@@ -464,8 +585,16 @@ describe("config get and dump masking", () => {
   test("lists configurable commands, values and flags unknown entries; masks secrets", async () => {
     const t = await setup();
     const ctx = t.context as DefaultContext;
-    await exec(t.set(), ctx, { command: "connect", option: "token", value: "s3cret" });
-    await exec(t.set(), ctx, { command: "connect", option: "port", value: "22" });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "token",
+      value: "s3cret",
+    });
+    await exec(t.set(), ctx, {
+      command: "connect",
+      option: "port",
+      value: "22",
+    });
     t.provider.defaultsData.set("gone", { a: 1 });
     (t.provider.defaultsData.get("connect") as Values)["old"] = "x";
     (t.provider.defaultsData.get("connect") as Values)["host"] = 5;
@@ -513,25 +642,41 @@ describe("config set write-back", () => {
     const text = await fs.readFile(path.join(home, ".foo.toml"), "utf8");
     expect(text).toContain("# my config");
     expect(text).toContain("# the host");
-    expect(tomlFormat.parse(text).data).toEqual({ defaults: { connect: { host: "a", port: 5 } } });
+    expect(tomlFormat.parse(text).data).toEqual({
+      defaults: { connect: { host: "a", port: 5 } },
+    });
   });
 });
 
 describe("registration", () => {
   test("get, set, unset and dump are members of the config group when a registry is provided", async () => {
     const registry = new DefaultCommandRegistry([]);
-    const provider = new ConfigurationServiceProvider(100, false, true, false, undefined, registry);
+    const provider = new ConfigurationServiceProvider(
+      100,
+      false,
+      true,
+      false,
+      undefined,
+      registry,
+    );
     const info = await provider.getServiceInfo(getCLIConfig());
     const group = info.commands.find(
       (c) => c.name === "config" && "memberSubCommands" in c,
     ) as unknown as {
       memberSubCommands: Array<{ name: string }>;
     };
-    expect(group.memberSubCommands.map((m) => m.name)).toEqual(["dump", "get", "set", "unset"]);
+    expect(group.memberSubCommands.map((m) => m.name)).toEqual([
+      "dump",
+      "get",
+      "set",
+      "unset",
+    ]);
 
     const noRegistry = new ConfigurationServiceProvider(100, false, true);
     const info2 = await noRegistry.getServiceInfo(getCLIConfig());
-    const group2 = info2.commands.find((c) => "memberSubCommands" in c) as unknown as {
+    const group2 = info2.commands.find(
+      (c) => "memberSubCommands" in c,
+    ) as unknown as {
       memberSubCommands: Array<{ name: string }>;
     };
     expect(group2.memberSubCommands.map((m) => m.name)).toEqual(["dump"]);

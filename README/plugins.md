@@ -47,7 +47,10 @@ import {
   DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT,
   ValueTypeName,
 } from "@flowscripter/dynamic-cli-framework-api";
-import type { Plugin, ExtensionDescriptor } from "@flowscripter/dynamic-plugin-framework";
+import type {
+  Plugin,
+  ExtensionDescriptor,
+} from "@flowscripter/dynamic-plugin-framework";
 ```
 
 Implement a [`CommandFactory`](https://flowscripter.github.io/dynamic-cli-framework/interfaces/CommandFactory.html):
@@ -80,7 +83,8 @@ const myPlugin: Plugin = {
       factory: { create: async () => new MyCommandFactory() },
     },
     {
-      extensionPoint: DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT,
+      extensionPoint:
+        DYNAMIC_CLI_FRAMEWORK_SERVICE_PROVIDER_FACTORY_EXTENSION_POINT,
       factory: { create: async () => new MyServiceProviderFactory() },
     },
   ],
@@ -128,7 +132,12 @@ import { launchMultiCommandCLI } from "@flowscripter/dynamic-cli-framework";
 import path from "node:path";
 import os from "node:os";
 
-const pluginsDir = path.join(os.homedir(), ".my-cli", "plugins", "node_modules");
+const pluginsDir = path.join(
+  os.homedir(),
+  ".my-cli",
+  "plugins",
+  "node_modules",
+);
 
 await launchMultiCommandCLI(
   [myCommand],

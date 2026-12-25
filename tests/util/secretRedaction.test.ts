@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { ComplexValueTypeName, ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
-import { InvalidArgumentReason, type SubCommand } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  ComplexValueTypeName,
+  ValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
+import {
+  InvalidArgumentReason,
+  type SubCommand,
+} from "@flowscripter/dynamic-cli-framework-api";
 import {
   REDACTED,
   redactInvalidArgument,
@@ -28,7 +34,12 @@ const command: SubCommand = {
 
 describe("secretRedaction tests", () => {
   test("redacts SECRET options, nested properties and positionals only", () => {
-    const values = { user: "u", password: "p", nested: { token: "t" }, key: "k" };
+    const values = {
+      user: "u",
+      password: "p",
+      nested: { token: "t" },
+      key: "k",
+    };
     expect(redactSubCommandValues(command, values)).toEqual({
       user: "u",
       password: REDACTED,
@@ -49,7 +60,9 @@ describe("secretRedaction tests", () => {
   });
 
   test("population reports no SECRET arguments when none given", () => {
-    const result = populateSubCommandValues(command, ["--user=u"], { password: "p" });
+    const result = populateSubCommandValues(command, ["--user=u"], {
+      password: "p",
+    });
     expect(result.secretArgumentNames).toBeUndefined();
   });
 
@@ -81,11 +94,21 @@ describe("secretRedaction tests", () => {
     ).toEqual(REDACTED);
     expect(
       redactInvalidArguments([
-        { argument: user, name: "user", value: "u", reason: InvalidArgumentReason.ILLEGAL_VALUE },
+        {
+          argument: user,
+          name: "user",
+          value: "u",
+          reason: InvalidArgumentReason.ILLEGAL_VALUE,
+        },
         { name: "x", reason: InvalidArgumentReason.MISSING_VALUE },
       ]),
     ).toEqual([
-      { argument: user, name: "user", value: "u", reason: InvalidArgumentReason.ILLEGAL_VALUE },
+      {
+        argument: user,
+        name: "user",
+        value: "u",
+        reason: InvalidArgumentReason.ILLEGAL_VALUE,
+      },
       { name: "x", reason: InvalidArgumentReason.MISSING_VALUE },
     ]);
   });
@@ -106,7 +129,12 @@ describe("secretRedaction tests", () => {
     ).toEqual(`password='${REDACTED}' (custom validation: too short)`);
     expect(
       getInvalidArgumentString(
-        { argument: user, name: "user", value: "u", reason: InvalidArgumentReason.ILLEGAL_VALUE },
+        {
+          argument: user,
+          name: "user",
+          value: "u",
+          reason: InvalidArgumentReason.ILLEGAL_VALUE,
+        },
         false,
       ),
     ).toEqual("user='u' (illegal value)");

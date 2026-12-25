@@ -1,6 +1,9 @@
 import type { GlobalModifierCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { GlobalCommandArgument } from "@flowscripter/dynamic-cli-framework-api";
-import { type SingleValueType, ValueTypeName } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  type SingleValueType,
+  ValueTypeName,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { Context } from "@flowscripter/dynamic-cli-framework-api";
 import {
   CONFIGURATION_SERVICE_ID,
@@ -25,7 +28,10 @@ export default class ConfigCommand implements GlobalModifierCommand {
     this.executePriority = executePriority;
   }
 
-  public execute(context: Context, argumentValue: SingleValueType): Promise<void> {
+  public execute(
+    context: Context,
+    argumentValue: SingleValueType,
+  ): Promise<void> {
     const configLocation = argumentValue as string;
 
     const configurationService = context.getServiceById(

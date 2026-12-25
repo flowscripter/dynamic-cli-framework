@@ -22,7 +22,10 @@ import {
 import type { GlobalModifierCommand } from "@flowscripter/dynamic-cli-framework-api";
 import type { CommandRegistry } from "@flowscripter/dynamic-cli-framework-api";
 import type { PrinterService } from "@flowscripter/dynamic-cli-framework-api";
-import { Icon, PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  Icon,
+  PRINTER_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { TableGeneratorService } from "@flowscripter/dynamic-cli-framework-api";
 import { TABLE_GENERATOR_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
 
@@ -66,7 +69,9 @@ abstract class MultiCommandCliAbstractHelpCommand {
         });
       }
     });
-    globalCommandsSection.helpEntries.sort((a, b) => a.syntax.localeCompare(b.syntax));
+    globalCommandsSection.helpEntries.sort((a, b) =>
+      a.syntax.localeCompare(b.syntax),
+    );
     return globalCommandsSection;
   }
 
@@ -81,7 +86,8 @@ abstract class MultiCommandCliAbstractHelpCommand {
     groupCommands: ReadonlyArray<GroupCommand>,
     subCommands: ReadonlyArray<SubCommand>,
   ): Array<HelpSection> {
-    const globalPrefix = groupCommands.length > 0 || subCommands.length > 0 ? "Global " : "";
+    const globalPrefix =
+      groupCommands.length > 0 || subCommands.length > 0 ? "Global " : "";
     const helpSections: HelpSection[] = [];
     if (globalModifierCommands.length > 0) {
       helpSections.push(
@@ -94,7 +100,11 @@ abstract class MultiCommandCliAbstractHelpCommand {
     }
     if (globalCommands.length > 0) {
       helpSections.push(
-        this.#getGlobalCommandsHelpSection(context, `${globalPrefix}Commands`, globalCommands),
+        this.#getGlobalCommandsHelpSection(
+          context,
+          `${globalPrefix}Commands`,
+          globalCommands,
+        ),
       );
     }
     groupCommands.forEach((groupCommand) => {
@@ -169,7 +179,9 @@ abstract class MultiCommandCliAbstractHelpCommand {
   }
 
   protected async printGenericHelp(context: Context): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
     const tableGeneratorService = context.getServiceById(
       TABLE_GENERATOR_SERVICE_ID,
     ) as TableGeneratorService;
@@ -212,11 +224,20 @@ abstract class MultiCommandCliAbstractHelpCommand {
       ),
     );
 
-    await printHelpSections(printerService, tableGeneratorService, helpSections);
+    await printHelpSections(
+      printerService,
+      tableGeneratorService,
+      helpSections,
+    );
   }
 
-  protected async printUsageHelp(context: Context, commandName: string): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+  protected async printUsageHelp(
+    context: Context,
+    commandName: string,
+  ): Promise<void> {
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
     const tableGeneratorService = context.getServiceById(
       TABLE_GENERATOR_SERVICE_ID,
     ) as TableGeneratorService;
@@ -235,7 +256,9 @@ abstract class MultiCommandCliAbstractHelpCommand {
 
     if (subCommand === undefined) {
       const result =
-        this.#commandRegistry.getGroupCommandAndMemberSubCommandByJoinedName(commandName);
+        this.#commandRegistry.getGroupCommandAndMemberSubCommandByJoinedName(
+          commandName,
+        );
       if (result !== undefined) {
         groupCommand = result.groupCommand;
         subCommand = result.command;
@@ -266,10 +289,15 @@ abstract class MultiCommandCliAbstractHelpCommand {
 
     // display command help
     const name =
-      groupCommand === undefined ? subCommand.name : `${groupCommand.name}:${subCommand.name}`;
+      groupCommand === undefined
+        ? subCommand.name
+        : `${groupCommand.name}:${subCommand.name}`;
     const helpSections: HelpSection[] = [];
 
-    if (subCommand.description !== undefined && subCommand.description.length > 0) {
+    if (
+      subCommand.description !== undefined &&
+      subCommand.description.length > 0
+    ) {
       helpSections.push({
         title: "Command",
         helpEntries: [
@@ -301,9 +329,15 @@ abstract class MultiCommandCliAbstractHelpCommand {
       ),
     );
 
-    helpSections.push(...getCommandExamplesHelpSections(printerService, context, subCommand));
+    helpSections.push(
+      ...getCommandExamplesHelpSections(printerService, context, subCommand),
+    );
 
-    await printHelpSections(printerService, tableGeneratorService, helpSections);
+    await printHelpSections(
+      printerService,
+      tableGeneratorService,
+      helpSections,
+    );
   }
 }
 
@@ -322,7 +356,10 @@ export class MultiCommandCliHelpGlobalCommand
     isOptional: true,
   };
 
-  public async execute(context: Context, argumentValue?: SingleValueType): Promise<void> {
+  public async execute(
+    context: Context,
+    argumentValue?: SingleValueType,
+  ): Promise<void> {
     const commandName = argumentValue as string | undefined;
     if (commandName !== undefined) {
       await this.printUsageHelp(context, commandName);
@@ -350,7 +387,10 @@ export class MultiCommandCliHelpSubCommand
     },
   ];
 
-  public async execute(context: Context, argumentValues: Values): Promise<void> {
+  public async execute(
+    context: Context,
+    argumentValues: Values,
+  ): Promise<void> {
     const commandName = argumentValues["command"] as string | undefined;
     if (commandName !== undefined) {
       await this.printUsageHelp(context, commandName);

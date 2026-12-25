@@ -6,7 +6,10 @@ import {
   parseColorFgBg,
   parseOsc11Reply,
 } from "../../src/terminal/BackgroundDetector.ts";
-import { QUERY_BACKGROUND_COLOR, QUERY_DEVICE_ATTRIBUTES } from "../../src/terminal/Ansi.ts";
+import {
+  QUERY_BACKGROUND_COLOR,
+  QUERY_DEVICE_ATTRIBUTES,
+} from "../../src/terminal/Ansi.ts";
 
 class FakeKeyReader implements KeyReader {
   readRawCalls = 0;
@@ -98,54 +101,78 @@ describe("detectDarkBackground tests", () => {
 
   test("prefers the OSC 11 reply over COLORFGBG", async () => {
     expect(
-      await detect(new FakeKeyReader(LIGHT + DA1), new FakeTerminal(), { COLORFGBG: "15;0" }),
+      await detect(new FakeKeyReader(LIGHT + DA1), new FakeTerminal(), {
+        COLORFGBG: "15;0",
+      }),
     ).toBe(false);
     expect(
-      await detect(new FakeKeyReader(DARK + DA1), new FakeTerminal(), { COLORFGBG: "0;15" }),
+      await detect(new FakeKeyReader(DARK + DA1), new FakeTerminal(), {
+        COLORFGBG: "0;15",
+      }),
     ).toBe(true);
   });
 
   test("falls back to COLORFGBG when the terminal does not answer the query", async () => {
-    expect(await detect(new FakeKeyReader(DA1), new FakeTerminal(), { COLORFGBG: "0;15" })).toBe(
-      false,
-    );
-    expect(await detect(new FakeKeyReader(""), new FakeTerminal(), { COLORFGBG: "15;0" })).toBe(
-      true,
-    );
     expect(
-      await detect(new FakeKeyReader(new Error("boom")), new FakeTerminal(), { COLORFGBG: "0;15" }),
+      await detect(new FakeKeyReader(DA1), new FakeTerminal(), {
+        COLORFGBG: "0;15",
+      }),
+    ).toBe(false);
+    expect(
+      await detect(new FakeKeyReader(""), new FakeTerminal(), {
+        COLORFGBG: "15;0",
+      }),
+    ).toBe(true);
+    expect(
+      await detect(new FakeKeyReader(new Error("boom")), new FakeTerminal(), {
+        COLORFGBG: "0;15",
+      }),
     ).toBe(false);
   });
 
   test("queries the terminal and reads the OSC 11 reply", async () => {
     const terminal = new FakeTerminal();
     expect(await detect(new FakeKeyReader(DARK + DA1), terminal)).toBe(true);
-    expect(terminal.written).toEqual([QUERY_BACKGROUND_COLOR + QUERY_DEVICE_ATTRIBUTES]);
+    expect(terminal.written).toEqual([
+      QUERY_BACKGROUND_COLOR + QUERY_DEVICE_ATTRIBUTES,
+    ]);
   });
 
   test("detects light background", async () => {
-    expect(await detect(new FakeKeyReader(LIGHT + DA1), new FakeTerminal())).toBe(false);
+    expect(
+      await detect(new FakeKeyReader(LIGHT + DA1), new FakeTerminal()),
+    ).toBe(false);
   });
 
   test("DA1 only reply means unsupported", async () => {
-    expect(await detect(new FakeKeyReader(DA1), new FakeTerminal())).toBeUndefined();
+    expect(
+      await detect(new FakeKeyReader(DA1), new FakeTerminal()),
+    ).toBeUndefined();
   });
 
   test("no reply yields undefined", async () => {
-    expect(await detect(new FakeKeyReader(""), new FakeTerminal())).toBeUndefined();
+    expect(
+      await detect(new FakeKeyReader(""), new FakeTerminal()),
+    ).toBeUndefined();
   });
 
   test("garbage reply yields undefined", async () => {
-    expect(await detect(new FakeKeyReader("garbage" + DA1), new FakeTerminal())).toBeUndefined();
+    expect(
+      await detect(new FakeKeyReader("garbage" + DA1), new FakeTerminal()),
+    ).toBeUndefined();
   });
 
   test("read failure yields undefined", async () => {
-    expect(await detect(new FakeKeyReader(new Error("boom")), new FakeTerminal())).toBeUndefined();
+    expect(
+      await detect(new FakeKeyReader(new Error("boom")), new FakeTerminal()),
+    ).toBeUndefined();
   });
 
   test("uses process.env by default", async () => {
     const reader = new FakeKeyReader("");
     const terminal = new FakeTerminal(false);
-    expect(await detectDarkBackground(reader, terminal as unknown as Terminal)).toBeUndefined();
+    expect(
+      await detectDarkBackground(reader, terminal as unknown as Terminal),
+    ).toBeUndefined();
   });
 });

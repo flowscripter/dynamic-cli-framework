@@ -36,7 +36,10 @@ async function renameWithRetry(from: string, to: string): Promise<void> {
   }
 }
 
-export default async function writeFileAtomic(location: string, data: string): Promise<void> {
+export default async function writeFileAtomic(
+  location: string,
+  data: string,
+): Promise<void> {
   let target = location;
   let mode = 0o600;
   try {

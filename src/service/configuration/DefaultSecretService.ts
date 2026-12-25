@@ -35,7 +35,11 @@ export default class DefaultSecretService implements SecretService {
   /**
    * @param scope the components identifying the scope, e.g. `["command", "a"]`.
    */
-  constructor(serviceName: string, scope: ReadonlyArray<string>, secretsApi?: SecretsApi) {
+  constructor(
+    serviceName: string,
+    scope: ReadonlyArray<string>,
+    secretsApi?: SecretsApi,
+  ) {
     this.#serviceName = serviceName.replace(/[^a-zA-Z0-9_]/g, "_");
     if (this.#serviceName.length > MAX_NAME_LENGTH) {
       throw new Error(
@@ -65,7 +69,10 @@ export default class DefaultSecretService implements SecretService {
    * Whether the stored secret name was created by this scope, and, if `firstKeyComponent` is
    * provided, with that value as the first component of its key.
    */
-  public ownsSecretName(bunSecretName: string, firstKeyComponent?: string): boolean {
+  public ownsSecretName(
+    bunSecretName: string,
+    firstKeyComponent?: string,
+  ): boolean {
     if (firstKeyComponent === undefined) {
       return bunSecretName.startsWith(this.#scopePrefix());
     }
@@ -73,10 +80,15 @@ export default class DefaultSecretService implements SecretService {
     return bunSecretName === base || bunSecretName.startsWith(base + SEPARATOR);
   }
 
-  public async setSecret(key: string | ReadonlyArray<string>, value: string): Promise<string> {
+  public async setSecret(
+    key: string | ReadonlyArray<string>,
+    value: string,
+  ): Promise<string> {
     const name = this.secretName(key);
     if (name.length > MAX_NAME_LENGTH) {
-      throw new Error(`Secret name exceeds ${MAX_NAME_LENGTH} characters: '${name}'`);
+      throw new Error(
+        `Secret name exceeds ${MAX_NAME_LENGTH} characters: '${name}'`,
+      );
     }
     if (new TextEncoder().encode(value).byteLength > MAX_VALUE_BYTES) {
       throw new Error(`Secret value exceeds ${MAX_VALUE_BYTES} bytes`);

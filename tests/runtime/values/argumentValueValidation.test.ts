@@ -51,7 +51,10 @@ function withCustom<A, V, R>(
 }
 
 const validateOptionValue = withCustom(baseValidateOptionValue, (o) => o.name);
-const validatePositionalValue = withCustom(baseValidatePositionalValue, (p) => p.name);
+const validatePositionalValue = withCustom(
+  baseValidatePositionalValue,
+  (p) => p.name,
+);
 const validateGlobalCommandArgumentValue = withCustom(
   baseValidateGlobalCommandArgumentValue,
   (c) => c.name,
@@ -176,7 +179,9 @@ describe("argumentValueValidation tests", () => {
       name: "foo",
       type: ValueTypeName.NUMBER,
     };
-    expect(validateOptionValue(option, "foo", invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, "foo", invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option,
@@ -191,7 +196,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.BOOLEAN,
     };
     invalidArguments = [];
-    expect(validateOptionValue(option, "foo", invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, "foo", invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option,
@@ -206,7 +213,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.INTEGER,
     };
     invalidArguments = [];
-    expect(validateOptionValue(option, "1.1", invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, "1.1", invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option,
@@ -224,7 +233,9 @@ describe("argumentValueValidation tests", () => {
       isArray: true,
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, ["foo", "bar"], invalidArguments)).toEqual(["foo", "bar"]);
+    expect(
+      validateOptionValue(option, ["foo", "bar"], invalidArguments),
+    ).toEqual(["foo", "bar"]);
     expect(invalidArguments).toEqual([]);
 
     option = {
@@ -232,7 +243,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.NUMBER,
       isArray: true,
     };
-    expect(validateOptionValue(option, ["1", "2"], invalidArguments)).toEqual([1, 2]);
+    expect(validateOptionValue(option, ["1", "2"], invalidArguments)).toEqual([
+      1, 2,
+    ]);
     expect(invalidArguments).toEqual([]);
 
     option = {
@@ -240,14 +253,18 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.BOOLEAN,
       isArray: true,
     };
-    expect(validateOptionValue(option, ["true", "false"], invalidArguments)).toEqual([true, false]);
+    expect(
+      validateOptionValue(option, ["true", "false"], invalidArguments),
+    ).toEqual([true, false]);
     expect(invalidArguments).toEqual([]);
 
     option = {
       name: "foo",
       type: ValueTypeName.STRING,
     };
-    expect(validateOptionValue(option, ["true", "false"], invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, ["true", "false"], invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option,
@@ -265,7 +282,9 @@ describe("argumentValueValidation tests", () => {
       isOptional: true,
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, undefined, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, undefined, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([]);
 
     option = {
@@ -274,14 +293,18 @@ describe("argumentValueValidation tests", () => {
       isArray: true,
       isOptional: true,
     };
-    expect(validateOptionValue(option, undefined, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, undefined, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([]);
 
     option = {
       name: "foo",
       type: ValueTypeName.STRING,
     };
-    expect(validateOptionValue(option, undefined, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, undefined, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option,
@@ -296,7 +319,9 @@ describe("argumentValueValidation tests", () => {
       isArray: true,
     };
     invalidArguments = [];
-    expect(validateOptionValue(option, undefined, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, undefined, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option,
@@ -321,7 +346,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.STRING,
       allowableValues: ["bar", "two"],
     };
-    expect(validateOptionValue(option, "goo", invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, "goo", invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option,
@@ -369,12 +396,16 @@ describe("argumentValueValidation tests", () => {
       ],
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, { a: 1, b: 2 }, invalidArguments)).toEqual({ a: 1, b: 2 });
+    expect(
+      validateOptionValue(option, { a: 1, b: 2 }, invalidArguments),
+    ).toEqual({ a: 1, b: 2 });
     expect(invalidArguments).toEqual([]);
 
     invalidArguments = [];
 
-    expect(validateOptionValue(option, { a: "bar", b: 2 }, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, { a: "bar", b: 2 }, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option.properties[0],
@@ -386,7 +417,9 @@ describe("argumentValueValidation tests", () => {
 
     invalidArguments = [];
 
-    expect(validateOptionValue(option, { b: 2 }, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, { b: 2 }, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option.properties[0],
@@ -397,7 +430,9 @@ describe("argumentValueValidation tests", () => {
 
     invalidArguments = [];
 
-    expect(validateOptionValue(option, { a: [1, 2], b: 2 }, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, { a: [1, 2], b: 2 }, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option.properties[0],
@@ -409,7 +444,9 @@ describe("argumentValueValidation tests", () => {
 
     invalidArguments = [];
 
-    expect(validateOptionValue(option, "bar", invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, "bar", invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option,
@@ -421,7 +458,9 @@ describe("argumentValueValidation tests", () => {
 
     invalidArguments = [];
 
-    expect(validateOptionValue(option, { a: 1, b: { c: 3 } }, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, { a: 1, b: { c: 3 } }, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option.properties[1],
@@ -449,9 +488,9 @@ describe("argumentValueValidation tests", () => {
       ],
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, [{ a: 1, b: 2 }], invalidArguments)).toEqual([
-      { a: 1, b: 2 },
-    ]);
+    expect(
+      validateOptionValue(option, [{ a: 1, b: 2 }], invalidArguments),
+    ).toEqual([{ a: 1, b: 2 }]);
     expect(invalidArguments).toEqual([]);
 
     expect(
@@ -506,7 +545,11 @@ describe("argumentValueValidation tests", () => {
     invalidArguments = [];
 
     expect(
-      validateOptionValue(option, [undefined, { a: 3, b: 4 }], invalidArguments),
+      validateOptionValue(
+        option,
+        [undefined, { a: 3, b: 4 }],
+        invalidArguments,
+      ),
     ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
@@ -645,7 +688,9 @@ describe("argumentValueValidation tests", () => {
       },
     ];
 
-    expect(validateOptionValue(option, value, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, value, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: (option.properties[0] as ComplexOption).properties[0],
@@ -661,35 +706,45 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.STRING,
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validatePositionalValue(positional, "foo", invalidArguments)).toBe("foo");
+    expect(validatePositionalValue(positional, "foo", invalidArguments)).toBe(
+      "foo",
+    );
     expect(invalidArguments).toEqual([]);
 
     positional = {
       name: "foo",
       type: ValueTypeName.NUMBER,
     };
-    expect(validatePositionalValue(positional, "1", invalidArguments)).toEqual(1);
+    expect(validatePositionalValue(positional, "1", invalidArguments)).toEqual(
+      1,
+    );
     expect(invalidArguments).toEqual([]);
 
     positional = {
       name: "foo",
       type: ValueTypeName.BOOLEAN,
     };
-    expect(validatePositionalValue(positional, "true", invalidArguments)).toBeTrue();
+    expect(
+      validatePositionalValue(positional, "true", invalidArguments),
+    ).toBeTrue();
     expect(invalidArguments).toEqual([]);
 
     positional = {
       name: "foo",
       type: ValueTypeName.STRING,
     };
-    expect(validatePositionalValue(positional, "1", invalidArguments)).toEqual("1");
+    expect(validatePositionalValue(positional, "1", invalidArguments)).toEqual(
+      "1",
+    );
     expect(invalidArguments).toEqual([]);
 
     positional = {
       name: "foo",
       type: ValueTypeName.NUMBER,
     };
-    expect(validatePositionalValue(positional, "foo", invalidArguments)).toBeUndefined();
+    expect(
+      validatePositionalValue(positional, "foo", invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: positional,
@@ -704,7 +759,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.BOOLEAN,
     };
     invalidArguments = [];
-    expect(validatePositionalValue(positional, "foo", invalidArguments)).toBeUndefined();
+    expect(
+      validatePositionalValue(positional, "foo", invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: positional,
@@ -722,10 +779,9 @@ describe("argumentValueValidation tests", () => {
       isVarargMultiple: true,
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validatePositionalValue(positional, ["foo", "bar"], invalidArguments)).toEqual([
-      "foo",
-      "bar",
-    ]);
+    expect(
+      validatePositionalValue(positional, ["foo", "bar"], invalidArguments),
+    ).toEqual(["foo", "bar"]);
     expect(invalidArguments).toEqual([]);
 
     positional = {
@@ -733,7 +789,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.NUMBER,
       isVarargMultiple: true,
     };
-    expect(validatePositionalValue(positional, ["1", "2"], invalidArguments)).toEqual([1, 2]);
+    expect(
+      validatePositionalValue(positional, ["1", "2"], invalidArguments),
+    ).toEqual([1, 2]);
     expect(invalidArguments).toEqual([]);
 
     positional = {
@@ -741,10 +799,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.BOOLEAN,
       isVarargMultiple: true,
     };
-    expect(validatePositionalValue(positional, ["true", "false"], invalidArguments)).toEqual([
-      true,
-      false,
-    ]);
+    expect(
+      validatePositionalValue(positional, ["true", "false"], invalidArguments),
+    ).toEqual([true, false]);
     expect(invalidArguments).toEqual([]);
 
     positional = {
@@ -752,7 +809,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.BOOLEAN,
       isVarargMultiple: true,
     };
-    expect(validatePositionalValue(positional, undefined, invalidArguments)).toBeUndefined();
+    expect(
+      validatePositionalValue(positional, undefined, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: positional,
@@ -769,7 +828,9 @@ describe("argumentValueValidation tests", () => {
       isVarargOptional: true,
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validatePositionalValue(positional, undefined, invalidArguments)).toBeUndefined();
+    expect(
+      validatePositionalValue(positional, undefined, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([]);
 
     positional = {
@@ -777,7 +838,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.STRING,
       isVarargOptional: true,
     };
-    expect(validatePositionalValue(positional, "foo", invalidArguments)).toBe("foo");
+    expect(validatePositionalValue(positional, "foo", invalidArguments)).toBe(
+      "foo",
+    );
     expect(invalidArguments).toEqual([]);
 
     positional = {
@@ -785,7 +848,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.STRING,
       isVarargOptional: true,
     };
-    expect(validatePositionalValue(positional, ["foo", "bar"], invalidArguments)).toBeUndefined();
+    expect(
+      validatePositionalValue(positional, ["foo", "bar"], invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: positional,
@@ -802,10 +867,9 @@ describe("argumentValueValidation tests", () => {
       isVarargOptional: true,
     };
     invalidArguments = [];
-    expect(validatePositionalValue(positional, ["foo", "bar"], invalidArguments)).toEqual([
-      "foo",
-      "bar",
-    ]);
+    expect(
+      validatePositionalValue(positional, ["foo", "bar"], invalidArguments),
+    ).toEqual(["foo", "bar"]);
     expect(invalidArguments).toEqual([]);
   });
 
@@ -816,7 +880,9 @@ describe("argumentValueValidation tests", () => {
       allowableValues: ["bar", "two"],
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validatePositionalValue(positional, "bar", invalidArguments)).toBe("bar");
+    expect(validatePositionalValue(positional, "bar", invalidArguments)).toBe(
+      "bar",
+    );
     expect(invalidArguments).toEqual([]);
 
     positional = {
@@ -824,7 +890,9 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.STRING,
       allowableValues: ["bar", "two"],
     };
-    expect(validatePositionalValue(positional, "goo", invalidArguments)).toBeUndefined();
+    expect(
+      validatePositionalValue(positional, "goo", invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: positional,
@@ -839,38 +907,78 @@ describe("argumentValueValidation tests", () => {
     let globalCommandArgument: GlobalCommandArgument = {
       type: ValueTypeName.STRING,
     };
-    let globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
+    let globalCommand = getGlobalCommandWithShortAlias(
+      "globalCommand",
+      "f",
+      globalCommandArgument,
+    );
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validateGlobalCommandArgumentValue(globalCommand, "foo", invalidArguments)).toBe("foo");
+    expect(
+      validateGlobalCommandArgumentValue(
+        globalCommand,
+        "foo",
+        invalidArguments,
+      ),
+    ).toBe("foo");
     expect(invalidArguments).toEqual([]);
 
     globalCommandArgument = {
       type: ValueTypeName.NUMBER,
     };
-    globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
-    expect(validateGlobalCommandArgumentValue(globalCommand, "1", invalidArguments)).toEqual(1);
+    globalCommand = getGlobalCommandWithShortAlias(
+      "globalCommand",
+      "f",
+      globalCommandArgument,
+    );
+    expect(
+      validateGlobalCommandArgumentValue(globalCommand, "1", invalidArguments),
+    ).toEqual(1);
     expect(invalidArguments).toEqual([]);
 
     globalCommandArgument = {
       type: ValueTypeName.BOOLEAN,
     };
-    globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
-    expect(validateGlobalCommandArgumentValue(globalCommand, "true", invalidArguments)).toBeTrue();
+    globalCommand = getGlobalCommandWithShortAlias(
+      "globalCommand",
+      "f",
+      globalCommandArgument,
+    );
+    expect(
+      validateGlobalCommandArgumentValue(
+        globalCommand,
+        "true",
+        invalidArguments,
+      ),
+    ).toBeTrue();
     expect(invalidArguments).toEqual([]);
 
     globalCommandArgument = {
       type: ValueTypeName.STRING,
     };
-    globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
-    expect(validateGlobalCommandArgumentValue(globalCommand, "1", invalidArguments)).toBe("1");
+    globalCommand = getGlobalCommandWithShortAlias(
+      "globalCommand",
+      "f",
+      globalCommandArgument,
+    );
+    expect(
+      validateGlobalCommandArgumentValue(globalCommand, "1", invalidArguments),
+    ).toBe("1");
     expect(invalidArguments).toEqual([]);
 
     globalCommandArgument = {
       type: ValueTypeName.NUMBER,
     };
-    globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
+    globalCommand = getGlobalCommandWithShortAlias(
+      "globalCommand",
+      "f",
+      globalCommandArgument,
+    );
     expect(
-      validateGlobalCommandArgumentValue(globalCommand, "foo", invalidArguments),
+      validateGlobalCommandArgumentValue(
+        globalCommand,
+        "foo",
+        invalidArguments,
+      ),
     ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
@@ -884,10 +992,18 @@ describe("argumentValueValidation tests", () => {
     globalCommandArgument = {
       type: ValueTypeName.BOOLEAN,
     };
-    globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
+    globalCommand = getGlobalCommandWithShortAlias(
+      "globalCommand",
+      "f",
+      globalCommandArgument,
+    );
     invalidArguments = [];
     expect(
-      validateGlobalCommandArgumentValue(globalCommand, "foo", invalidArguments),
+      validateGlobalCommandArgumentValue(
+        globalCommand,
+        "foo",
+        invalidArguments,
+      ),
     ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
@@ -904,19 +1020,35 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.STRING,
       isOptional: true,
     };
-    let globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
+    let globalCommand = getGlobalCommandWithShortAlias(
+      "globalCommand",
+      "f",
+      globalCommandArgument,
+    );
     const invalidArguments: Array<InvalidArgument> = [];
     expect(
-      validateGlobalCommandArgumentValue(globalCommand, undefined, invalidArguments),
+      validateGlobalCommandArgumentValue(
+        globalCommand,
+        undefined,
+        invalidArguments,
+      ),
     ).toBeUndefined();
     expect(invalidArguments).toEqual([]);
 
     globalCommandArgument = {
       type: ValueTypeName.STRING,
     };
-    globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
+    globalCommand = getGlobalCommandWithShortAlias(
+      "globalCommand",
+      "f",
+      globalCommandArgument,
+    );
     expect(
-      validateGlobalCommandArgumentValue(globalCommand, undefined, invalidArguments),
+      validateGlobalCommandArgumentValue(
+        globalCommand,
+        undefined,
+        invalidArguments,
+      ),
     ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
@@ -934,7 +1066,9 @@ describe("argumentValueValidation tests", () => {
       validate: () => undefined,
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, "hello", invalidArguments)).toEqual("hello");
+    expect(validateOptionValue(option, "hello", invalidArguments)).toEqual(
+      "hello",
+    );
     expect(invalidArguments).toEqual([]);
   });
 
@@ -964,11 +1098,15 @@ describe("argumentValueValidation tests", () => {
       validate: (v) => ((v as number) % 2 !== 0 ? "must be even" : undefined),
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validatePositionalValue(positional, "4", invalidArguments)).toEqual(4);
+    expect(validatePositionalValue(positional, "4", invalidArguments)).toEqual(
+      4,
+    );
     expect(invalidArguments).toEqual([]);
 
     invalidArguments = [];
-    expect(validatePositionalValue(positional, "3", invalidArguments)).toBeUndefined();
+    expect(
+      validatePositionalValue(positional, "3", invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: positional,
@@ -983,7 +1121,8 @@ describe("argumentValueValidation tests", () => {
   test("GlobalCommand argument with custom validator that passes and fails", () => {
     const globalCommandArgument: GlobalCommandArgument = {
       type: ValueTypeName.STRING,
-      validate: (v) => ((v as string).startsWith("x") ? undefined : "must start with x"),
+      validate: (v) =>
+        (v as string).startsWith("x") ? undefined : "must start with x",
     };
     const globalCommand = getGlobalCommandWithShortAlias(
       "globalCommand",
@@ -991,14 +1130,22 @@ describe("argumentValueValidation tests", () => {
       globalCommandArgument,
     );
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validateGlobalCommandArgumentValue(globalCommand, "xfoo", invalidArguments)).toEqual(
-      "xfoo",
-    );
+    expect(
+      validateGlobalCommandArgumentValue(
+        globalCommand,
+        "xfoo",
+        invalidArguments,
+      ),
+    ).toEqual("xfoo");
     expect(invalidArguments).toEqual([]);
 
     invalidArguments = [];
     expect(
-      validateGlobalCommandArgumentValue(globalCommand, "bar", invalidArguments),
+      validateGlobalCommandArgumentValue(
+        globalCommand,
+        "bar",
+        invalidArguments,
+      ),
     ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
@@ -1018,15 +1165,21 @@ describe("argumentValueValidation tests", () => {
       isArray: true,
       validate: (v) => {
         const arr = v as string[];
-        return new Set(arr).size !== arr.length ? "values must be unique" : undefined;
+        return new Set(arr).size !== arr.length
+          ? "values must be unique"
+          : undefined;
       },
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, ["a", "b", "c"], invalidArguments)).toEqual(["a", "b", "c"]);
+    expect(
+      validateOptionValue(option, ["a", "b", "c"], invalidArguments),
+    ).toEqual(["a", "b", "c"]);
     expect(invalidArguments).toEqual([]);
 
     invalidArguments = [];
-    expect(validateOptionValue(option, ["a", "b", "a"], invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, ["a", "b", "a"], invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option,
@@ -1045,17 +1198,21 @@ describe("argumentValueValidation tests", () => {
       isVarargMultiple: true,
       validate: (v) => {
         const arr = v as number[];
-        return new Set(arr).size !== arr.length ? "values must be unique" : undefined;
+        return new Set(arr).size !== arr.length
+          ? "values must be unique"
+          : undefined;
       },
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validatePositionalValue(positional, ["1", "2", "3"], invalidArguments)).toEqual([
-      1, 2, 3,
-    ]);
+    expect(
+      validatePositionalValue(positional, ["1", "2", "3"], invalidArguments),
+    ).toEqual([1, 2, 3]);
     expect(invalidArguments).toEqual([]);
 
     invalidArguments = [];
-    expect(validatePositionalValue(positional, ["1", "2", "1"], invalidArguments)).toBeUndefined();
+    expect(
+      validatePositionalValue(positional, ["1", "2", "1"], invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: positional,
@@ -1076,7 +1233,9 @@ describe("argumentValueValidation tests", () => {
       },
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, "notanumber", invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, "notanumber", invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option,
@@ -1097,7 +1256,9 @@ describe("argumentValueValidation tests", () => {
       },
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, undefined, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, undefined, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([]);
   });
 
@@ -1106,18 +1267,36 @@ describe("argumentValueValidation tests", () => {
       type: ValueTypeName.STRING,
       allowableValues: ["bar", "two"],
     };
-    let globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
+    let globalCommand = getGlobalCommandWithShortAlias(
+      "globalCommand",
+      "f",
+      globalCommandArgument,
+    );
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validateGlobalCommandArgumentValue(globalCommand, "bar", invalidArguments)).toBe("bar");
+    expect(
+      validateGlobalCommandArgumentValue(
+        globalCommand,
+        "bar",
+        invalidArguments,
+      ),
+    ).toBe("bar");
     expect(invalidArguments).toEqual([]);
 
     globalCommandArgument = {
       type: ValueTypeName.STRING,
       allowableValues: ["bar", "two"],
     };
-    globalCommand = getGlobalCommandWithShortAlias("globalCommand", "f", globalCommandArgument);
+    globalCommand = getGlobalCommandWithShortAlias(
+      "globalCommand",
+      "f",
+      globalCommandArgument,
+    );
     expect(
-      validateGlobalCommandArgumentValue(globalCommand, "goo", invalidArguments),
+      validateGlobalCommandArgumentValue(
+        globalCommand,
+        "goo",
+        invalidArguments,
+      ),
     ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
@@ -1137,16 +1316,21 @@ describe("argumentValueValidation tests", () => {
         {
           name: "field",
           type: ValueTypeName.INTEGER,
-          validate: (value) => ((value as number) % 2 === 0 ? undefined : "must be even"),
+          validate: (value) =>
+            (value as number) % 2 === 0 ? undefined : "must be even",
         },
       ],
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, { field: "2" }, invalidArguments)).toEqual({ field: 2 });
+    expect(
+      validateOptionValue(option, { field: "2" }, invalidArguments),
+    ).toEqual({ field: 2 });
     expect(invalidArguments).toEqual([]);
 
     invalidArguments = [];
-    expect(validateOptionValue(option, { field: "3" }, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, { field: "3" }, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: option.properties[0],
@@ -1230,7 +1414,9 @@ describe("argumentValueValidation tests", () => {
       validate: (value) => {
         received.push(value);
         const arr = value as Array<number>;
-        return new Set(arr).size !== arr.length ? "values must be unique" : undefined;
+        return new Set(arr).size !== arr.length
+          ? "values must be unique"
+          : undefined;
       },
     };
     const option: ComplexOption = {
@@ -1239,14 +1425,18 @@ describe("argumentValueValidation tests", () => {
       properties: [field],
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, { field: ["1", "2"] }, invalidArguments)).toEqual({
+    expect(
+      validateOptionValue(option, { field: ["1", "2"] }, invalidArguments),
+    ).toEqual({
       field: [1, 2],
     });
     expect(invalidArguments).toEqual([]);
     expect(received).toEqual([[1, 2]]);
 
     invalidArguments = [];
-    expect(validateOptionValue(option, { field: ["1", "1"] }, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, { field: ["1", "1"] }, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: field,
@@ -1328,7 +1518,11 @@ describe("argumentValueValidation tests", () => {
     calls.length = 0;
     invalidArguments = [];
     expect(
-      validateOptionValue(option, { sub: [{ a: "-1", b: "true" }] }, invalidArguments),
+      validateOptionValue(
+        option,
+        { sub: [{ a: "-1", b: "true" }] },
+        invalidArguments,
+      ),
     ).toBeUndefined();
     expect(calls).toEqual(["a:-1"]);
     expect(invalidArguments).toEqual([
@@ -1362,7 +1556,11 @@ describe("argumentValueValidation tests", () => {
     };
     const invalidArguments: Array<InvalidArgument> = [];
     expect(
-      validateOptionValue(option, { sub: { min: "5", max: "1" } }, invalidArguments),
+      validateOptionValue(
+        option,
+        { sub: { min: "5", max: "1" } },
+        invalidArguments,
+      ),
     ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
@@ -1392,7 +1590,9 @@ describe("argumentValueValidation tests", () => {
       properties: [field],
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, { field: "notanumber" }, invalidArguments)).toBeUndefined();
+    expect(
+      validateOptionValue(option, { field: "notanumber" }, invalidArguments),
+    ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
         argument: field,
@@ -1428,7 +1628,9 @@ describe("argumentValueValidation tests", () => {
       properties: [optionalField, defaultField, requiredField],
     };
     let invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(option, { requiredField: "x" }, invalidArguments)).toEqual({
+    expect(
+      validateOptionValue(option, { requiredField: "x" }, invalidArguments),
+    ).toEqual({
       defaultField: 3,
       requiredField: "x",
     });
@@ -1436,7 +1638,11 @@ describe("argumentValueValidation tests", () => {
 
     invalidArguments = [];
     expect(
-      validateOptionValue(option, { defaultField: "6", requiredField: "x" }, invalidArguments),
+      validateOptionValue(
+        option,
+        { defaultField: "6", requiredField: "x" },
+        invalidArguments,
+      ),
     ).toBeUndefined();
     expect(invalidArguments).toEqual([
       {
@@ -1497,7 +1703,12 @@ describe("argumentValueValidation tests", () => {
         properties: [
           { name: "width", type: ValueTypeName.NUMBER },
           { name: "height", type: ValueTypeName.NUMBER },
-          { name: "label", type: ValueTypeName.STRING, isOptional: true, defaultValue: "box" },
+          {
+            name: "label",
+            type: ValueTypeName.STRING,
+            isOptional: true,
+            defaultValue: "box",
+          },
         ],
       },
       {
@@ -1511,9 +1722,13 @@ describe("argumentValueValidation tests", () => {
 
   test("Discriminated option with a simple group", () => {
     const invalidArguments: Array<InvalidArgument> = [];
-    expect(validateOptionValue(shape, { circle: "2.5", kind: "circle" }, invalidArguments)).toEqual(
-      { kind: "circle", circle: 2.5 },
-    );
+    expect(
+      validateOptionValue(
+        shape,
+        { circle: "2.5", kind: "circle" },
+        invalidArguments,
+      ),
+    ).toEqual({ kind: "circle", circle: 2.5 });
     expect(invalidArguments).toEqual([]);
   });
 
@@ -1525,7 +1740,10 @@ describe("argumentValueValidation tests", () => {
         { rectangle: { width: "3", height: "4" }, kind: "rectangle" },
         invalidArguments,
       ),
-    ).toEqual({ kind: "rectangle", rectangle: { width: 3, height: 4, label: "box" } });
+    ).toEqual({
+      kind: "rectangle",
+      rectangle: { width: 3, height: 4, label: "box" },
+    });
     expect(invalidArguments).toEqual([]);
   });
 
@@ -1534,7 +1752,9 @@ describe("argumentValueValidation tests", () => {
     validateOptionValue(shape, { circle: "1" }, invalidArguments);
     expect(invalidArguments.length).toEqual(1);
     expect(invalidArguments[0]!.name).toEqual("shape.kind");
-    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.MISSING_VALUE);
+    expect(invalidArguments[0]!.reason).toEqual(
+      InvalidArgumentReason.MISSING_VALUE,
+    );
   });
 
   test("Discriminated option missing the selected simple group", () => {
@@ -1542,19 +1762,29 @@ describe("argumentValueValidation tests", () => {
     validateOptionValue(shape, { kind: "circle" }, invalidArguments);
     expect(invalidArguments.length).toEqual(1);
     expect(invalidArguments[0]!.name).toEqual("shape.circle");
-    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.MISSING_VALUE);
+    expect(invalidArguments[0]!.reason).toEqual(
+      InvalidArgumentReason.MISSING_VALUE,
+    );
   });
 
   test("Discriminated option missing the selected complex group or one of its fields", () => {
     let invalidArguments: Array<InvalidArgument> = [];
     validateOptionValue(shape, { kind: "rectangle" }, invalidArguments);
     expect(invalidArguments[0]!.name).toEqual("shape.rectangle");
-    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.MISSING_VALUE);
+    expect(invalidArguments[0]!.reason).toEqual(
+      InvalidArgumentReason.MISSING_VALUE,
+    );
 
     invalidArguments = [];
-    validateOptionValue(shape, { kind: "rectangle", rectangle: { width: "1" } }, invalidArguments);
+    validateOptionValue(
+      shape,
+      { kind: "rectangle", rectangle: { width: "1" } },
+      invalidArguments,
+    );
     expect(invalidArguments[0]!.name).toEqual("shape.rectangle.height");
-    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.MISSING_VALUE);
+    expect(invalidArguments[0]!.reason).toEqual(
+      InvalidArgumentReason.MISSING_VALUE,
+    );
     expect(getInvalidArgumentString(invalidArguments[0]!, false)).toEqual(
       "shape.rectangle.height (missing value)",
     );
@@ -1569,23 +1799,33 @@ describe("argumentValueValidation tests", () => {
     );
     expect(invalidArguments.length).toEqual(1);
     expect(invalidArguments[0]!.name).toEqual("shape.rectangle");
-    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.ILLEGAL_VALUE);
+    expect(invalidArguments[0]!.reason).toEqual(
+      InvalidArgumentReason.ILLEGAL_VALUE,
+    );
 
     invalidArguments = [];
     validateOptionValue(
       shape,
-      { kind: "rectangle", circle: "1", rectangle: { width: "1", height: "2" } },
+      {
+        kind: "rectangle",
+        circle: "1",
+        rectangle: { width: "1", height: "2" },
+      },
       invalidArguments,
     );
     expect(invalidArguments[0]!.name).toEqual("shape.circle");
-    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.ILLEGAL_VALUE);
+    expect(invalidArguments[0]!.reason).toEqual(
+      InvalidArgumentReason.ILLEGAL_VALUE,
+    );
   });
 
   test("Discriminated option with a discriminator value that is not allowed", () => {
     const invalidArguments: Array<InvalidArgument> = [];
     validateOptionValue(shape, { kind: "triangle" }, invalidArguments);
     expect(invalidArguments[0]!.name).toEqual("shape.kind");
-    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.ILLEGAL_VALUE);
+    expect(invalidArguments[0]!.reason).toEqual(
+      InvalidArgumentReason.ILLEGAL_VALUE,
+    );
   });
 
   test("Discriminated option with a case insensitive discriminator", () => {
@@ -1597,7 +1837,11 @@ describe("argumentValueValidation tests", () => {
     };
     const invalidArguments: Array<InvalidArgument> = [];
     expect(
-      validateOptionValue(insensitive, { kind: "CIRCLE", circle: "1" }, invalidArguments),
+      validateOptionValue(
+        insensitive,
+        { kind: "CIRCLE", circle: "1" },
+        invalidArguments,
+      ),
     ).toEqual({ kind: "CIRCLE", circle: 1 });
     expect(invalidArguments).toEqual([]);
   });
@@ -1614,7 +1858,9 @@ describe("argumentValueValidation tests", () => {
       validateOptionValue(empty, value, invalidArguments);
       expect(invalidArguments.length).toEqual(1);
       expect(invalidArguments[0]!.name).toEqual("shape");
-      expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.ILLEGAL_VALUE);
+      expect(invalidArguments[0]!.reason).toEqual(
+        InvalidArgumentReason.ILLEGAL_VALUE,
+      );
       expect(getInvalidArgumentString(invalidArguments[0]!, false)).toEqual(
         "shape (illegal value: no available values)",
       );
@@ -1629,8 +1875,14 @@ describe("argumentValueValidation tests", () => {
       ),
     };
     const invalidArguments: Array<InvalidArgument> = [];
-    validateOptionValue(validated, { kind: "circle", circle: "9" }, invalidArguments);
+    validateOptionValue(
+      validated,
+      { kind: "circle", circle: "9" },
+      invalidArguments,
+    );
     expect(invalidArguments[0]!.name).toEqual("shape.circle");
-    expect(invalidArguments[0]!.reason).toEqual(InvalidArgumentReason.CUSTOM_VALIDATION);
+    expect(invalidArguments[0]!.reason).toEqual(
+      InvalidArgumentReason.CUSTOM_VALIDATION,
+    );
   });
 });

@@ -67,7 +67,9 @@ export default class ConfigSetSubCommand implements SubCommand {
           return `command '${target.key}' has no options: omit --option`;
         }
         const resolved = resolveOptionPath(target, value as string);
-        return typeof resolved === "string" ? this.#withValidOptions(target, resolved) : undefined;
+        return typeof resolved === "string"
+          ? this.#withValidOptions(target, resolved)
+          : undefined;
       },
     },
     {
@@ -120,7 +122,9 @@ export default class ConfigSetSubCommand implements SubCommand {
     treatValuesAsSecret(
       this.options.find((o) => o.name === "value")!,
       (values) =>
-        values !== undefined ? this.#namesSecret(values) : (this.#valueIsSecret ?? false),
+        values !== undefined
+          ? this.#namesSecret(values)
+          : (this.#valueIsSecret ?? false),
     );
   }
 
@@ -170,7 +174,9 @@ export default class ConfigSetSubCommand implements SubCommand {
     target: ConfigTarget,
     option: string | undefined,
     raw: string,
-  ): { change?: ConfigChange; value?: SingleValueType; isSecret: boolean } | string {
+  ):
+    | { change?: ConfigChange; value?: SingleValueType; isSecret: boolean }
+    | string {
     const deferred: Array<DeferredCustomValidation> = [];
     if (target.argument !== undefined) {
       if (option !== undefined) {
@@ -187,11 +193,14 @@ export default class ConfigSetSubCommand implements SubCommand {
     }
     const applied = applyChanges(
       target,
-      this.#configurationService.defaultsData.get(target.key) as Values | undefined,
+      this.#configurationService.defaultsData.get(target.key) as
+        Values | undefined,
       [change],
       deferred,
     );
-    return typeof applied === "string" ? applied : { change, isSecret: change.isSecret };
+    return typeof applied === "string"
+      ? applied
+      : { change, isSecret: change.isSecret };
   }
 
   async #promptFor(
@@ -212,7 +221,9 @@ export default class ConfigSetSubCommand implements SubCommand {
   }
 
   async execute(context: Context, argumentValues: Values): Promise<void> {
-    const printer = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+    const printer = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
     const targets = this.#configurationService.getConfigTargets();
     const commandNames = [...targets.keys()];
 
@@ -241,7 +252,9 @@ export default class ConfigSetSubCommand implements SubCommand {
     let raw = argumentValues["value"] as string | undefined;
     if (argumentValues["value-stdin"] === true) {
       if (context.isTty.stdin) {
-        throw new Error("--value-stdin requires the value to be piped to stdin, or use the prompt");
+        throw new Error(
+          "--value-stdin requires the value to be piped to stdin, or use the prompt",
+        );
       }
       raw = (await this.#readStdin()).replace(/\r?\n$/, "");
       if (raw === "") {
@@ -259,7 +272,9 @@ export default class ConfigSetSubCommand implements SubCommand {
 
     if (target.argument !== undefined) {
       if (optionPath !== undefined) {
-        throw new Error(`Command '${target.key}' has no options: omit --option`);
+        throw new Error(
+          `Command '${target.key}' has no options: omit --option`,
+        );
       }
       if (raw === undefined) {
         const prompted = await this.#promptFor(
@@ -283,7 +298,12 @@ export default class ConfigSetSubCommand implements SubCommand {
         }
         globalValue = result.value;
         globalIsSecret = result.isSecret;
-        await this.#warnIfSecretArgument(context, printer, globalIsSecret, argumentValues);
+        await this.#warnIfSecretArgument(
+          context,
+          printer,
+          globalIsSecret,
+          argumentValues,
+        );
       }
     } else if (optionPath === undefined && raw !== undefined) {
       throw new Error("--option is required with --value");
@@ -314,7 +334,9 @@ export default class ConfigSetSubCommand implements SubCommand {
           ],
           `--option is required, valid options: ${names.join(", ")}`,
         );
-        const option = target.options.find((o) => o.name === selected["option"])!;
+        const option = target.options.find(
+          (o) => o.name === selected["option"],
+        )!;
         const prompted = await this.#promptFor(
           context,
           [{ ...option, isOptional: false } as Option],
@@ -332,7 +354,13 @@ export default class ConfigSetSubCommand implements SubCommand {
         const hasIndex = steps[steps.length - 1]!.index !== undefined;
         const prompted = await this.#promptFor(
           context,
-          [{ ...leaf, isArray: hasIndex ? false : leaf.isArray, isOptional: false } as Option],
+          [
+            {
+              ...leaf,
+              isArray: hasIndex ? false : leaf.isArray,
+              isOptional: false,
+            } as Option,
+          ],
           "--value is required",
         );
         changes.push({
@@ -346,11 +374,17 @@ export default class ConfigSetSubCommand implements SubCommand {
           throw new Error(change);
         }
         changes.push(change);
-        await this.#warnIfSecretArgument(context, printer, change.isSecret, argumentValues);
+        await this.#warnIfSecretArgument(
+          context,
+          printer,
+          change.isSecret,
+          argumentValues,
+        );
       }
     }
 
-    const existing = this.#configurationService.defaultsData.get(target.key) as Values | undefined;
+    const existing = this.#configurationService.defaultsData.get(target.key) as
+      Values | undefined;
     if (target.argument === undefined) {
       const applied = applyChanges(target, existing, changes, deferred);
       if (typeof applied === "string") {
@@ -364,24 +398,43 @@ export default class ConfigSetSubCommand implements SubCommand {
         ? globalIsSecret
           ? [{ key: [target.key], value: globalValue as string }]
           : []
-        : secretChanges.map((c) => ({ key: [target.key, c.path], value: c.value as string }));
+        : secretChanges.map((c) => ({
+            key: [target.key, c.path],
+            value: c.value as string,
+          }));
 
-    await this.#configurationService.commitDefault(target.key, secrets, (sentinels) => {
-      if (target.argument !== undefined) {
-        return globalIsSecret ? sentinels[0] : globalValue;
-      }
-      const values = structuredClone(existing ?? {}) as Record<string, unknown>;
-      for (const change of changes) {
-        const secretIndex = secretChanges.indexOf(change);
-        setAtPath(values, change.steps, secretIndex >= 0 ? sentinels[secretIndex] : change.value);
-      }
-      return values as Values;
-    });
+    await this.#configurationService.commitDefault(
+      target.key,
+      secrets,
+      (sentinels) => {
+        if (target.argument !== undefined) {
+          return globalIsSecret ? sentinels[0] : globalValue;
+        }
+        const values = structuredClone(existing ?? {}) as Record<
+          string,
+          unknown
+        >;
+        for (const change of changes) {
+          const secretIndex = secretChanges.indexOf(change);
+          setAtPath(
+            values,
+            change.steps,
+            secretIndex >= 0 ? sentinels[secretIndex] : change.value,
+          );
+        }
+        return values as Values;
+      },
+    );
 
     for (const change of target.argument !== undefined ? [] : changes) {
       await printer.info(`Set default ${target.key}.${change.path}\n`);
       if (
-        isOverriddenByEnvVar(this.#configurationService, context.cliConfig, target, change.steps)
+        isOverriddenByEnvVar(
+          this.#configurationService,
+          context.cliConfig,
+          target,
+          change.steps,
+        )
       ) {
         await printer.warn(
           `An environment variable overrides the default for ${target.key}.${change.path}\n`,
@@ -391,7 +444,14 @@ export default class ConfigSetSubCommand implements SubCommand {
     }
     if (target.argument !== undefined) {
       await printer.info(`Set default ${target.key}\n`);
-      if (isOverriddenByEnvVar(this.#configurationService, context.cliConfig, target, [])) {
+      if (
+        isOverriddenByEnvVar(
+          this.#configurationService,
+          context.cliConfig,
+          target,
+          [],
+        )
+      ) {
         await printer.warn(
           `An environment variable overrides the default for ${target.key}\n`,
           Icon.ALERT,
@@ -400,8 +460,14 @@ export default class ConfigSetSubCommand implements SubCommand {
     }
   }
 
-  #promptedChange(option: Option | ComplexOption, value: unknown): ConfigChange {
-    if (containsSecret(option) && (isComplexOption(option) || option.isArray === true)) {
+  #promptedChange(
+    option: Option | ComplexOption,
+    value: unknown,
+  ): ConfigChange {
+    if (
+      containsSecret(option) &&
+      (isComplexOption(option) || option.isArray === true)
+    ) {
       throw new Error(
         `Option '${option.name}' contains SECRET values: set each secret property individually using --option`,
       );
@@ -411,7 +477,8 @@ export default class ConfigSetSubCommand implements SubCommand {
       path: option.name,
       leaf: option,
       value,
-      isSecret: !isComplexOption(option) && option.type === ValueTypeName.SECRET,
+      isSecret:
+        !isComplexOption(option) && option.type === ValueTypeName.SECRET,
     };
   }
 
@@ -421,7 +488,11 @@ export default class ConfigSetSubCommand implements SubCommand {
     isSecret: boolean,
     argumentValues: Values,
   ): Promise<void> {
-    if (isSecret && argumentValues["value-stdin"] !== true && context.isTty.stdin) {
+    if (
+      isSecret &&
+      argumentValues["value-stdin"] !== true &&
+      context.isTty.stdin
+    ) {
       await printer.warn(
         "SECRET value passed as a plain argument. This is not recommended as it may be exposed via shell history " +
           "and process listings (and in debug logs). Use the prompt or --value-stdin instead.\n\n",

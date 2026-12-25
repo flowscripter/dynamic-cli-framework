@@ -24,7 +24,11 @@ import type {
   UpgradeCheckResult,
   UpgradeService,
 } from "@flowscripter/dynamic-cli-framework-api";
-import { InstallMethod, SupportedArch, SupportedOs } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  InstallMethod,
+  SupportedArch,
+  SupportedOs,
+} from "@flowscripter/dynamic-cli-framework-api";
 import ConfigurationServiceProvider from "../../../src/service/configuration/ConfigurationServiceProvider.ts";
 import KeyValueServiceProvider from "../../../src/service/configuration/KeyValueServiceProvider.ts";
 import UpgradeServiceProvider, {
@@ -92,7 +96,10 @@ function getUpgradeService(
 // with each task run under its own scoped Context the same way runner.ts does. The banner runs
 // before the auto-upgrade task, whose prompt is answered "No". Returns the printed output and the
 // resulting upgrade-status in the upgrade service's own key-value scope.
-async function runBannerWithPersistedUpgradeState(cliConfig: CLIConfig, cachedVersion: string) {
+async function runBannerWithPersistedUpgradeState(
+  cliConfig: CLIConfig,
+  cachedVersion: string,
+) {
   const { dummyStderr, printer } = getPrinterAndStreams();
   const context = new DefaultContext(cliConfig);
   context.addServiceInstance(PRINTER_SERVICE_ID, printer);
@@ -113,13 +120,19 @@ async function runBannerWithPersistedUpgradeState(cliConfig: CLIConfig, cachedVe
     promptAll: () => Promise.resolve([]),
   });
 
-  const configurationServiceProvider = new ConfigurationServiceProvider(90, false, true);
+  const configurationServiceProvider = new ConfigurationServiceProvider(
+    90,
+    false,
+    true,
+  );
   const keyValueServiceProvider = new KeyValueServiceProvider(
     89,
     configurationServiceProvider,
     true,
   );
-  const upgradeServiceProvider = new UpgradeServiceProvider(56, { supportedPlatforms: [] });
+  const upgradeServiceProvider = new UpgradeServiceProvider(56, {
+    supportedPlatforms: [],
+  });
 
   const configFolder = await fs.mkdtemp(path.join(tmpdir(), "config-"));
   const configLocation = path.join(configFolder, "config.json");
@@ -128,7 +141,9 @@ async function runBannerWithPersistedUpgradeState(cliConfig: CLIConfig, cachedVe
     configLocation,
     JSON.stringify({
       "key-values": {
-        services: { [UPGRADE_SERVICE_ID]: getUpgradeServiceKeyValues(cachedVersion) },
+        services: {
+          [UPGRADE_SERVICE_ID]: getUpgradeServiceKeyValues(cachedVersion),
+        },
       },
     }),
   );
@@ -149,16 +164,31 @@ async function runBannerWithPersistedUpgradeState(cliConfig: CLIConfig, cachedVe
     upgradeServiceProvider,
   ]) {
     await provider.initService(
-      keyValueServiceProvider.getContextForScope(context, "service", provider.serviceId),
+      keyValueServiceProvider.getContextForScope(
+        context,
+        "service",
+        provider.serviceId,
+      ),
     );
   }
 
   await createBannerStartupTask(50).run(
-    keyValueServiceProvider.getContextForScope(context, "service", BANNER_STARTUP_TASK_ID),
+    keyValueServiceProvider.getContextForScope(
+      context,
+      "service",
+      BANNER_STARTUP_TASK_ID,
+    ),
   );
-  const autoUpgradeTask = createAutoUpgradeStartupTask(upgradeServiceProvider, 10);
+  const autoUpgradeTask = createAutoUpgradeStartupTask(
+    upgradeServiceProvider,
+    10,
+  );
   await autoUpgradeTask.run(
-    keyValueServiceProvider.getContextForScope(context, "service", autoUpgradeTask.id),
+    keyValueServiceProvider.getContextForScope(
+      context,
+      "service",
+      autoUpgradeTask.id,
+    ),
   );
   const upgradeStatus = await keyValueServiceProvider
     .getScopedKeyValueService("service", UPGRADE_SERVICE_ID)
@@ -182,7 +212,10 @@ describe("bannerStartupTask tests", () => {
     const context = new DefaultContext(getCLIConfig());
 
     context.addServiceInstance(PRINTER_SERVICE_ID, printer);
-    context.addServiceInstance(ASCII_BANNER_GENERATOR_SERVICE_ID, asciiBannerGenerator);
+    context.addServiceInstance(
+      ASCII_BANNER_GENERATOR_SERVICE_ID,
+      asciiBannerGenerator,
+    );
 
     const task = createBannerStartupTask(100);
     await task.run(context);
@@ -196,15 +229,22 @@ describe("bannerStartupTask tests", () => {
     const context = new DefaultContext(getCLIConfig("mpeg-sdl-tool"));
 
     context.addServiceInstance(PRINTER_SERVICE_ID, printer);
-    context.addServiceInstance(ASCII_BANNER_GENERATOR_SERVICE_ID, asciiBannerGenerator);
+    context.addServiceInstance(
+      ASCII_BANNER_GENERATOR_SERVICE_ID,
+      asciiBannerGenerator,
+    );
 
     asciiBannerGenerator.registerFont("small", smallFont.font);
 
-    const configurationServiceProvider = getConfigurationServiceProvider(100, new Map());
-    configurationServiceProvider.configLocation = "config.yaml";
-    const { service: configurationService } = await configurationServiceProvider.getServiceInfo(
-      getCLIConfig("mpeg-sdl-tool"),
+    const configurationServiceProvider = getConfigurationServiceProvider(
+      100,
+      new Map(),
     );
+    configurationServiceProvider.configLocation = "config.yaml";
+    const { service: configurationService } =
+      await configurationServiceProvider.getServiceInfo(
+        getCLIConfig("mpeg-sdl-tool"),
+      );
     context.addServiceInstance(CONFIGURATION_SERVICE_ID, configurationService!);
 
     const task = createBannerStartupTask(100, "small");
@@ -220,7 +260,9 @@ describe("bannerStartupTask tests", () => {
       "3.0.1",
     );
 
-    expect(output).toContain("version: 3.0.1 (3.0.2 available, run 'example-cli upgrade')");
+    expect(output).toContain(
+      "version: 3.0.1 (3.0.2 available, run 'example-cli upgrade')",
+    );
     expect(upgradeStatus).toEqual("declined");
   });
 
@@ -236,7 +278,10 @@ describe("bannerStartupTask tests", () => {
 
   test("run() reads the cached upgrade check result through the UpgradeService interface", async () => {
     const { dummyStderr, printer } = getPrinterAndStreams();
-    const context = new DefaultContext({ name: "example-cli", version: "3.0.1" });
+    const context = new DefaultContext({
+      name: "example-cli",
+      version: "3.0.1",
+    });
     context.addServiceInstance(PRINTER_SERVICE_ID, printer);
     context.addServiceInstance(
       ASCII_BANNER_GENERATOR_SERVICE_ID,
@@ -265,7 +310,10 @@ describe("bannerStartupTask tests", () => {
   for (const upgradeCommandSpecified of [true, false, undefined]) {
     test(`run() ${upgradeCommandSpecified === true ? "omits" : "shows"} the upgrade hint when upgradeCommandSpecified is ${upgradeCommandSpecified}`, async () => {
       const { dummyStderr, printer } = getPrinterAndStreams();
-      const context = new DefaultContext({ name: "example-cli", version: "3.0.1" });
+      const context = new DefaultContext({
+        name: "example-cli",
+        version: "3.0.1",
+      });
       context.addServiceInstance(PRINTER_SERVICE_ID, printer);
       context.addServiceInstance(
         ASCII_BANNER_GENERATOR_SERVICE_ID,
@@ -295,20 +343,28 @@ describe("bannerStartupTask tests", () => {
         expect(output).toContain("version: 3.0.1\n");
         expect(output).not.toContain("available");
       } else {
-        expect(output).toContain("version: 3.0.1 (3.0.2 available, run 'example-cli upgrade')");
+        expect(output).toContain(
+          "version: 3.0.1 (3.0.2 available, run 'example-cli upgrade')",
+        );
       }
     });
   }
 
   test("run() prints nothing in a process restarted after an automatic upgrade", async () => {
     const { dummyStderr, printer } = getPrinterAndStreams();
-    const context = new DefaultContext({ name: "example-cli", version: "3.0.2" });
+    const context = new DefaultContext({
+      name: "example-cli",
+      version: "3.0.2",
+    });
     context.addServiceInstance(PRINTER_SERVICE_ID, printer);
     context.addServiceInstance(
       ASCII_BANNER_GENERATOR_SERVICE_ID,
       new DefaultAsciiBannerGeneratorService(),
     );
-    context.addServiceInstance(UPGRADE_SERVICE_ID, getUpgradeService(undefined, "3.0.1"));
+    context.addServiceInstance(
+      UPGRADE_SERVICE_ID,
+      getUpgradeService(undefined, "3.0.1"),
+    );
 
     await createBannerStartupTask(50).run(context);
 
@@ -321,7 +377,10 @@ describe("bannerStartupTask tests", () => {
     const context = new DefaultContext(getCLIConfig());
 
     context.addServiceInstance(PRINTER_SERVICE_ID, printer);
-    context.addServiceInstance(ASCII_BANNER_GENERATOR_SERVICE_ID, asciiBannerGenerator);
+    context.addServiceInstance(
+      ASCII_BANNER_GENERATOR_SERVICE_ID,
+      asciiBannerGenerator,
+    );
 
     const task = createBannerStartupTask(100);
     const noBannerCommand = task.modifierCommands![0]!;

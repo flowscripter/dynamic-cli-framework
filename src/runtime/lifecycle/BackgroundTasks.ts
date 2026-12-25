@@ -27,17 +27,28 @@ function elapsedMs(task: InFlightTask): number {
  * @param id the id of the startup task.
  * @param start starts the task.
  */
-export function trackBackgroundTask(id: string, start: () => Promise<unknown>): void {
-  const task: InFlightTask = { id, startedAt: performance.now(), settled: Promise.resolve() };
+export function trackBackgroundTask(
+  id: string,
+  start: () => Promise<unknown>,
+): void {
+  const task: InFlightTask = {
+    id,
+    startedAt: performance.now(),
+    settled: Promise.resolve(),
+  };
   logger.debug(() => `Background startup task '${id}' started`);
   task.settled = new Promise<unknown>((resolve) => resolve(start()))
     .then(
       () => {
-        logger.debug(() => `Background startup task '${id}' completed in ${elapsedMs(task)}ms`);
+        logger.debug(
+          () =>
+            `Background startup task '${id}' completed in ${elapsedMs(task)}ms`,
+        );
       },
       (error: unknown) => {
         logger.debug(
-          () => `Background startup task '${id}' failed after ${elapsedMs(task)}ms: ${error}`,
+          () =>
+            `Background startup task '${id}' failed after ${elapsedMs(task)}ms: ${error}`,
         );
       },
     )
@@ -66,7 +77,8 @@ export async function awaitBackgroundTasks(
   );
   for (const task of pending) {
     logger.debug(
-      () => `Background startup task '${task.id}' still in flight after ${elapsedMs(task)}ms`,
+      () =>
+        `Background startup task '${task.id}' still in flight after ${elapsedMs(task)}ms`,
     );
   }
 
@@ -77,7 +89,10 @@ export async function awaitBackgroundTasks(
     (timer as { unref?: () => void }).unref?.();
   });
   try {
-    await Promise.race([Promise.all(pending.map((task) => task.settled)), expired]);
+    await Promise.race([
+      Promise.all(pending.map((task) => task.settled)),
+      expired,
+    ]);
   } catch {
     // settled promises never reject; nothing to do
   } finally {

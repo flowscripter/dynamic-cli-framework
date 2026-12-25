@@ -1,10 +1,18 @@
 import repl, { type REPLServer } from "node:repl";
 import { PassThrough, type Readable, type Writable } from "node:stream";
-import type { Context, SubCommand } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  Context,
+  SubCommand,
+} from "@flowscripter/dynamic-cli-framework-api";
 import { exposeContext } from "./scriptGlobals.ts";
 
 type EvalCallback = (err: Error | null, result?: unknown) => void;
-type Eval = (code: string, context: object, file: string, cb: EvalCallback) => void;
+type Eval = (
+  code: string,
+  context: object,
+  file: string,
+  cb: EvalCallback,
+) => void;
 
 /**
  * The streams a {@link ReplSubCommand} reads and writes.
@@ -37,7 +45,10 @@ export default class ReplSubCommand implements SubCommand {
    *   `process.stdout`.
    */
   constructor(
-    streams: () => ReplStreams = () => ({ input: process.stdin, output: process.stdout }),
+    streams: () => ReplStreams = () => ({
+      input: process.stdin,
+      output: process.stdout,
+    }),
   ) {
     this.#streams = streams;
   }
@@ -59,7 +70,9 @@ export default class ReplSubCommand implements SubCommand {
           ignoreUndefined: true,
         });
         holdUntilSettled(server);
-        const feeder = terminal ? undefined : new LineFeeder(replInput as PassThrough);
+        const feeder = terminal
+          ? undefined
+          : new LineFeeder(replInput as PassThrough);
         if (feeder !== undefined) {
           // the REPL displays its prompt once it has handled a line: evaluated it (successfully or
           // not), buffered an incomplete statement, or run a command such as .help
@@ -73,7 +86,9 @@ export default class ReplSubCommand implements SubCommand {
           resolve();
         });
         if (feeder !== undefined) {
-          input.on("data", (chunk: Buffer | string) => feeder.push(chunk.toString()));
+          input.on("data", (chunk: Buffer | string) =>
+            feeder.push(chunk.toString()),
+          );
           input.on("end", () => feeder.end());
         }
       });
@@ -98,7 +113,11 @@ function holdUntilSettled(server: REPLServer): void {
       void Promise.resolve(result).then(
         (value) => cb(null, value),
         (rejection: unknown) =>
-          cb(rejection instanceof Error ? rejection : new Error(String(rejection))),
+          cb(
+            rejection instanceof Error
+              ? rejection
+              : new Error(String(rejection)),
+          ),
       );
     });
   };

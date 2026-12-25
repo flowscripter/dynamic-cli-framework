@@ -21,10 +21,16 @@ const BORDER_BOTTOM_RIGHT = "┘";
 
 export default class DefaultTableGeneratorService implements TableGeneratorService {
   colorEnabled = true;
-  colorFunction: (text: string, hexFormattedColor: string) => string = (text) => text;
-  backgroundColorFunction: (text: string, hexFormattedColor: string) => string = (text) => text;
+  colorFunction: (text: string, hexFormattedColor: string) => string = (text) =>
+    text;
+  backgroundColorFunction: (text: string, hexFormattedColor: string) => string =
+    (text) => text;
 
-  createTable(rowCount: number, columnCount: number, options?: TableOptions): Table {
+  createTable(
+    rowCount: number,
+    columnCount: number,
+    options?: TableOptions,
+  ): Table {
     return new Table(rowCount, columnCount, options);
   }
 
@@ -43,9 +49,14 @@ export default class DefaultTableGeneratorService implements TableGeneratorServi
     const padding = table.options.padding ?? 1;
     const maxWidth = table.options.maxWidth ?? 80;
 
-    const borderOverhead = border ? table.columnCount + 1 : Math.max(table.columnCount - 1, 0);
+    const borderOverhead = border
+      ? table.columnCount + 1
+      : Math.max(table.columnCount - 1, 0);
     const paddingOverhead = table.columnCount * 2 * padding;
-    const contentBudget = Math.max(maxWidth - borderOverhead - paddingOverhead, table.columnCount);
+    const contentBudget = Math.max(
+      maxWidth - borderOverhead - paddingOverhead,
+      table.columnCount,
+    );
 
     const naturalWidths: number[] = [];
     for (let col = 0; col < table.columnCount; col++) {
@@ -95,7 +106,12 @@ export default class DefaultTableGeneratorService implements TableGeneratorServi
     return total;
   }
 
-  #distributeGrow(table: Table, widths: number[], surplus: number, totalFlexWeight: number): void {
+  #distributeGrow(
+    table: Table,
+    widths: number[],
+    surplus: number,
+    totalFlexWeight: number,
+  ): void {
     let remaining = surplus;
     for (let col = 0; col < table.columnCount; col++) {
       const colOpts = table.getColumnOptions(col);
@@ -151,7 +167,9 @@ export default class DefaultTableGeneratorService implements TableGeneratorServi
         const weight = colOpts?.flexWeight ?? 0;
         const share = Math.max(
           1,
-          Math.floor(((weight * widths[col]!) / totalWeightedWidth) * remaining),
+          Math.floor(
+            ((weight * widths[col]!) / totalWeightedWidth) * remaining,
+          ),
         );
         const minWidth = colOpts?.minWidth ?? 1;
         const maxShrink = widths[col]! - minWidth;
@@ -277,7 +295,10 @@ export default class DefaultTableGeneratorService implements TableGeneratorServi
   #colorBorder(char: string, table: Table): string {
     let result = char;
     if (this.colorEnabled && table.options.borderBackgroundColor) {
-      result = this.backgroundColorFunction(result, table.options.borderBackgroundColor);
+      result = this.backgroundColorFunction(
+        result,
+        table.options.borderBackgroundColor,
+      );
     }
     if (this.colorEnabled && table.options.borderColor) {
       result = this.colorFunction(result, table.options.borderColor);
@@ -298,7 +319,10 @@ export default class DefaultTableGeneratorService implements TableGeneratorServi
       let maxHeight = 1;
       for (let col = 0; col < table.columnCount; col++) {
         const cell = table.getCell(row, col);
-        const lines = this.#wrapCellContent(cell?.contents ?? "", columnWidths[col]!);
+        const lines = this.#wrapCellContent(
+          cell?.contents ?? "",
+          columnWidths[col]!,
+        );
         rowCells.push(lines);
         if (lines.length > maxHeight) maxHeight = lines.length;
       }

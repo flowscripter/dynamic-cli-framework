@@ -23,8 +23,14 @@ import {
   UPGRADE_SERVICE_ID,
 } from "@flowscripter/dynamic-cli-framework-api";
 import type BaseCLIFeatureOptions from "../../src/cli/BaseCLIFeatureOptions.ts";
-import type { ServiceInfo, ServiceProvider } from "@flowscripter/dynamic-cli-framework-api";
-import type { Context, SubCommand } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  ServiceInfo,
+  ServiceProvider,
+} from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  Context,
+  SubCommand,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { CLIConfig } from "@flowscripter/dynamic-cli-framework-api";
 import StreamString from "../fixtures/StreamString.ts";
 import { expectStringEquals, expectStringIncludes } from "../fixtures/util.ts";
@@ -33,7 +39,10 @@ import NonTtyTerminal from "../../src/terminal/NonTtyTerminal.ts";
 import TtyStyler from "../../src/terminal/TtyStyler.ts";
 import type KeyReader from "../../src/terminal/KeyReader.ts";
 import { IMAGE_PRINTER_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
-import { PLUGIN_SERVICE_ID, SPAWN_SERVICE_ID } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  PLUGIN_SERVICE_ID,
+  SPAWN_SERVICE_ID,
+} from "@flowscripter/dynamic-cli-framework-api";
 import DefaultUpgradeService from "../../src/service/upgrade/DefaultUpgradeService.ts";
 import UpgradeServiceProvider from "../../src/service/upgrade/UpgradeServiceProvider.ts";
 import { BACKGROUND_TASK_GRACE_PERIOD_MS } from "../../src/runtime/lifecycle/BackgroundTasks.ts";
@@ -94,9 +103,14 @@ describe("BaseCLI tests", () => {
     let modifierHasRun = false;
     let subHasRun = false;
 
-    const modifierCommand = getGlobalModifierCommandWithArgument("modifier", "m", 1, {
-      type: ValueTypeName.STRING,
-    });
+    const modifierCommand = getGlobalModifierCommandWithArgument(
+      "modifier",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const option = {
       name: "foo",
       type: ValueTypeName.STRING,
@@ -116,7 +130,13 @@ describe("BaseCLI tests", () => {
     baseCLI.addCommand(modifierCommand);
     baseCLI.addCommand(subCommand);
 
-    const runResult = await baseCLI.run(["unused", "--modifier=bar", "command", "--foo", "bar"]);
+    const runResult = await baseCLI.run([
+      "unused",
+      "--modifier=bar",
+      "command",
+      "--foo",
+      "bar",
+    ]);
 
     expect(runResult.runState).toEqual(RunState.SUCCESS);
     expect(modifierHasRun).toBeTrue();
@@ -197,11 +217,18 @@ describe("BaseCLI tests", () => {
 
     baseCLI.addCommand(getSubCommand("command", [], []));
 
-    const runResult = await baseCLI.run(["--config", "/nonexistent/path/config.json", "command"]);
+    const runResult = await baseCLI.run([
+      "--config",
+      "/nonexistent/path/config.json",
+      "command",
+    ]);
 
     expect(runResult.runState).toEqual(RunState.RUNTIME_ERROR);
     expectStringIncludes(dummyStderr.getString(), "Execution error");
-    expectStringIncludes(dummyStderr.getString(), "doesn't exist or not visible");
+    expectStringIncludes(
+      dummyStderr.getString(),
+      "doesn't exist or not visible",
+    );
   });
 
   test("BaseCLI run executes config:dump when config file support is enabled", async () => {
@@ -253,7 +280,11 @@ describe("BaseCLI tests", () => {
           name: "connect",
           enableConfiguration: true,
           options: [
-            { name: "port", type: ValueTypeName.INTEGER, maxValueInclusive: 65535 },
+            {
+              name: "port",
+              type: ValueTypeName.INTEGER,
+              maxValueInclusive: 65535,
+            },
             { name: "secure", type: ValueTypeName.BOOLEAN, isOptional: true },
           ],
           positionals: [],
@@ -261,7 +292,11 @@ describe("BaseCLI tests", () => {
         };
         baseCLI.addCommand(connect);
         const runResult = await baseCLI.run(args);
-        return { runResult, out: dummyStdout.getString(), err: dummyStderr.getString() };
+        return {
+          runResult,
+          out: dummyStdout.getString(),
+          err: dummyStderr.getString(),
+        };
       };
 
       const set = await run([
@@ -274,7 +309,9 @@ describe("BaseCLI tests", () => {
         "8080",
       ]);
       expect(set.runResult.runState).toEqual(RunState.SUCCESS);
-      expect(JSON.parse(await fs.readFile(path.join(home, ".e2e.json"), "utf8"))).toEqual({
+      expect(
+        JSON.parse(await fs.readFile(path.join(home, ".e2e.json"), "utf8")),
+      ).toEqual({
         defaults: { connect: { port: 8080 } },
       });
 
@@ -302,11 +339,22 @@ describe("BaseCLI tests", () => {
 
       const get = await run(["config:get", "--command", "connect"]);
       expect(get.runResult.runState).toEqual(RunState.SUCCESS);
-      expectStringIncludes(get.out, "port  INTEGER required (range: ..65535) = 8080");
+      expectStringIncludes(
+        get.out,
+        "port  INTEGER required (range: ..65535) = 8080",
+      );
 
-      const unset = await run(["config:unset", "--command", "connect", "--option", "port"]);
+      const unset = await run([
+        "config:unset",
+        "--command",
+        "connect",
+        "--option",
+        "port",
+      ]);
       expect(unset.runResult.runState).toEqual(RunState.SUCCESS);
-      expect(JSON.parse(await fs.readFile(path.join(home, ".e2e.json"), "utf8"))).toEqual({
+      expect(
+        JSON.parse(await fs.readFile(path.join(home, ".e2e.json"), "utf8")),
+      ).toEqual({
         defaults: { connect: { secure: true } },
       });
 
@@ -352,7 +400,8 @@ describe("BaseCLI tests", () => {
           {
             name: "token",
             type: ValueTypeName.SECRET,
-            validate: (value) => ((value as string).length < 20 ? "too short" : undefined),
+            validate: (value) =>
+              (value as string).length < 20 ? "too short" : undefined,
           },
         ],
         positionals: [],
@@ -404,7 +453,8 @@ describe("BaseCLI tests", () => {
           {
             name: "host",
             type: ValueTypeName.STRING,
-            validate: (value) => ((value as string).length < 20 ? "too short" : undefined),
+            validate: (value) =>
+              (value as string).length < 20 ? "too short" : undefined,
           },
         ],
         positionals: [],
@@ -472,14 +522,18 @@ describe("BaseCLI tests", () => {
       async serviceMethod(context: Context): Promise<void> {
         // service1's own scope: untouched by modifierCommand's writes to its own ("modifier")
         // scope, even though serviceMethod() is invoked from inside modifierCommand.execute().
-        expect(await this.copyOfKeyValueService!.get("name")).toEqual("service1-init-value");
+        expect(await this.copyOfKeyValueService!.get("name")).toEqual(
+          "service1-init-value",
+        );
 
         // the context passed through from modifierCommand.execute() is still scoped to the
         // "modifier" command, not to service1 - it must see modifierCommand's own write.
         const commandScopedKeyValueService = context.getServiceById(
           KEY_VALUE_SERVICE_ID,
         ) as KeyValueService;
-        expect(await commandScopedKeyValueService.get("name")).toEqual("modifierCommand-value");
+        expect(await commandScopedKeyValueService.get("name")).toEqual(
+          "modifierCommand-value",
+        );
 
         service1MethodInvoked = true;
       }
@@ -489,12 +543,16 @@ describe("BaseCLI tests", () => {
       copyOfKeyValueService: KeyValueService | undefined;
 
       async serviceMethod(context: Context): Promise<void> {
-        expect(await this.copyOfKeyValueService!.get("name")).toEqual("service2-init-value");
+        expect(await this.copyOfKeyValueService!.get("name")).toEqual(
+          "service2-init-value",
+        );
 
         const commandScopedKeyValueService = context.getServiceById(
           KEY_VALUE_SERVICE_ID,
         ) as KeyValueService;
-        expect(await commandScopedKeyValueService.get("name")).toEqual("subCommand-value");
+        expect(await commandScopedKeyValueService.get("name")).toEqual(
+          "subCommand-value",
+        );
 
         service2MethodInvoked = true;
       }
@@ -515,7 +573,9 @@ describe("BaseCLI tests", () => {
       }
 
       async initService(context: Context): Promise<void> {
-        const keyValueService = context.getServiceById(KEY_VALUE_SERVICE_ID) as KeyValueService;
+        const keyValueService = context.getServiceById(
+          KEY_VALUE_SERVICE_ID,
+        ) as KeyValueService;
 
         expect(await keyValueService.has("name")).toBeFalse();
         await keyValueService.set("name", "service1-init-value");
@@ -541,7 +601,9 @@ describe("BaseCLI tests", () => {
       }
 
       async initService(context: Context): Promise<void> {
-        const keyValueService = context.getServiceById(KEY_VALUE_SERVICE_ID) as KeyValueService;
+        const keyValueService = context.getServiceById(
+          KEY_VALUE_SERVICE_ID,
+        ) as KeyValueService;
 
         expect(await keyValueService.has("name")).toBeFalse();
         await keyValueService.set("name", "service2-init-value");
@@ -552,9 +614,14 @@ describe("BaseCLI tests", () => {
       }
     }
 
-    const modifierCommand = getGlobalModifierCommandWithArgument("modifier", "m", 1, {
-      type: ValueTypeName.STRING,
-    });
+    const modifierCommand = getGlobalModifierCommandWithArgument(
+      "modifier",
+      "m",
+      1,
+      {
+        type: ValueTypeName.STRING,
+      },
+    );
     const option = {
       name: "foo",
       type: ValueTypeName.STRING,
@@ -563,7 +630,9 @@ describe("BaseCLI tests", () => {
     const subCommand = getSubCommand("command", [option], []);
 
     modifierCommand.execute = async (context): Promise<void> => {
-      const keyValueService = context.getServiceById(KEY_VALUE_SERVICE_ID) as KeyValueService;
+      const keyValueService = context.getServiceById(
+        KEY_VALUE_SERVICE_ID,
+      ) as KeyValueService;
 
       expect(await keyValueService.has("name")).toBeFalse();
       await keyValueService.set("name", "modifierCommand-value");
@@ -573,12 +642,16 @@ describe("BaseCLI tests", () => {
       await service1.serviceMethod(context);
 
       // service1's serviceMethod() must not have leaked into this command's own scope.
-      expect(await keyValueService.get("name")).toEqual("modifierCommand-value");
+      expect(await keyValueService.get("name")).toEqual(
+        "modifierCommand-value",
+      );
 
       modifierHasRun = true;
     };
     subCommand.execute = async (context): Promise<void> => {
-      const keyValueService = context.getServiceById(KEY_VALUE_SERVICE_ID) as KeyValueService;
+      const keyValueService = context.getServiceById(
+        KEY_VALUE_SERVICE_ID,
+      ) as KeyValueService;
 
       expect(await keyValueService.has("name")).toBeFalse();
       await keyValueService.set("name", "subCommand-value");
@@ -597,7 +670,13 @@ describe("BaseCLI tests", () => {
     baseCLI.addCommand(modifierCommand);
     baseCLI.addCommand(subCommand);
 
-    const runResult = await baseCLI.run(["unused", "--modifier=bar", "command", "--foo", "bar"]);
+    const runResult = await baseCLI.run([
+      "unused",
+      "--modifier=bar",
+      "command",
+      "--foo",
+      "bar",
+    ]);
 
     expect(runResult.runState).toEqual(RunState.SUCCESS);
     expect(serviceProvider1Initialised).toBeTrue();
@@ -610,9 +689,12 @@ describe("BaseCLI tests", () => {
     // cleanup - the config flush happens on a ShutdownTask
     // and this test file's static ShutdownServiceProvider guard means shutdown only truly runs
     // once across this whole file's tests so tolerate it if the file doesn't exist.
-    await fs.rm(path.join(process.env.HOME!, `.${appName.replace(/\W/g, "")}.json`), {
-      force: true,
-    });
+    await fs.rm(
+      path.join(process.env.HOME!, `.${appName.replace(/\W/g, "")}.json`),
+      {
+        force: true,
+      },
+    );
   });
 
   test("BaseCLI without keyReader and promptingEnabled false works", async () => {
@@ -740,7 +822,8 @@ describe("BaseCLI tests", () => {
           packageJsonNamespace: "test-ns",
         },
         pluginServiceLocalConfig: {
-          nodeModulesPath: "/tmp/nonexistent-plugin-service-provider-test/node_modules",
+          nodeModulesPath:
+            "/tmp/nonexistent-plugin-service-provider-test/node_modules",
           packageJsonNamespace: "test-ns",
         },
       },
@@ -763,7 +846,9 @@ describe("BaseCLI tests", () => {
     expect(spawnServiceExists).toBeTrue();
   });
 
-  function getPluginCLI(pluginCommandsFactory?: BaseCLIFeatureOptions["pluginCommandsFactory"]): {
+  function getPluginCLI(
+    pluginCommandsFactory?: BaseCLIFeatureOptions["pluginCommandsFactory"],
+  ): {
     baseCLI: BaseCLI;
     dummyStderr: StreamString;
   } {
@@ -787,7 +872,8 @@ describe("BaseCLI tests", () => {
           packageJsonNamespace: "test-ns",
         },
         pluginServiceLocalConfig: {
-          nodeModulesPath: "/tmp/nonexistent-plugin-commands-factory-test/node_modules",
+          nodeModulesPath:
+            "/tmp/nonexistent-plugin-commands-factory-test/node_modules",
           packageJsonNamespace: "test-ns",
         },
         ...(pluginCommandsFactory ? { pluginCommandsFactory } : {}),
@@ -813,7 +899,10 @@ describe("BaseCLI tests", () => {
 
     const replaced = getPluginCLI(() => [command]);
     await replaced.baseCLI.run(["plugin", "list"]);
-    expectStringIncludes(replaced.dummyStderr.getString(), "Unused args: plugin list");
+    expectStringIncludes(
+      replaced.dummyStderr.getString(),
+      "Unused args: plugin list",
+    );
   });
 
   test("BaseCLI without pluginCommandsFactory registers the default plugin group", async () => {
@@ -824,7 +913,10 @@ describe("BaseCLI tests", () => {
 
     const unknown = getPluginCLI();
     await unknown.baseCLI.run(["my-plugins"]);
-    expectStringIncludes(unknown.dummyStderr.getString(), "Unused arg: my-plugins");
+    expectStringIncludes(
+      unknown.dummyStderr.getString(),
+      "Unused arg: my-plugins",
+    );
   });
 
   test("BaseCLI without pluginServiceEnabled or spawnServiceEnabled does not register SpawnServiceProvider", async () => {
@@ -924,8 +1016,10 @@ describe("BaseCLI tests", () => {
 
     const order: string[] = [];
     const originalSetContext = DefaultUpgradeService.prototype.setContext;
-    const originalRunAutoUpgrade = UpgradeServiceProvider.prototype.runAutoUpgrade;
-    const originalCompletionInit = CompletionServiceProvider.prototype.initService;
+    const originalRunAutoUpgrade =
+      UpgradeServiceProvider.prototype.runAutoUpgrade;
+    const originalCompletionInit =
+      CompletionServiceProvider.prototype.initService;
     DefaultUpgradeService.prototype.setContext = function (
       this: DefaultUpgradeService,
       ...args: Parameters<typeof originalSetContext>
@@ -1008,7 +1102,8 @@ describe("BaseCLI tests", () => {
     baseCLI.addStartupTask({
       id: "test-exit-task",
       priority: 10,
-      run: () => Promise.resolve({ exitRequest: { runState: RunState.NO_COMMAND } }),
+      run: () =>
+        Promise.resolve({ exitRequest: { runState: RunState.NO_COMMAND } }),
     });
     let commandRan = false;
     const command = getSubCommand("command", [], []);
@@ -1029,17 +1124,24 @@ describe("BaseCLI tests", () => {
   describe("restart after an automatic upgrade", () => {
     // Runs a CLI whose automatic upgrade is enabled and succeeds, with the DefaultUpgradeService
     // methods which would check, install and restart replaced by fakes.
-    async function runWithSuccessfulAutoUpgrade(options: BaseCLIFeatureOptions) {
+    async function runWithSuccessfulAutoUpgrade(
+      options: BaseCLIFeatureOptions,
+    ) {
       const configFolder = await fs.mkdtemp(path.join(tmpdir(), "config-"));
       const configLocation = path.join(configFolder, "config.json");
       await fs.writeFile(
         configLocation,
         JSON.stringify({
-          "key-values": { services: { [UPGRADE_SERVICE_ID]: { "upgrade-status": "enabled" } } },
+          "key-values": {
+            services: { [UPGRADE_SERVICE_ID]: { "upgrade-status": "enabled" } },
+          },
         }),
       );
 
-      const restarts: Array<{ executable: string; args: ReadonlyArray<string> }> = [];
+      const restarts: Array<{
+        executable: string;
+        args: ReadonlyArray<string>;
+      }> = [];
       const prototype = DefaultUpgradeService.prototype;
       const originals = {
         getUpgradeCheckResult: prototype.getUpgradeCheckResult,
@@ -1105,11 +1207,14 @@ describe("BaseCLI tests", () => {
     }
 
     test("restarts with the CLI args and returns the restarted process's run state when enabled", async () => {
-      const { runResult, restarts, commandRan, args } = await runWithSuccessfulAutoUpgrade({
-        restartAfterAutoUpgrade: true,
-      });
+      const { runResult, restarts, commandRan, args } =
+        await runWithSuccessfulAutoUpgrade({
+          restartAfterAutoUpgrade: true,
+        });
 
-      expect(restarts).toEqual([{ executable: "/usr/local/bin/upgraded", args }]);
+      expect(restarts).toEqual([
+        { executable: "/usr/local/bin/upgraded", args },
+      ]);
       expect(runResult).toEqual({ runState: RunState.EXECUTION_ERROR });
       expect(commandRan).toBeFalse();
     });
@@ -1128,7 +1233,8 @@ describe("BaseCLI tests", () => {
     });
 
     test("does not restart by default", async () => {
-      const { runResult, restarts, commandRan } = await runWithSuccessfulAutoUpgrade({});
+      const { runResult, restarts, commandRan } =
+        await runWithSuccessfulAutoUpgrade({});
 
       expect(restarts).toEqual([]);
       expect(runResult.runState).toEqual(RunState.SUCCESS);
@@ -1137,7 +1243,10 @@ describe("BaseCLI tests", () => {
   });
   describe("background startup tasks at shutdown", () => {
     const TASK_ID = "test/slow-background-task";
-    const fixture = path.resolve(import.meta.dir, "../fixtures/backgroundTaskCli.ts");
+    const fixture = path.resolve(
+      import.meta.dir,
+      "../fixtures/backgroundTaskCli.ts",
+    );
 
     // Runs a CLI in its own process (shutdown flushes once per process) with a background task
     // which writes to its key-value scope after delay (or never finishes), and returns what
@@ -1165,9 +1274,13 @@ describe("BaseCLI tests", () => {
         );
         const output = await new Response(proc.stdout).text();
         await proc.exited;
-        const { runState, elapsed } = JSON.parse(output) as { runState: RunState; elapsed: number };
+        const { runState, elapsed } = JSON.parse(output) as {
+          runState: RunState;
+          elapsed: number;
+        };
         const config = JSON.parse(await fs.readFile(configLocation, "utf8"));
-        const written = config["key-values"]?.services?.[TASK_ID]?.written === true;
+        const written =
+          config["key-values"]?.services?.[TASK_ID]?.written === true;
         return { runState, written, elapsed };
       } finally {
         await fs.rm(configFolder, { recursive: true, force: true });
@@ -1175,19 +1288,28 @@ describe("BaseCLI tests", () => {
     }
 
     test("a task finishing inside the grace period is persisted after a normal command", async () => {
-      const { runState, written } = await runWithSlowBackgroundTask(["command"], 300);
+      const { runState, written } = await runWithSlowBackgroundTask(
+        ["command"],
+        300,
+      );
       expect(runState).toEqual(RunState.SUCCESS);
       expect(written).toBeTrue();
     });
 
     test("a task finishing inside the grace period is persisted after --version", async () => {
-      const { runState, written } = await runWithSlowBackgroundTask(["--version"], 300);
+      const { runState, written } = await runWithSlowBackgroundTask(
+        ["--version"],
+        300,
+      );
       expect(runState).toEqual(RunState.SUCCESS);
       expect(written).toBeTrue();
     });
 
     test("a task finishing inside the grace period is persisted after --help", async () => {
-      const { runState, written } = await runWithSlowBackgroundTask(["--help"], 300);
+      const { runState, written } = await runWithSlowBackgroundTask(
+        ["--help"],
+        300,
+      );
       expect(runState).toEqual(RunState.SUCCESS);
       expect(written).toBeTrue();
     });
@@ -1199,13 +1321,19 @@ describe("BaseCLI tests", () => {
     });
 
     test("a task finishing inside the grace period is persisted after an unrecognised command", async () => {
-      const { runState, written } = await runWithSlowBackgroundTask(["bogus"], 300);
+      const { runState, written } = await runWithSlowBackgroundTask(
+        ["bogus"],
+        300,
+      );
       expect(runState).toEqual(RunState.NO_COMMAND);
       expect(written).toBeTrue();
     });
 
     test("a task finishing inside the grace period is persisted after a command error", async () => {
-      const { runState, written } = await runWithSlowBackgroundTask(["fail"], 300);
+      const { runState, written } = await runWithSlowBackgroundTask(
+        ["fail"],
+        300,
+      );
       expect(runState).toEqual(RunState.EXECUTION_ERROR);
       expect(written).toBeTrue();
     });
@@ -1221,15 +1349,23 @@ describe("BaseCLI tests", () => {
     });
 
     test("a task exceeding the grace period is abandoned and shutdown still completes", async () => {
-      const { runState, written, elapsed } = await runWithSlowBackgroundTask(["command"], "never");
+      const { runState, written, elapsed } = await runWithSlowBackgroundTask(
+        ["command"],
+        "never",
+      );
       expect(runState).toEqual(RunState.SUCCESS);
       expect(written).toBeFalse();
-      expect(elapsed).toBeGreaterThanOrEqual(BACKGROUND_TASK_GRACE_PERIOD_MS - 100);
+      expect(elapsed).toBeGreaterThanOrEqual(
+        BACKGROUND_TASK_GRACE_PERIOD_MS - 100,
+      );
       expect(elapsed).toBeLessThan(BACKGROUND_TASK_GRACE_PERIOD_MS + 1500);
     });
 
     test("shutdown is not delayed when the background task has already finished", async () => {
-      const { written, elapsed } = await runWithSlowBackgroundTask(["command"], 0);
+      const { written, elapsed } = await runWithSlowBackgroundTask(
+        ["command"],
+        0,
+      );
       expect(written).toBeTrue();
       expect(elapsed).toBeLessThan(BACKGROUND_TASK_GRACE_PERIOD_MS);
     });
@@ -1240,14 +1376,22 @@ describe("BaseCLI helpCommandsFactory tests", () => {
   const calls: Array<string> = [];
 
   class RecordingHelpSubCommand extends MultiCommandCliHelpSubCommand {
-    override async execute(context: Context, argumentValues: Values): Promise<void> {
-      calls.push(`sub:${(argumentValues["command"] as string | undefined) ?? ""}`);
+    override async execute(
+      context: Context,
+      argumentValues: Values,
+    ): Promise<void> {
+      calls.push(
+        `sub:${(argumentValues["command"] as string | undefined) ?? ""}`,
+      );
       await super.execute(context, argumentValues);
     }
   }
 
   class RecordingHelpGlobalCommand extends MultiCommandCliHelpGlobalCommand {
-    override async execute(context: Context, argumentValue?: string): Promise<void> {
+    override async execute(
+      context: Context,
+      argumentValue?: string,
+    ): Promise<void> {
       calls.push(`global:${argumentValue ?? ""}`);
       await super.execute(context, argumentValue);
     }
@@ -1281,12 +1425,18 @@ describe("BaseCLI helpCommandsFactory tests", () => {
   const recordingOptions: BaseCLIFeatureOptions = {
     helpCommandsFactory: (commandRegistry, includeEnvVars) => ({
       subCommand: new RecordingHelpSubCommand(includeEnvVars, commandRegistry),
-      globalCommand: new RecordingHelpGlobalCommand(includeEnvVars, commandRegistry),
+      globalCommand: new RecordingHelpGlobalCommand(
+        includeEnvVars,
+        commandRegistry,
+      ),
     }),
   };
 
   test("supplied help global command is used for help", async () => {
-    const { runState, stdout } = await runWithFactory(["help"], recordingOptions);
+    const { runState, stdout } = await runWithFactory(
+      ["help"],
+      recordingOptions,
+    );
     expect(runState).toEqual(RunState.SUCCESS);
     expect(calls).toEqual(["global:"]);
     expectStringIncludes(stdout, "command_a");
@@ -1312,10 +1462,13 @@ describe("BaseCLI helpCommandsFactory tests", () => {
       envVarsSupportEnabled: true,
       helpCommandsFactory: (commandRegistry, includeEnvVars) => {
         received = includeEnvVars;
-        expect(commandRegistry.getSubCommands().map((command) => command.name)).toContain(
-          "command_a",
+        expect(
+          commandRegistry.getSubCommands().map((command) => command.name),
+        ).toContain("command_a");
+        return recordingOptions.helpCommandsFactory!(
+          commandRegistry,
+          includeEnvVars,
         );
-        return recordingOptions.helpCommandsFactory!(commandRegistry, includeEnvVars);
       },
     });
     expect(runState).toEqual(RunState.SUCCESS);
@@ -1346,7 +1499,10 @@ describe("BaseCLI helpCommandsFactory tests", () => {
       {
         helpCommandsFactory: (commandRegistry, includeEnvVars) => {
           factoryCalled = true;
-          return recordingOptions.helpCommandsFactory!(commandRegistry, includeEnvVars);
+          return recordingOptions.helpCommandsFactory!(
+            commandRegistry,
+            includeEnvVars,
+          );
         },
       },
     );
@@ -1378,7 +1534,11 @@ describe("BaseCLI repl and script commands", () => {
     baseCLI.addCommand(getSubCommand("command_a", []));
     baseCLI.addCommand(getSubCommandWithOptionAndPositional());
     const { runState } = await baseCLI.run(args);
-    return { runState, stdout: dummyStdout.getString(), stderr: dummyStderr.getString() };
+    return {
+      runState,
+      stdout: dummyStdout.getString(),
+      stderr: dummyStderr.getString(),
+    };
   }
 
   test("script and repl are not available by default", async () => {
@@ -1409,10 +1569,12 @@ describe("BaseCLI repl and script commands", () => {
       const failing = path.join(dir, "failing.ts");
       await fs.writeFile(failing, 'throw new Error("script broke");\n');
 
-      expect((await runCli(["script", ok], { scriptCommandEnabled: true })).runState).toEqual(
-        RunState.SUCCESS,
+      expect(
+        (await runCli(["script", ok], { scriptCommandEnabled: true })).runState,
+      ).toEqual(RunState.SUCCESS);
+      expect((globalThis as Record<string, unknown>)["basecliScript"]).toEqual(
+        getCLIConfig().name,
       );
-      expect((globalThis as Record<string, unknown>)["basecliScript"]).toEqual(getCLIConfig().name);
 
       const { runState, stderr } = await runCli(["script", failing], {
         scriptCommandEnabled: true,
@@ -1439,7 +1601,9 @@ describe("BaseCLI repl and script commands", () => {
       },
     });
     expect(runState).toEqual(RunState.SUCCESS);
-    expect((globalThis as Record<string, unknown>)["basecliReader"]).toEqual("mem://job");
+    expect((globalThis as Record<string, unknown>)["basecliReader"]).toEqual(
+      "mem://job",
+    );
     delete (globalThis as Record<string, unknown>)["basecliReader"];
     expect(stdout).toEqual("");
   });

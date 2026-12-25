@@ -15,8 +15,12 @@ export class PluginListSubCommand implements SubCommand {
   readonly positionals = [];
 
   async execute(context: Context, _argumentValues: Values): Promise<void> {
-    const printerService = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
-    const pluginService = context.getServiceById(PLUGIN_SERVICE_ID) as PluginService;
+    const printerService = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
+    const pluginService = context.getServiceById(
+      PLUGIN_SERVICE_ID,
+    ) as PluginService;
 
     let found = false;
     for await (const descriptor of pluginService.listInstalled()) {
@@ -24,7 +28,9 @@ export class PluginListSubCommand implements SubCommand {
         found = true;
         await printerService.print("Installed plugins:\n");
       }
-      await printerService.print(`  ${getPluginId(descriptor)}  ${descriptor.version}\n`);
+      await printerService.print(
+        `  ${getPluginId(descriptor)}  ${descriptor.version}\n`,
+      );
     }
     if (!found) {
       await printerService.print("No plugins installed.\n");

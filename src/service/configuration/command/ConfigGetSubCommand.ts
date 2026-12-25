@@ -19,7 +19,9 @@ import {
 } from "../configTargets.ts";
 
 function typeName(option: { type: unknown; isArray?: boolean }): string {
-  const name = isComplexOptionLike(option) ? "COMPLEX" : ValueTypeName[option.type as number];
+  const name = isComplexOptionLike(option)
+    ? "COMPLEX"
+    : ValueTypeName[option.type as number];
   return option.isArray === true ? `${name}[]` : name!;
 }
 
@@ -32,14 +34,23 @@ function constraints(option: Option): string {
   if (option.allowableValues !== undefined) {
     parts.push(`one of: ${option.allowableValues.join(", ")}`);
   }
-  if (option.minValueInclusive !== undefined || option.maxValueInclusive !== undefined) {
-    parts.push(`range: ${option.minValueInclusive ?? ""}..${option.maxValueInclusive ?? ""}`);
+  if (
+    option.minValueInclusive !== undefined ||
+    option.maxValueInclusive !== undefined
+  ) {
+    parts.push(
+      `range: ${option.minValueInclusive ?? ""}..${option.maxValueInclusive ?? ""}`,
+    );
   }
   return parts.length === 0 ? "" : ` (${parts.join("; ")})`;
 }
 
 function mismatch(option: Option | ComplexOption, value: unknown): boolean {
-  if (value === undefined || isComplexOption(option) || option.isArray === true) {
+  if (
+    value === undefined ||
+    isComplexOption(option) ||
+    option.isArray === true
+  ) {
     return false;
   }
   switch (option.type) {
@@ -60,7 +71,8 @@ function mismatch(option: Option | ComplexOption, value: unknown): boolean {
  */
 export default class ConfigGetSubCommand implements SubCommand {
   readonly name = "get";
-  readonly description = "Show configurable commands, their options and stored default values";
+  readonly description =
+    "Show configurable commands, their options and stored default values";
   readonly options: ReadonlyArray<Option> = [
     {
       name: "command",
@@ -83,8 +95,13 @@ export default class ConfigGetSubCommand implements SubCommand {
     this.#configurationService = configurationService;
   }
 
-  public async execute(context: Context, argumentValues: Values): Promise<void> {
-    const printer = context.getServiceById(PRINTER_SERVICE_ID) as PrinterService;
+  public async execute(
+    context: Context,
+    argumentValues: Values,
+  ): Promise<void> {
+    const printer = context.getServiceById(
+      PRINTER_SERVICE_ID,
+    ) as PrinterService;
     const targets = this.#configurationService.getConfigTargets();
     const selected = argumentValues["command"] as string | undefined;
     const keys = selected === undefined ? [...targets.keys()] : [selected];
@@ -132,12 +149,22 @@ export default class ConfigGetSubCommand implements SubCommand {
     value: unknown,
   ): string {
     if (value === undefined) {
-      return isOverriddenByEnvVar(this.#configurationService, context.cliConfig, target, steps)
+      return isOverriddenByEnvVar(
+        this.#configurationService,
+        context.cliConfig,
+        target,
+        steps,
+      )
         ? "(not set; overridden by an environment variable)"
         : "(not set)";
     }
     const text = JSON.stringify(maskDefault(target, value));
-    return isOverriddenByEnvVar(this.#configurationService, context.cliConfig, target, steps)
+    return isOverriddenByEnvVar(
+      this.#configurationService,
+      context.cliConfig,
+      target,
+      steps,
+    )
       ? `${text} (overridden by an environment variable)`
       : text;
   }
@@ -158,13 +185,17 @@ export default class ConfigGetSubCommand implements SubCommand {
       const flag = mismatch(option, value) ? " (type mismatch)" : "";
       const indent = "  ".repeat(optionSteps.length);
       const optional =
-        option.isOptional === true || option.defaultValue !== undefined ? "" : " required";
+        option.isOptional === true || option.defaultValue !== undefined
+          ? ""
+          : " required";
       const detail = isComplexOption(option) ? "" : constraints(option);
       const shown =
         value === undefined
           ? this.#show(context, target, optionSteps, undefined)
           : this.#showValue(context, target, optionSteps, option, value);
-      lines.push(`${indent}${path}  ${typeName(option)}${optional}${detail} = ${shown}${flag}`);
+      lines.push(
+        `${indent}${path}  ${typeName(option)}${optional}${detail} = ${shown}${flag}`,
+      );
       if (isComplexOption(option) && option.isArray !== true) {
         this.#listOptions(
           context,
@@ -188,10 +219,22 @@ export default class ConfigGetSubCommand implements SubCommand {
     option: Option | ComplexOption,
     value: unknown,
   ): string {
-    const wrapper: ConfigTarget = { ...target, argument: undefined, options: [option] };
-    const masked = maskDefault(wrapper, { [option.name]: value }) as Record<string, unknown>;
+    const wrapper: ConfigTarget = {
+      ...target,
+      argument: undefined,
+      options: [option],
+    };
+    const masked = maskDefault(wrapper, { [option.name]: value }) as Record<
+      string,
+      unknown
+    >;
     const text = JSON.stringify(masked[option.name]);
-    return isOverriddenByEnvVar(this.#configurationService, context.cliConfig, target, steps)
+    return isOverriddenByEnvVar(
+      this.#configurationService,
+      context.cliConfig,
+      target,
+      steps,
+    )
       ? `${text} (overridden by an environment variable)`
       : text;
   }

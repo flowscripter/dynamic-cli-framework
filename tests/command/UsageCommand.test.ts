@@ -43,6 +43,9 @@ describe("UsageCommand tests", () => {
 
     await usageCommand.execute(context);
 
-    expectStringEquals(dummyStdout.getString(), "Try running:\n\n  foo --help\n\n");
+    expectStringEquals(
+      dummyStdout.getString(),
+      "Try running:\n\n  foo --help\n\n",
+    );
   });
 });

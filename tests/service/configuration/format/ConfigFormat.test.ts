@@ -15,8 +15,12 @@ describe("jsonFormat", () => {
     const { data, handle } = jsonFormat.parse('{"defaults":{"a":{"x":1}}}');
     expect(data).toEqual({ defaults: { a: { x: 1 } } });
     const changed = update(data, (d) => (d.defaults.a.x = 2));
-    expect(jsonFormat.apply(handle, changed)).toEqual(JSON.stringify(changed, null, 2));
-    expect(jsonFormat.serialize(changed)).toEqual(JSON.stringify(changed, null, 2));
+    expect(jsonFormat.apply(handle, changed)).toEqual(
+      JSON.stringify(changed, null, 2),
+    );
+    expect(jsonFormat.serialize(changed)).toEqual(
+      JSON.stringify(changed, null, 2),
+    );
     expect(jsonFormat.fileExtension).toEqual("json");
   });
 
@@ -88,7 +92,9 @@ key-values:
       const { data, handle } = yamlFormat.parse(empty);
       expect(data).toEqual({});
       const text = yamlFormat.apply(handle, { defaults: { a: { x: 1 } } });
-      expect(yamlFormat.parse(text).data).toEqual({ defaults: { a: { x: 1 } } });
+      expect(yamlFormat.parse(text).data).toEqual({
+        defaults: { a: { x: 1 } },
+      });
       if (empty !== "") {
         expect(text).toContain("# only a comment");
       }
@@ -164,13 +170,18 @@ k = "v"
         (d) => (d.defaults.c = { n: { q: 1 }, arr: [{ m: 1 }, { m: 2 }] }),
       );
       const text = tomlFormat.apply(handle, changed);
-      expect(text.indexOf("[defaults.c]")).toBeGreaterThan(text.indexOf("[key-values.commands.a]"));
+      expect(text.indexOf("[defaults.c]")).toBeGreaterThan(
+        text.indexOf("[key-values.commands.a]"),
+      );
       expect(tomlFormat.parse(text).data).toEqual(changed);
     });
 
     test("new group:member table name is quoted", () => {
       const { data, handle } = tomlFormat.parse(source);
-      const changed = update(data, (d) => (d.defaults["grp:member"] = { z: 3 }));
+      const changed = update(
+        data,
+        (d) => (d.defaults["grp:member"] = { z: 3 }),
+      );
       const text = tomlFormat.apply(handle, changed);
       expect(text).toContain('[defaults."grp:member"]');
       expect(tomlFormat.parse(text).data).toEqual(changed);
@@ -178,7 +189,10 @@ k = "v"
 
     test("new key-values scope table", () => {
       const { data, handle } = tomlFormat.parse(source);
-      const changed = update(data, (d) => (d["key-values"].services = { svc: { k: 1 } }));
+      const changed = update(
+        data,
+        (d) => (d["key-values"].services = { svc: { k: 1 } }),
+      );
       const text = tomlFormat.apply(handle, changed);
       expect(text).toContain("[key-values.services]");
       expect(tomlFormat.parse(text).data).toEqual(changed);
@@ -195,7 +209,9 @@ k = "v"
     test("new table in an empty file", () => {
       const { handle } = tomlFormat.parse("");
       const changed = { defaults: { c: { z: 3 } } };
-      expect(tomlFormat.parse(tomlFormat.apply(handle, changed)).data).toEqual(changed);
+      expect(tomlFormat.parse(tomlFormat.apply(handle, changed)).data).toEqual(
+        changed,
+      );
     });
 
     test("parent defined as an inline table is still patched to valid TOML", () => {
@@ -208,7 +224,8 @@ k = "v"
     });
 
     test("existing table gaining a key keeps its comments", () => {
-      const compact = "# header\n[defaults.a]\nx = 1 # keep\n\n[defaults.b]\ny = 2\n";
+      const compact =
+        "# header\n[defaults.a]\nx = 1 # keep\n\n[defaults.b]\ny = 2\n";
       const { data, handle } = tomlFormat.parse(compact);
       const changed = update(data, (d) => (d.defaults.b.w = true));
       const text = tomlFormat.apply(handle, changed);

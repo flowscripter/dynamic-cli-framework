@@ -34,10 +34,13 @@ function addPrinterService(context: DefaultContext): void {
   });
 }
 
-const PROMPTER_SERVICE_ID = "@flowscripter/dynamic-cli-framework/prompter-service";
-const KEY_VALUE_SERVICE_ID = "@flowscripter/dynamic-cli-framework/key-value-service";
+const PROMPTER_SERVICE_ID =
+  "@flowscripter/dynamic-cli-framework/prompter-service";
+const KEY_VALUE_SERVICE_ID =
+  "@flowscripter/dynamic-cli-framework/key-value-service";
 const SPAWN_SERVICE_ID = "@flowscripter/dynamic-cli-framework/spawn-service";
-const PRINTER_SERVICE_ID = "@flowscripter/dynamic-cli-framework/printer-service";
+const PRINTER_SERVICE_ID =
+  "@flowscripter/dynamic-cli-framework/printer-service";
 
 /**
  * Run the provider's init with `context` (whose KeyValueService stands in for the upgrade
@@ -63,7 +66,9 @@ async function initAndRunAutoUpgrade(
     cliConfig: context.cliConfig,
     isTty: context.isTty,
     getServiceById: (id: string) =>
-      id === KEY_VALUE_SERVICE_ID ? taskKeyValueService : context.getServiceById(id),
+      id === KEY_VALUE_SERVICE_ID
+        ? taskKeyValueService
+        : context.getServiceById(id),
     doesServiceExist: (id: string) => context.doesServiceExist(id),
   };
   await provider.initService(context);
@@ -84,10 +89,15 @@ describe("UpgradeServiceProvider", () => {
 
   test("getServiceInfo passes the message lines to the upgrade command", async () => {
     const calls: Array<string> = [];
-    const provider = new UpgradeServiceProvider(6, getConfig(), false, (oldVersion, newVersion) => {
-      calls.push(`${oldVersion} ${newVersion}`);
-      return [];
-    });
+    const provider = new UpgradeServiceProvider(
+      6,
+      getConfig(),
+      false,
+      (oldVersion, newVersion) => {
+        calls.push(`${oldVersion} ${newVersion}`);
+        return [];
+      },
+    );
     const serviceInfo = await provider.getServiceInfo(getCLIConfig());
     const context = new DefaultContext(getCLIConfig());
     context.addServiceInstance(UPGRADE_SERVICE_ID, {
@@ -101,7 +111,8 @@ describe("UpgradeServiceProvider", () => {
           arch: SupportedArch.X64,
           installMethod: InstallMethod.GITHUB_RELEASE,
         }),
-      upgrade: () => Promise.resolve({ ok: true, oldVersion: "1.0.0", newVersion: "1.0.1" }),
+      upgrade: () =>
+        Promise.resolve({ ok: true, oldVersion: "1.0.0", newVersion: "1.0.1" }),
     });
     context.addServiceInstance(PRINTER_SERVICE_ID, {
       print: () => Promise.resolve(),
@@ -222,7 +233,11 @@ describe("UpgradeServiceProvider", () => {
   test("auto-upgrade task stores 'declined' when user says no to auto-upgrade", async () => {
     const provider = new UpgradeServiceProvider(6, {
       supportedPlatforms: [],
-      githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+      githubRelease: {
+        owner: "flowscripter",
+        repo: "example-cli",
+        assetPattern: "x",
+      },
     });
     await provider.getServiceInfo(getCLIConfig());
     const context = new DefaultContext(getCLIConfig());
@@ -255,7 +270,11 @@ describe("UpgradeServiceProvider", () => {
   test("auto-upgrade task stores 'enabled' and checks for upgrade when user says yes", async () => {
     const provider = new UpgradeServiceProvider(6, {
       supportedPlatforms: [],
-      githubRelease: { owner: "flowscripter", repo: "example-cli", assetPattern: "x" },
+      githubRelease: {
+        owner: "flowscripter",
+        repo: "example-cli",
+        assetPattern: "x",
+      },
     });
     await provider.getServiceInfo(getCLIConfig());
     const context = new DefaultContext(getCLIConfig());
@@ -357,7 +376,11 @@ describe("UpgradeServiceProvider", () => {
     let upgradeCalled = false;
     upgradeService.upgrade = () => {
       upgradeCalled = true;
-      return Promise.resolve({ ok: true, oldVersion: "1.0.0", newVersion: "1.0.1" });
+      return Promise.resolve({
+        ok: true,
+        oldVersion: "1.0.0",
+        newVersion: "1.0.1",
+      });
     };
 
     const context = new DefaultContext(getCLIConfig());
@@ -431,7 +454,8 @@ describe("UpgradeServiceProvider", () => {
     }
 
     async function runScenario(scenario: RestartScenario) {
-      const installMethod = scenario.installMethod ?? InstallMethod.GITHUB_RELEASE;
+      const installMethod =
+        scenario.installMethod ?? InstallMethod.GITHUB_RELEASE;
       const events: Array<string> = [];
       const provider = new UpgradeServiceProvider(
         6,
@@ -509,10 +533,16 @@ describe("UpgradeServiceProvider", () => {
         printed.push(msg);
         return Promise.resolve();
       };
-      context.addServiceInstance(PRINTER_SERVICE_ID, { info: record, warn: record, error: record });
+      context.addServiceInstance(PRINTER_SERVICE_ID, {
+        info: record,
+        warn: record,
+        error: record,
+      });
 
       await provider.initService(context);
-      const outcome = await createAutoUpgradeStartupTask(provider, 10).run(context);
+      const outcome = await createAutoUpgradeStartupTask(provider, 10).run(
+        context,
+      );
       return { outcome, events, printed };
     }
 
@@ -528,14 +558,20 @@ describe("UpgradeServiceProvider", () => {
         "flush",
         "restart:/usr/local/bin/testcli sub --opt value",
       ]);
-      expect(outcome).toEqual({ exitRequest: { runState: RunState.NO_COMMAND } });
+      expect(outcome).toEqual({
+        exitRequest: { runState: RunState.NO_COMMAND },
+      });
       expect(printed).toEqual(["testcli upgraded (1.0.0 -> 1.0.1)\n"]);
     });
 
     test("prints a restart hint and continues when the upgraded executable cannot be started", async () => {
-      const { outcome, events, printed } = await runScenario({ restartRunState: undefined });
+      const { outcome, events, printed } = await runScenario({
+        restartRunState: undefined,
+      });
 
-      expect(events).toContain("restart:/usr/local/bin/testcli sub --opt value");
+      expect(events).toContain(
+        "restart:/usr/local/bin/testcli sub --opt value",
+      );
       expect(outcome).toBeUndefined();
       expect(printed).toEqual([
         "testcli upgraded (1.0.0 -> 1.0.1)\n",
@@ -604,8 +640,14 @@ describe("UpgradeServiceProvider", () => {
         "flush",
         "restart:/usr/local/bin/testcli sub --opt value",
       ]);
-      expect(outcome).toEqual({ exitRequest: { runState: RunState.NO_COMMAND } });
-      expect(printed).toEqual(["testcli upgraded (1.0.0 -> 1.0.1)\n", "line one\n", "line two\n"]);
+      expect(outcome).toEqual({
+        exitRequest: { runState: RunState.NO_COMMAND },
+      });
+      expect(printed).toEqual([
+        "testcli upgraded (1.0.0 -> 1.0.1)\n",
+        "line one\n",
+        "line two\n",
+      ]);
     });
 
     test("prints the message lines once, before the winget restart hint", async () => {
@@ -615,7 +657,9 @@ describe("UpgradeServiceProvider", () => {
         restartRunState: RunState.SUCCESS,
       });
 
-      expect(events.filter((event) => event.startsWith("message-lines"))).toHaveLength(1);
+      expect(
+        events.filter((event) => event.startsWith("message-lines")),
+      ).toHaveLength(1);
       expect(printed).toEqual([
         "testcli upgraded (1.0.0 -> 1.0.1)\n",
         "line one\n",
@@ -630,7 +674,9 @@ describe("UpgradeServiceProvider", () => {
         restartRunState: undefined,
       });
 
-      expect(events.filter((event) => event.startsWith("message-lines"))).toHaveLength(1);
+      expect(
+        events.filter((event) => event.startsWith("message-lines")),
+      ).toHaveLength(1);
       expect(printed).toEqual([
         "testcli upgraded (1.0.0 -> 1.0.1)\n",
         "line one\n",
@@ -645,7 +691,11 @@ describe("UpgradeServiceProvider", () => {
         restartAfterAutoUpgrade: false,
       });
 
-      expect(printed).toEqual(["testcli upgraded (1.0.0 -> 1.0.1)\n", "line one\n", "line two\n"]);
+      expect(printed).toEqual([
+        "testcli upgraded (1.0.0 -> 1.0.1)\n",
+        "line one\n",
+        "line two\n",
+      ]);
     });
 
     test("does not call for message lines after a failed upgrade", async () => {

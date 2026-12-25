@@ -1,4 +1,7 @@
-import type { Prompt, PromptResult } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  Prompt,
+  PromptResult,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type { SingleValueType } from "@flowscripter/dynamic-cli-framework-api";
 import { SpecialKey } from "../../../terminal/KeyReader.ts";
 import { renderPromptHeader, interrupt } from "./PromptContext.ts";
@@ -12,10 +15,14 @@ export default async function promptText(
   try {
     while (true) {
       await renderPromptHeader(ctx, promptDef);
-      const promptMarker = ctx.printerService.cyan(ctx.config.inputPromptCharacters);
+      const promptMarker = ctx.printerService.cyan(
+        ctx.config.inputPromptCharacters,
+      );
       await ctx.terminal.write(promptMarker);
 
-      let buffer = promptDef.defaultOption ? String(promptDef.defaultOption.returnedValue) : "";
+      let buffer = promptDef.defaultOption
+        ? String(promptDef.defaultOption.returnedValue)
+        : "";
       if (buffer.length > 0) {
         await ctx.terminal.write(buffer);
       }
@@ -41,7 +48,8 @@ export default async function promptText(
         } else if (keyEvent.key) {
           buffer += keyEvent.key;
           const isSecret =
-            promptDef.options.length > 0 && promptDef.options[0]!.displayValue === "__SECRET__";
+            promptDef.options.length > 0 &&
+            promptDef.options[0]!.displayValue === "__SECRET__";
           await ctx.terminal.write(isSecret ? "*" : keyEvent.key);
         }
       }
@@ -52,13 +60,17 @@ export default async function promptText(
       }
 
       // An empty default means the value may be skipped, so an empty answer is not validated.
-      if (buffer.length === 0 && promptDef.defaultOption?.returnedValue === "") {
+      if (
+        buffer.length === 0 &&
+        promptDef.defaultOption?.returnedValue === ""
+      ) {
         return { name: promptDef.name, value: "" };
       }
 
       const value: SingleValueType = buffer;
 
-      const validationOption = promptDef.options.length > 0 ? promptDef.options[0] : undefined;
+      const validationOption =
+        promptDef.options.length > 0 ? promptDef.options[0] : undefined;
       if (validationOption?.validate) {
         const error = validationOption.validate(value);
         if (error) {
@@ -71,7 +83,9 @@ export default async function promptText(
         const num = Number(value);
         if (!isNaN(num) && num < validationOption.min) {
           await ctx.terminal.write(
-            ctx.printerService.red(`Value must be at least ${validationOption.min}\n`),
+            ctx.printerService.red(
+              `Value must be at least ${validationOption.min}\n`,
+            ),
           );
           continue;
         }
@@ -80,7 +94,9 @@ export default async function promptText(
         const num = Number(value);
         if (!isNaN(num) && num > validationOption.max) {
           await ctx.terminal.write(
-            ctx.printerService.red(`Value must be at most ${validationOption.max}\n`),
+            ctx.printerService.red(
+              `Value must be at most ${validationOption.max}\n`,
+            ),
           );
           continue;
         }

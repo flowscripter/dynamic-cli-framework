@@ -12,7 +12,11 @@ import * as shared from "./shared.ts";
 // Compiled with `bun build --compile` by tests/service/script/CompiledBinary.test.ts. Prints one JSON
 // line per case.
 
-const [nodeModules, stagingDir, scriptPath] = process.argv.slice(2) as [string, string, string];
+const [nodeModules, stagingDir, scriptPath] = process.argv.slice(2) as [
+  string,
+  string,
+  string,
+];
 
 function report(name: string, ok: boolean, detail: string): void {
   console.log(JSON.stringify({ name, ok, detail }));
@@ -26,7 +30,9 @@ async function runCase(name: string, fn: () => Promise<string>): Promise<void> {
   }
 }
 
-registerSharedModules({ "@test/shared": { version: "1.0.0", exports: shared } });
+registerSharedModules({
+  "@test/shared": { version: "1.0.0", exports: shared },
+});
 registerInstallDirResolver(nodeModules);
 
 const context = new DefaultContext({ name: "host", version: "1.0.0" });
@@ -95,9 +101,13 @@ await runCase("repl", async () => {
 
 await runCase("install-after-start", async () => {
   for (const name of ["late-plugin", "late-dep"]) {
-    await cp(path.join(stagingDir, name), path.join(nodeModules, "@test", name), {
-      recursive: true,
-    });
+    await cp(
+      path.join(stagingDir, name),
+      path.join(nodeModules, "@test", name),
+      {
+        recursive: true,
+      },
+    );
   }
   const specifier = "@test/late-plugin";
   const mod = (await import(specifier)) as { default: { lateDep: string } };

@@ -3,7 +3,10 @@ import type {
   KeyValueService,
   SettableValueNode,
 } from "@flowscripter/dynamic-cli-framework-api";
-import { Secret, SECRET_SENTINEL_PREFIX } from "@flowscripter/dynamic-cli-framework-api";
+import {
+  Secret,
+  SECRET_SENTINEL_PREFIX,
+} from "@flowscripter/dynamic-cli-framework-api";
 import type DefaultSecretService from "./DefaultSecretService.ts";
 import resolveSecrets from "./resolveSecrets.ts";
 
@@ -55,7 +58,9 @@ export default class DefaultKeyValueService implements KeyValueService {
 
     const resolveSecret = async (bunSecretName: string): Promise<unknown> => {
       if (!this.#secretService) {
-        throw new Error("Secret sentinel found but no secret service is available");
+        throw new Error(
+          "Secret sentinel found but no secret service is available",
+        );
       }
       if (!this.#secretService.ownsSecretName(bunSecretName)) {
         throw new Error(
@@ -64,7 +69,9 @@ export default class DefaultKeyValueService implements KeyValueService {
       }
       const secretValue = await this.#secretService.getSecret(bunSecretName);
       if (secretValue === null) {
-        throw new Error(`Secret not found in OS secret store for key: '${key}'`);
+        throw new Error(
+          `Secret not found in OS secret store for key: '${key}'`,
+        );
       }
       try {
         return JSON.parse(secretValue);
@@ -92,7 +99,9 @@ export default class DefaultKeyValueService implements KeyValueService {
   ): Promise<ValueNode> {
     if (value instanceof Secret) {
       if (!this.#secretService) {
-        throw new Error("Attempt to set a secret but no secret service is available");
+        throw new Error(
+          "Attempt to set a secret but no secret service is available",
+        );
       }
       const bunSecretName = await this.#secretService.setSecret(
         [key, ...path],
@@ -103,7 +112,9 @@ export default class DefaultKeyValueService implements KeyValueService {
     if (Array.isArray(value)) {
       const result: Array<ValueNode> = [];
       for (let i = 0; i < value.length; i += 1) {
-        result.push(await this.#storeSecrets(key, value[i]!, [...path, String(i)]));
+        result.push(
+          await this.#storeSecrets(key, value[i]!, [...path, String(i)]),
+        );
       }
       return result as ValueNode;
     }

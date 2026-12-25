@@ -12,7 +12,10 @@ import * as estree from "prettier/plugins/estree";
  */
 export default class DefaultPrettyPrinterService implements PrettyPrinterService {
   readonly #registeredSyntaxes = ["json"];
-  readonly #plugins: Array<Plugin<unknown>> = [babel, estree as Plugin<unknown>];
+  readonly #plugins: Array<Plugin<unknown>> = [
+    babel,
+    estree as Plugin<unknown>,
+  ];
 
   getRegisteredSyntaxes(): Promise<ReadonlyArray<string>> {
     return Promise.resolve(this.#registeredSyntaxes);
@@ -29,10 +32,15 @@ export default class DefaultPrettyPrinterService implements PrettyPrinterService
     return prettier.format(text, options);
   }
 
-  registerSyntax(syntaxName: string, syntaxPlugin: Plugin<unknown>): Promise<void> {
+  registerSyntax(
+    syntaxName: string,
+    syntaxPlugin: Plugin<unknown>,
+  ): Promise<void> {
     const name = syntaxName.toLowerCase();
     if (this.#registeredSyntaxes.includes(name)) {
-      return Promise.reject(new Error(`Syntax name already registered: ${name}`));
+      return Promise.reject(
+        new Error(`Syntax name already registered: ${name}`),
+      );
     }
 
     this.#registeredSyntaxes.push(name);

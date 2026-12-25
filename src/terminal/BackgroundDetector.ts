@@ -1,7 +1,12 @@
 import process from "node:process";
 import type KeyReader from "./KeyReader.ts";
 import type Terminal from "./Terminal.ts";
-import { BEL, ESC, QUERY_BACKGROUND_COLOR, QUERY_DEVICE_ATTRIBUTES } from "./Ansi.ts";
+import {
+  BEL,
+  ESC,
+  QUERY_BACKGROUND_COLOR,
+  QUERY_DEVICE_ATTRIBUTES,
+} from "./Ansi.ts";
 import getLogger from "../util/logger.ts";
 
 const logger = getLogger("BackgroundDetector");
@@ -67,12 +72,17 @@ export async function detectDarkBackground(
   timeoutMs: number = DEFAULT_DETECTION_TIMEOUT_MS,
 ): Promise<boolean | undefined> {
   if (!terminal.isTty() || env.TERM === "dumb") {
-    logger.debug("Skipping background detection: terminal is not a TTY or TERM is dumb");
+    logger.debug(
+      "Skipping background detection: terminal is not a TTY or TERM is dumb",
+    );
     return undefined;
   }
   let reply = "";
   try {
-    const pendingReply = keyReader.readRaw((received) => DA1_REPLY.test(received), timeoutMs);
+    const pendingReply = keyReader.readRaw(
+      (received) => DA1_REPLY.test(received),
+      timeoutMs,
+    );
     await terminal.write(QUERY_BACKGROUND_COLOR + QUERY_DEVICE_ATTRIBUTES);
     reply = await pendingReply;
   } catch (error) {
@@ -80,12 +90,16 @@ export async function detectDarkBackground(
   }
   const fromQuery = parseOsc11Reply(reply);
   logger.debug(
-    () => `Background colour query reply: ${JSON.stringify(reply)}, dark background: ${fromQuery}`,
+    () =>
+      `Background colour query reply: ${JSON.stringify(reply)}, dark background: ${fromQuery}`,
   );
   if (fromQuery !== undefined) {
     return fromQuery;
   }
   const fromEnv = parseColorFgBg(env.COLORFGBG);
-  logger.debug(() => `COLORFGBG: ${JSON.stringify(env.COLORFGBG)}, dark background: ${fromEnv}`);
+  logger.debug(
+    () =>
+      `COLORFGBG: ${JSON.stringify(env.COLORFGBG)}, dark background: ${fromEnv}`,
+  );
   return fromEnv;
 }

@@ -1,10 +1,22 @@
-import type { Prompt, PromptResult, SpawnService } from "@flowscripter/dynamic-cli-framework-api";
+import type {
+  Prompt,
+  PromptResult,
+  SpawnService,
+} from "@flowscripter/dynamic-cli-framework-api";
 import { SpecialKey } from "../../../terminal/KeyReader.ts";
-import { getSpawnService, interrupt, renderPromptHeader } from "./PromptContext.ts";
+import {
+  getSpawnService,
+  interrupt,
+  renderPromptHeader,
+} from "./PromptContext.ts";
 import type { PromptContext } from "./PromptContext.ts";
 
 function isRemoteSession(): boolean {
-  return !!(process.env.SSH_CONNECTION || process.env.SSH_CLIENT || process.env.SSH_TTY);
+  return !!(
+    process.env.SSH_CONNECTION ||
+    process.env.SSH_CLIENT ||
+    process.env.SSH_TTY
+  );
 }
 
 export function getOpenCommand(platform: string, url: string): string[] {
@@ -17,13 +29,19 @@ export function getOpenCommand(platform: string, url: string): string[] {
   return ["xdg-open", url];
 }
 
-export async function defaultOpenUrl(spawnService: SpawnService, url: string): Promise<void> {
+export async function defaultOpenUrl(
+  spawnService: SpawnService,
+  url: string,
+): Promise<void> {
   const parsed = new URL(url);
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw new Error(`Unsupported URL protocol: ${parsed.protocol}`);
   }
   const cmd = getOpenCommand(process.platform, parsed.href);
-  const result = await spawnService.spawn(cmd, { mode: "ignore", longRunning: false });
+  const result = await spawnService.spawn(cmd, {
+    mode: "ignore",
+    longRunning: false,
+  });
   if (result.ok) {
     return;
   }
@@ -48,14 +66,18 @@ export default async function promptOpenUrl(
   const spawnService = getSpawnService(ctx);
   const openUrlFn =
     ctx.config.openUrl ??
-    (spawnService ? (target: string) => defaultOpenUrl(spawnService, target) : undefined);
+    (spawnService
+      ? (target: string) => defaultOpenUrl(spawnService, target)
+      : undefined);
   const canOpenBrowser = openUrlFn !== undefined && !isRemoteSession();
 
   ctx.keyReader.enableRawMode();
   try {
     await renderPromptHeader(ctx, promptDef);
 
-    await ctx.terminal.write(`${displayLabel}: ${ctx.printerService.cyan(url)}\n`);
+    await ctx.terminal.write(
+      `${displayLabel}: ${ctx.printerService.cyan(url)}\n`,
+    );
 
     const instruction = canOpenBrowser
       ? "Press ENTER to open in the browser..."
