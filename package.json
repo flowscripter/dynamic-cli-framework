@@ -61,11 +61,11 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "@flowscripter/dynamic-cli-framework-api": "^5.4.0",
-    "@flowscripter/dynamic-plugin-framework": "^2.4.0",
+    "@flowscripter/dynamic-cli-framework-api": "^5.4.1",
+    "@flowscripter/dynamic-plugin-framework": "^2.7.0",
     "emphasize": "^7.0.0",
     "fastest-levenshtein": "^1.0.16",
-    "figlet": "^1.13.0",
+    "figlet": "^1.13.2",
     "highlight.js": "^11.13.0",
     "prettier": "^3.10.3",
     "semver": "^7.8.6",
